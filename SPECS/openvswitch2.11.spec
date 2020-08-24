@@ -24,8 +24,11 @@
 
 # FIXME Test "STP - flush the fdb and mdb when topology changed" fails on s390x
 # FIXME 2 tests fails on ppc64le. They will be hopefully fixed before official 2.11
+# Disable Tests due to https://pagure.io/centos-infra/issue/42, tests failing
+# as build is running on CentOS7 builder, once builders are CentOS8 based tests can
+# be re enabled.
 %ifarch %{ix86} x86_64 aarch64
-%bcond_without check
+%bcond_with check
 %else
 %bcond_with check
 %endif
