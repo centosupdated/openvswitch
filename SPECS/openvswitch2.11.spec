@@ -67,7 +67,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.11.3
-Release: 60%{?dist}
+Release: 68%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -746,6 +746,38 @@ exit 0
 
 
 %changelog
+* Wed Sep 16 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-68
+- Merging upstream branch-2.11
+  [a43432762b2e12773cf207bb659b2e181dc269ed]
+
+* Thu Aug 27 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-67
+- Merging upstream branch-2.11
+  [dd4802fb0c2e82bda1feee39ad3a64199fe5a57d]
+
+* Tue Aug 18 2020 Flavio Leitner <fbl@redhat.com> - 2.11.3-66
+- pkgtool: Use git-branch to retrieve the name.
+  [7240e67479909550e28239a8aa26c3ee0cf517f6]
+
+* Mon Aug 17 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-65
+- Merging upstream branch-2.11
+  [b16596dda3aa9773812e46a4c17f8089a0a89f78]
+
+* Wed Aug 12 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-64
+- Merging upstream branch-2.11
+  [7b48e669229bc1db642607c41c26e8c59be5989b]
+
+* Tue Aug 11 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-63
+- Merging upstream branch-2.11
+  [9ae7cb0a10cda8a48cc856d4ff0cf585a5bfdf33]
+
+* Sun Aug 09 2020 Flavio Leitner <fbl@redhat.com> - 2.11.3-62
+- redhat: Add support to custom RPM releases.
+  [570434c6c20efc6a6b027c6f05a2f68d3bd1af83]
+
+* Sun Aug 09 2020 Flavio Leitner <fbl@redhat.com> - 2.11.3-61
+- pkgtool: Use OVS static version in package NVR.
+  [2ed240a84c35f4906a0fd806a5ac1ca678b24603]
+
 * Fri Jul 17 2020 Flavio Leitner <fbl@redhat.com> - 2.11.3-60
 - Merge branch 'fast-datapath-rhel-7' into fast-datapath-rhel-8
   [a2d9792f8cea55348a9f263c4f891298ffcb2462]
