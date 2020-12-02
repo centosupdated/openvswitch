@@ -52,6 +52,7 @@
 %endif
 # On RHEL8 Sphinx is included in buildroot
 %global external_sphinx 1
+%global __python %{__python3}
 %else
 # Use Python2
 %global _py python
@@ -60,6 +61,7 @@
 %global with_python3 0
 # Don't use external sphinx (RHV doesn't have optional repositories enabled)
 %global external_sphinx 0
+%global __python %{__python2}
 %endif
 
 Name: %{pkgname}
@@ -67,7 +69,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.11.3
-Release: 68%{?dist}
+Release: 74%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -746,6 +748,30 @@ exit 0
 
 
 %changelog
+* Tue Nov 17 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-74
+- Merging upstream branch-2.11
+  [757d6ce62c7f7fe77533f6d632f515db847c4145]
+
+* Mon Nov 02 2020 Timothy Redaelli <tredaelli@redhat.com> - 2.11.3-73
+- redhat: Explicitly define __python
+  [045337a5c881dae4f3b0b4f581eea4dfc32df256]
+
+* Tue Oct 27 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-72
+- Merging upstream branch-2.11
+  [e835b37ab382f04c6b3fa2fec4b7cd0d93cdaec6]
+
+* Thu Oct 22 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-71
+- Merging upstream branch-2.11
+  [a11c3da9f778089b46183f3b21c33cbd48f43cc3]
+
+* Fri Oct 09 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-70
+- Merging upstream branch-2.11
+  [2a26d61978f7ddfd63a957142ae87512db9a6c68]
+
+* Tue Oct 06 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-69
+- Merging upstream branch-2.11
+  [e31b9384beb303ae722faf6fbaaac931a0a491c7]
+
 * Wed Sep 16 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-68
 - Merging upstream branch-2.11
   [a43432762b2e12773cf207bb659b2e181dc269ed]
