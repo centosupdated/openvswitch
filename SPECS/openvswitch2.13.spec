@@ -62,7 +62,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 60%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 71%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -114,6 +114,9 @@ ExclusiveArch: x86_64 aarch64 ppc64le s390x
 # Provides: openvswitch
 Conflicts: openvswitch < 2.13
 Conflicts: openvswitch-dpdk < 2.13
+Conflicts: openvswitch2.10
+Conflicts: openvswitch2.11
+Conflicts: openvswitch2.12
 
 # dpdk_mach_arch maps between rpm and dpdk arch name, often same as _target_cpu
 # dpdk_mach_tmpl is the config template dpdk_mach name, often "native"
@@ -468,6 +471,9 @@ install -p -D -m 0755 \
         $RPM_BUILD_ROOT%{_datadir}/openvswitch/scripts/ovs-systemd-reload
 
 touch $RPM_BUILD_ROOT%{_sysconfdir}/openvswitch/conf.db
+# The db needs special permission as IPsec Pre-shared keys are stored in it.
+chmod 0640 $RPM_BUILD_ROOT%{_sysconfdir}/openvswitch/conf.db
+
 touch $RPM_BUILD_ROOT%{_sysconfdir}/openvswitch/system-id.conf
 
 # remove unpackaged files
@@ -700,6 +706,50 @@ exit 0
 %endif
 
 %changelog
+* Mon Nov 16 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-71
+- Merging upstream branch-2.13
+  [2aae1815250d0236b6ee7f074f864bf4d2af5537]
+
+* Wed Nov 11 2020 Flavio Leitner <fbl@redhat.com> - 2.13.0-70
+- redhat: Fix conf.db permissions in the spec.
+  [46d36172986f80091292beb55e2124d1d7a80a6e]
+
+* Wed Nov 11 2020 Flavio Leitner <fbl@redhat.com> - 2.13.0-69
+- Merging d43d10e10c netdev-offload-dpdk: Preserve HW statistics..
+  [a779495d0366223d2cdfd62ccd878ba68d6568df]
+
+* Mon Nov 09 2020 Flavio Leitner <fbl@redhat.com> - 2.13.0-68
+- Merging dc5b4e8f69 ovs-bugtool: Fix crash when enable --ovs.
+  [de7f5508d74813425812e10fe2bf59d1770e1f23]
+
+* Thu Nov 05 2020 Ilya Maximets <i.maximets@redhat.com> - 2.13.0-67
+- Merging upstream branch-2.13
+  [03753de14fe750a686db5eb0ce9a16df89e0d647]
+
+* Wed Nov 04 2020 Ilya Maximets <i.maximets@redhat.com> - 2.13.0-66
+- Merging upstream branch-2.13
+  [373b7e9f5192ac2d757e6750e9468746d2f6c52f]
+
+* Tue Oct 27 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-65
+- Merging upstream branch-2.13
+  [f9a054c1b5f25a501106bec2fb5b9cf1259ddca0]
+
+* Sat Oct 24 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-64
+- Merging upstream branch-2.13
+  [73eb33dcf1bf45fb35c125e4573bf130bc181d16]
+
+* Wed Oct 21 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-63
+- Merging upstream branch-2.13
+  [6f80f8c230dadd1c4c8a6830aab018271b79f66e]
+
+* Wed Oct 21 2020 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-62
+- redhat: Add conflicts for older versioned packages (#1886836)
+  [b1f563c73886c6bded2f4b076f52caa5b12cd026]
+
+* Fri Oct 09 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-61
+- Merging upstream branch-2.13
+  [fa57a21817ef306b17d45fe9e64dda8ad86a806f]
+
 * Wed Sep 16 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-60
 - Merging upstream branch-2.13
   [38d21cf4eb02e273ef28b46e63bcf877d5a672ea]
