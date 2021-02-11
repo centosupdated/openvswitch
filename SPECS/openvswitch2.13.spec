@@ -44,7 +44,7 @@
 # option to build with libcap-ng, needed for running OVS as regular user
 %bcond_without libcapng
 # option to build with ipsec support
-%bcond_with ipsec
+%bcond_without ipsec
 
 # Build python2 (that provides python) and python3 subpackages on Fedora
 # Build only python3 (that provides python) subpackage on RHEL8
@@ -62,7 +62,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 71%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 79%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -456,7 +456,7 @@ export CPPFLAGS="-I ../include -I ../build-shared/include"
 export LDFLAGS="%{__global_ldflags} -L $RPM_BUILD_ROOT%{_libdir}"
 %py3_build
 %py3_install
-[ -f "$RPM_BUILD_ROOT/%{python3_sitearch}/ovs/_json.cpython-%{python3_version_nodots}$(python3-config --abiflags)-%{_arch}-%{_target_os}%{?_gnu}.so" ]
+[ -f "$RPM_BUILD_ROOT/%{python3_sitearch}/ovs/_json$(python3-config --extension-suffix)" ]
 )
 popd
 
@@ -706,6 +706,38 @@ exit 0
 %endif
 
 %changelog
+* Wed Jan 06 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-79
+- Merging upstream branch-2.13
+  [86c9f9af773d8564a7d26e4e80fba389617fab17]
+
+* Wed Dec 23 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-78
+- Merging upstream branch-2.13
+  [2cfb47639f7b1e375f9802ab0c8a03265eeb6b24]
+
+* Fri Dec 04 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-77
+- Merging upstream branch-2.13
+  [350e017b667ea581716c2c2bc6157beeb1e7fdca]
+
+* Fri Dec 04 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-76
+- Merging upstream branch-2.13
+  [ece49fb665132c11fe815ae13e2bf7ecd36d9c9d]
+
+* Thu Dec 03 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-75
+- Merging upstream branch-2.13
+  [3e10785905d14d986f5721ede1c2235d1912ffba]
+
+* Wed Dec 02 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-74
+- Merging upstream branch-2.13
+  [773fc1e75ba2b56c434caa43f9f78fda02d82f23]
+
+* Thu Nov 19 2020 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-73
+- Fix building OVS on ppc64le and armv7hl with Python 3.9
+  [a6928f88b26288fe7f8716f1e326b09d2fe4423b]
+
+* Tue Nov 17 2020 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-72
+- redhat: Enable ipsec support (#1782141)
+  [2c7306b51f559b492c2aed5baba63c41d06cf296]
+
 * Mon Nov 16 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-71
 - Merging upstream branch-2.13
   [2aae1815250d0236b6ee7f074f864bf4d2af5537]
