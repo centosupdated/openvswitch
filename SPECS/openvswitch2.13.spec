@@ -31,11 +31,8 @@
 
 # FIXME Test "STP - flush the fdb and mdb when topology changed" fails on s390x
 # FIXME 2 tests fails on ppc64le. They will be hopefully fixed before official 2.11
-# Disable Tests due to https://bugs.centos.org/view.php?id=16969, tests failing
-# as build is running on CentOS7 builder, once builders are CentOS8 based tests can
-# be re enabled.
 %ifarch %{ix86} x86_64 aarch64
-%bcond_with check
+%bcond_without check
 %else
 %bcond_with check
 %endif
@@ -62,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 79%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 79.5%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -706,6 +703,26 @@ exit 0
 %endif
 
 %changelog
+* Thu Feb 04 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.5
+- lldp: do not leak memory on multiple instances of TLVs
+  [5a1158c1bbca87260491048219d08189b2367797]
+
+* Thu Feb 04 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.4
+- flow: Support extra padding length.
+  [c9ada1e1249d7729954c4154f0cc7bd375f40686]
+
+* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.3
+- dpif-netdev: Add PMD auto load balance status log.
+  [793de3fd0a2b32dc7f45d4e9f01daa419b144013]
+
+* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.2
+- dpif-netdev: Add parameters to configure PMD auto load balance.
+  [75555d8352c7151ec5dd02653ac820229775caf2]
+
+* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.1
+- dpif-netdev: Add log for PMD auto load balance interval parameter.
+  [f22c01de8773a60069e2371fb110fc207756dcd4]
+
 * Wed Jan 06 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-79
 - Merging upstream branch-2.13
   [86c9f9af773d8564a7d26e4e80fba389617fab17]
