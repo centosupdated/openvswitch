@@ -24,11 +24,8 @@
 
 # FIXME Test "STP - flush the fdb and mdb when topology changed" fails on s390x
 # FIXME 2 tests fails on ppc64le. They will be hopefully fixed before official 2.11
-# Disable Tests due to https://pagure.io/centos-infra/issue/42, tests failing
-# as build is running on CentOS7 builder, once builders are CentOS8 based tests can
-# be re enabled.
 %ifarch %{ix86} x86_64 aarch64
-%bcond_with check
+%bcond_without check
 %else
 %bcond_with check
 %endif
@@ -69,7 +66,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.11.3
-Release: 74%{?dist}
+Release: 86%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -748,6 +745,54 @@ exit 0
 
 
 %changelog
+* Tue Mar 16 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-86
+- Merging upstream branch-2.11
+  [67070c0625be3ba1bb178a4003512da416076a84]
+
+* Wed Feb 10 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-85
+- Merging upstream branch-2.11
+  [4351a9b51261d2079765dac654466202a4bd6a16]
+
+* Fri Feb 05 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-84
+- Merging upstream branch-2.11
+  [a4f1272cee605e664aaea91ae28daff5a24857d6]
+
+* Thu Feb 04 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.11.3-83
+- flow: Support extra padding length.
+  [35a473f35c7227fcf9db3a338c52bc6f8bd4fa97]
+
+* Wed Feb 03 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-82
+- Merging upstream branch-2.11
+  [2e04729b438263639f321cdebb0191e0de668fd9]
+
+* Tue Feb 02 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-81
+- Merging upstream branch-2.11
+  [a6fede58cbbb901bfa9fae88d59f088b005368b5]
+
+* Thu Jan 21 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-80
+- Merging upstream branch-2.11
+  [b8354bd06233b96923cc18f7b8d769f0164d89c3]
+
+* Thu Jan 14 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-79
+- Merging upstream branch-2.11
+  [f41ec7e05b34518090771eafc1ca17f297c5f520]
+
+* Wed Jan 13 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-78
+- Merging upstream branch-2.11
+  [68170d878c052468321f0a6a15b44c1f531abb4f]
+
+* Thu Jan 07 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-77
+- Merging upstream branch-2.11
+  [10478e38029da25e549bf899dde41a6eb948d523]
+
+* Thu Dec 24 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-76
+- Merging upstream branch-2.11
+  [aa80d76b094b7eea8cd651a62ce251f77f179c25]
+
+* Wed Dec 02 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-75
+- Merging upstream branch-2.11
+  [838f461d65b104b814f1f6857710c0221f50ca3f]
+
 * Tue Nov 17 2020 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-74
 - Merging upstream branch-2.11
   [757d6ce62c7f7fe77533f6d632f515db847c4145]
