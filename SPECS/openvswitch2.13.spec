@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 79.5.1%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 96%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -332,7 +332,14 @@ make V=1 O=%{dpdktarget} T=%{dpdktarget} %{?_smp_mflags} config
 cp -f %{SOURCE500} %{SOURCE502} "%{_sourcedir}/%{dpdktarget}-config" .
 %{SOURCE502} %{dpdktarget}-config "%{dpdktarget}/.config"
 
-make V=1 O=%{dpdktarget} %{?_smp_mflags}
+# Currently RHEL8.3+ includes binutils 2.30 with the patch to fix AVX512 support backported (#1870039),
+# but DPDK 19.11 blindly disables AVX512 support if ld version < 2.32
+binutils_version=$(rpm -q --qf '%%{version}-%%{release}' binutils)
+if [ "$binutils_version" "<" "2.30-79.el8" ]; then
+    make V=1 O=%{dpdktarget} %{?_smp_mflags}
+else
+    make LD_VERSION=2.32 V=1 O=%{dpdktarget} %{?_smp_mflags}
+fi
 
 # Generate a list of supported drivers, its hard to tell otherwise.
 cat << EOF > README.DPDK-PMDS
@@ -703,25 +710,73 @@ exit 0
 %endif
 
 %changelog
-* Thu Feb 04 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.5
-- lldp: do not leak memory on multiple instances of TLVs
-  [5a1158c1bbca87260491048219d08189b2367797]
+* Tue Mar 16 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-96
+- Merging upstream branch-2.13
+  [bb107a7f7f27a7f3ad77cebc15049606e63568c2]
 
-* Thu Feb 04 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.4
-- flow: Support extra padding length.
-  [c9ada1e1249d7729954c4154f0cc7bd375f40686]
+* Mon Feb 15 2021 Eelco Chaudron <echaudro@redhat.com> - 2.13.0-95
+- conntrack: add generic IP protocol support
+  [6b3ca4b0282bb6e728066004fca47a0936e4b8c3]
 
-* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.3
+* Wed Feb 10 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-94
+- Merging upstream branch-2.13
+  [8655a639ac7db93d02e3cd003cf5ae4f7acad10a]
+
+* Fri Feb 05 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-93
+- Merging upstream branch-2.13
+  [2100324b58f204f956a35e9827d2d72e4d20b7d9]
+
+* Thu Feb 04 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-92
+- Merging upstream branch-2.13
+  [92b77d14894afeb17d2b139e75670aaa29853511]
+
+* Wed Feb 03 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-91
+- Merging upstream branch-2.13
+  [ea87c21ff21477eff945b07a755329f05d4466b7]
+
+* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-90
 - dpif-netdev: Add PMD auto load balance status log.
-  [793de3fd0a2b32dc7f45d4e9f01daa419b144013]
+  [4fd540d8efc8369c6af05e5e266bf418afade8d3]
 
-* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.2
+* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-89
 - dpif-netdev: Add parameters to configure PMD auto load balance.
-  [75555d8352c7151ec5dd02653ac820229775caf2]
+  [5935f7a9d8754ff0b5fadbc835c65dea9cdf1434]
 
-* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-79.1
+* Tue Feb 02 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-88
 - dpif-netdev: Add log for PMD auto load balance interval parameter.
-  [f22c01de8773a60069e2371fb110fc207756dcd4]
+  [a8f4696c200ee9f1786b66fe6c7d7da4caa9924c]
+
+* Mon Feb 01 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-87
+- Merging upstream branch-2.13
+  [d303f53850951fa26f6a832ffb2f437fcd4cf9f1]
+
+* Fri Jan 29 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-86
+- Merging upstream branch-2.13
+  [2986e0866ea3d2c5e9a4b4fd43e81e1477c03686]
+
+* Thu Jan 28 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-85
+- Merging upstream branch-2.13
+  [f2f6b58dd9df37438da9c7ef902decd613c787d6]
+
+* Thu Jan 28 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-84
+- redhat: Use a mock config based on the buildsystem target
+  [b820a7b8946c64749284b88538399dd2f9b411fe]
+
+* Thu Jan 28 2021 Flavio Leitner <fbl@redhat.com> - 2.13.0-83
+- Merging b37528cef7 conntrack: Fix the icmp conntrack new state.
+  [dc913c7d4c23e792d4077c81bc65c025bc4c5f6c]
+
+* Thu Jan 28 2021 Flavio Leitner <fbl@redhat.com> - 2.13.0-82
+- Merging f383000ca6 acinclude: Strip out -mno-avx512f provided ..
+  [304ba372e44e1f930d6a2134140db415d8d56922]
+
+* Wed Jan 20 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-81
+- Enable AVX512 support on binutils >= 2.30-79.el8
+  [8b3f9929026f45837b5670fade0ffde616fde5bc]
+
+* Thu Jan 14 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-80
+- Merging upstream branch-2.13
+  [b7a6e48410649f2d0029baaf499a5cf0619f4f34]
 
 * Wed Jan 06 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-79
 - Merging upstream branch-2.13
