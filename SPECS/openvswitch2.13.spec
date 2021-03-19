@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 96%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 97%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -710,6 +710,10 @@ exit 0
 %endif
 
 %changelog
+* Fri Mar 19 2021 Kevin Traynor <ktraynor@redhat.com> - 2.13.0-97
+- redhat: Update docs for test builds
+  [0322f225d315978939c35b96237ffe611fa4fd1d]
+
 * Tue Mar 16 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.13.0-96
 - Merging upstream branch-2.13
   [bb107a7f7f27a7f3ad77cebc15049606e63568c2]
