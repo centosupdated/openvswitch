@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 97%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 98%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -710,6 +710,10 @@ exit 0
 %endif
 
 %changelog
+* Mon Mar 22 2021 Kevin Traynor <ktraynor@redhat.com> - 2.13.0-98
+- dpif-netdev: Allow PMD auto load balance with cross-numa. (#1938162)
+  [edeaca020b9d40fed8a0a474f35eeec5ed4e338f]
+
 * Fri Mar 19 2021 Kevin Traynor <ktraynor@redhat.com> - 2.13.0-97
 - redhat: Update docs for test builds
   [0322f225d315978939c35b96237ffe611fa4fd1d]
