@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 9%{?dist}
+Release: 11%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,39 +697,109 @@ exit 0
 %endif
 
 %changelog
+* Wed Apr 14 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-11
+- Merging upstream branch-2.15 [RH gerrit: 71c33052b9]
+    Commit list:
+    1307e90e3f Add test cases for ingress_policing parameters
+    d184c6ce67 netdev-linux: correct unit of burst parameter
+
+
+* Wed Apr 07 2021 Michael Santana <msantana@redhat.com> - 2.15.0-10
+- Make changelog in spec file more informative [RH gerrit: f6b2db4dd3]
+    This is done by adding the body of the commit message to the changelong.
+    The body is indented and has extra spacing separating each entry in the
+    changelog to make each one more discernible since now they could be
+    longer
+    
+    Signed-off-by: Michael Santana <msantana@redhat.com>
+
+
 * Thu Apr 01 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-9
-- Merging upstream branch-2.15
-  [504b67ec8d91641bafdf73b29456b3447b396bda]
+- Merging upstream branch-2.15 [RH gerrit: 504b67ec8d]
+    Commit list:
+    cab998e500 ipsec: Fix IPv6 default route support for Libreswan.
+
 
 * Thu Apr 01 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-8
-- Merging upstream branch-2.15
-  [147a0970bec73a4133ac1fbeebb0cd16887f2e21]
+- Merging upstream branch-2.15 [RH gerrit: 147a0970be]
+    Commit list:
+    b9ab7827ec ovsdb-idl: Mark arc sources as updated when destination is deleted.
+    c82d2e3fbc ovsdb-idl: Preserve references for deleted rows.
+    9a24ecbc2a ovsdb-idl.at: Make test outputs more predictable.
+
 
 * Wed Mar 31 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-7
-- Merging upstream branch-2.15
-  [cbb083630e893c069842cbad76381b677dd15298]
+- Merging upstream branch-2.15 [RH gerrit: cbb083630e]
+    Commit list:
+    8d71feb1b8 ovs-ofctl: Fix segfault due to bad meter n_bands.
+
 
 * Wed Mar 31 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-6
-- Merging upstream branch-2.15
-  [221cf613d702776d42a960a0ab99da970d50b555]
+- Merging upstream branch-2.15 [RH gerrit: 221cf613d7]
+    Commit list:
+    3a716b1d9c dpif-netdev: Refactor and fix the buckets calculation.
+    73ece9c87b dpif-netdev: Fix the meter buckets overflow.
+
 
 * Mon Mar 22 2021 Kevin Traynor <ktraynor@redhat.com> - 2.15.0-5
-- dpif-netdev: Allow PMD auto load balance with cross-numa. (#1941673)
-  [47e2824210c7a4368aa6cb8044fecffcb4674dd2]
+- dpif-netdev: Allow PMD auto load balance with cross-numa. (#1941673) [RH gerrit: 47e2824210]
+    commit ec68a877db5bbfba49ddeb9929479c033420ea6b
+    Author: Kevin Traynor <ktraynor@redhat.com>
+    Date:   Thu Mar 18 11:34:04 2021 +0000
+    
+        dpif-netdev: Allow PMD auto load balance with cross-numa.
+    
+        Previously auto load balance did not trigger a reassignment when
+        there was any cross-numa polling as an rxq could be polled from a
+        different numa after reassign and it could impact estimates.
+    
+        In the case where there is only one numa with pmds available, the
+        same numa will always poll before and after reassignment, so estimates
+        are valid. Allow PMD auto load balance to trigger a reassignment in
+        this case.
+    
+        Acked-by: Eelco Chaudron <echaudro@redhat.com>
+        Acked-by: David Marchand <david.marchand@redhat.com>
+        Tested-by: Sunil Pai G <sunil.pai.g@intel.com>
+        Acked-by: Flavio Leitner <fbl@sysclose.org>
+        Signed-off-by: Kevin Traynor <ktraynor@redhat.com>
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=1941673
+    Conflicts: Commit backported from upstream master branch. Commit not
+    present on upstream branch-2.15. Removed NEWS file update as could cause
+    future merge conflicts.
+
 
 * Fri Mar 19 2021 Kevin Traynor <ktraynor@redhat.com> - 2.15.0-4
-- redhat: Update docs for test builds
-  [7620c95a37c78451988a0be905237990dd2af166]
+- redhat: Update docs for test builds [RH gerrit: 7620c95a37]
+
 
 * Tue Mar 16 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-3
-- Merging upstream branch-2.15
-  [c4fc969d7eeee55f3b6b248018c9575a83710044]
+- Merging upstream branch-2.15 [RH gerrit: c4fc969d7e]
+    Commit list:
+    d5dc16670e python: Send notifications after the transaction ends.
+    556e65e179 ovs-ctl: Allow recording hostname separately.
+    3982aee455 dpif-netdev: Fix crash when add dp flow without in_port field.
+    02096f1b37 Documentation: Fix DPDK qos example.
+    8f1dda3164 raft: Report disconnected in cluster/status if candidate retries election.
+    79e9749daa raft: Reintroduce jsonrpc inactivity probes.
+    2e84a4adb1 ovsdb-cs: Fix use-after-free for the request id.
+    d2c311dce8 connmgr: Check nullptr inside ofmonitor_report().
+    7307af6908 ovsdb-client: Fix needs-conversion when SERVER is explicitly specified.
+    2a7a635718 windows, tests: Modify service test.
+    9b48549c68 netdev-linux: Fix indentation.
+    861a9f3b4d ofproto-dpif-upcall: Fix ukey leak on udpif destroy.
+    339044c3cc ci: Use parallel build for distcheck.
+    38744b1bcb ofp-actions: Fix use-after-free while decoding RAW_ENCAP.
+    33abe6c052 Prepare for 2.15.1.
+
 
 * Tue Feb 16 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-2
-- build with ipsec support by default
-  [105482aee70fd8c98e848e260e82a135bc84d2ed]
+- build with ipsec support by default [RH gerrit: 105482aee7]
+
 
 * Mon Feb 15 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-1
-- Use official 2.15.0 tarball
-  [9e107c6359c1fe18fb0083ffea5de739a62b21a6]
+- Use official 2.15.0 tarball [RH gerrit: 9e107c6359]
+
 
