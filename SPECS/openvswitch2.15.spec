@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 11%{?dist}
+Release: 15%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,28 @@ exit 0
 %endif
 
 %changelog
+* Wed Apr 21 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-15
+- Merging upstream branch-2.15 [RH gerrit: 85f5aecb83]
+    Commit list:
+    f2c0744d2f ofproto/ofproto-dpif-sflow: Check sflow agent in case of race
+
+
+* Tue Apr 20 2021 Aaron Conole <aconole@redhat.com> - 2.15.0-14
+- Merging ct_state_fix [RH gerrit: f847e4fac1]
+    Commit list:
+    09a2081067 netdev-offload-tc: Add support for ct_state flag rel.
+    423048a34f netdev-offload-tc: Add support for ct_state flags inv and rpl
+
+
+* Tue Apr 20 2021 Aaron Conole <aconole@redhat.com> - 2.15.0-13
+- ab157ef34d dpif: Fix use of uninitialized execute hash. b1fded0208 odp-util: Fix use of uninitialized erspan metadata. f473ee5689 dpif-netlink: Fix using uninitialized info.tc_modify_flow_deleted in out label. 2721606bd4 netdev-offload-tc: Probe for support for any of the ct_state flags. 091bc48d9c compat: Add ct_state flags definitions. [RH gerrit: e4336ed96c]
+
+
+* Tue Apr 20 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-12
+- Fix typo in rh-mock-srpm [RH gerrit: 85631264db]
+    Thanks fbl for reporting
+
+
 * Wed Apr 14 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-11
 - Merging upstream branch-2.15 [RH gerrit: 71c33052b9]
     Commit list:
