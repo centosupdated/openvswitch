@@ -344,10 +344,10 @@ index 0000000000..b6447aba1b
 +set -ev
 +pip3 install --user --upgrade docutils
 diff --git a/.cirrus.yml b/.cirrus.yml
-index 1b32f55d65..2caf36b85c 100644
+index 1b32f55d65..358f2ba256 100644
 --- a/.cirrus.yml
 +++ b/.cirrus.yml
-@@ -2,8 +2,8 @@ freebsd_build_task:
+@@ -2,21 +2,23 @@ freebsd_build_task:
  
    freebsd_instance:
      matrix:
@@ -358,20 +358,29 @@ index 1b32f55d65..2caf36b85c 100644
      cpu: 4
      memory: 8G
  
-@@ -16,6 +16,7 @@ freebsd_build_task:
+   env:
+-    DEPENDENCIES: automake libtool gmake gcc wget openssl
+-                  python3 py37-openssl py37-sphinx
++    DEPENDENCIES: automake libtool gmake gcc wget openssl python3
++    PY_DEPS:      sphinx|openssl
+     matrix:
+       COMPILER: gcc
+       COMPILER: clang
  
    prepare_script:
      - sysctl -w kern.coredump=0
 +    - pkg update -f
      - pkg install -y ${DEPENDENCIES}
++        $(pkg search -xq "^py3[0-9]+-(${PY_DEPS})-[0-9]+" | xargs)
  
    configure_script:
+     - ./boot.sh
 diff --git a/.github/workflows/build-and-test.yml b/.github/workflows/build-and-test.yml
 new file mode 100644
-index 0000000000..8849659979
+index 0000000000..c1b88264c2
 --- /dev/null
 +++ b/.github/workflows/build-and-test.yml
-@@ -0,0 +1,205 @@
+@@ -0,0 +1,211 @@
 +name: Build and Test
 +
 +on: [push, pull_request]
@@ -485,6 +494,12 @@ index 0000000000..8849659979
 +    steps:
 +    - name: checkout
 +      uses: actions/checkout@v2
++
++    - name: fix up /etc/hosts
++      # https://github.com/actions/virtual-environments/issues/3353
++      run:  |
++        cat /etc/hosts
++        sudo sed -i "/don't remove this line/d" /etc/hosts || true
 +
 +    - name: create ci signature file for the dpdk cache key
 +      if:   matrix.dpdk != '' || matrix.dpdk_shared != ''
@@ -613,6 +628,26 @@ index fe3935fca2..4c8772f63a 100644
  Ziyou Wang                      ziyouw@vmware.com
  ankur dwivedi                   ankurengg2003@gmail.com
  chen zhang                      3zhangchen9211@gmail.com
+diff --git a/Documentation/automake.mk b/Documentation/automake.mk
+index 22976a3cd6..f46ec988a3 100644
+--- a/Documentation/automake.mk
++++ b/Documentation/automake.mk
+@@ -217,8 +217,13 @@ install-man-rst: docs-check
+ 	    $(extract_stem_and_section); \
+ 	    echo " $(MKDIR_P) '$(DESTDIR)'\"$$mandir\""; \
+ 	    $(MKDIR_P) '$(DESTDIR)'"$$mandir"; \
+-	    echo " $(INSTALL_DATA) $(SPHINXBUILDDIR)/man/$$stem.$$section '$(DESTDIR)'\"$$mandir/$$stem.$$section\""; \
+-	    $(INSTALL_DATA) $(SPHINXBUILDDIR)/man/$$stem.$$section '$(DESTDIR)'"$$mandir/$$stem.$$section"; \
++	    if test -f $(SPHINXBUILDDIR)/man/$$stem.$$section; then \
++	        filepath=$(SPHINXBUILDDIR)/man/$$stem.$$section; \
++	    else \
++	        filepath=$(SPHINXBUILDDIR)/man/$$section/$$stem.$$section; \
++	    fi; \
++	    echo " $(INSTALL_DATA) $$filepath '$(DESTDIR)'\"$$mandir/$$stem.$$section\""; \
++	    $(INSTALL_DATA) $$filepath '$(DESTDIR)'"$$mandir/$$stem.$$section"; \
+ 	done
+ else
+ install-man-rst:
 diff --git a/Documentation/faq/releases.rst b/Documentation/faq/releases.rst
 index 6702c58a2b..4a0dcac495 100644
 --- a/Documentation/faq/releases.rst
