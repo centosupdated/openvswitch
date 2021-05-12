@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 17%{?dist}
+Release: 18%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,11 @@ exit 0
 %endif
 
 %changelog
+* Wed May 12 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-18
+- Merge tag 'b6167fabb202faa025946348f514e369dba5853b' into fast-datapath-rhel-8 [RH gerrit: 1cdc5555f9]
+    dpdk-20.11.1
+
+
 * Tue May 11 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-17
 - Merging upstream branch-2.15 [RH gerrit: 120e2a5d87]
     Commit list:
