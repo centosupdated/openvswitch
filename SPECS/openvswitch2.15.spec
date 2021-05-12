@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 16%{?dist}
+Release: 17%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,14 @@ exit 0
 %endif
 
 %changelog
+* Tue May 11 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-17
+- Merging upstream branch-2.15 [RH gerrit: 120e2a5d87]
+    Commit list:
+    21452722b7 github: Fix up malformed /etc/hosts.
+    90d1984b99 doc: automake: Add support for sphinx 4.0.
+    38a8bed703 cirrus: Look up existing versions of python dependencies.
+
+
 * Mon May 10 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.15.0-16
 - Merging upstream branch-2.15 [RH gerrit: dbd5501f48]
     Commit list:

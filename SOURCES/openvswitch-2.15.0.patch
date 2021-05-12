@@ -11,6 +11,66 @@ index 3e5136fd4e..dd29a4182d 100755
           TESTSUITEFLAGS=-j4 RECHECK=yes; then
          # testsuite.log is necessary for debugging.
          cat */_build/sub/tests/testsuite.log
+diff --git a/.cirrus.yml b/.cirrus.yml
+index 2caf36b85c..358f2ba256 100644
+--- a/.cirrus.yml
++++ b/.cirrus.yml
+@@ -8,8 +8,8 @@ freebsd_build_task:
+     memory: 8G
+ 
+   env:
+-    DEPENDENCIES: automake libtool gmake gcc wget openssl
+-                  python3 py37-openssl py37-sphinx
++    DEPENDENCIES: automake libtool gmake gcc wget openssl python3
++    PY_DEPS:      sphinx|openssl
+     matrix:
+       COMPILER: gcc
+       COMPILER: clang
+@@ -18,6 +18,7 @@ freebsd_build_task:
+     - sysctl -w kern.coredump=0
+     - pkg update -f
+     - pkg install -y ${DEPENDENCIES}
++        $(pkg search -xq "^py3[0-9]+-(${PY_DEPS})-[0-9]+" | xargs)
+ 
+   configure_script:
+     - ./boot.sh
+diff --git a/.github/workflows/build-and-test.yml b/.github/workflows/build-and-test.yml
+index c4487226be..c96666b305 100644
+--- a/.github/workflows/build-and-test.yml
++++ b/.github/workflows/build-and-test.yml
+@@ -113,6 +113,12 @@ jobs:
+     - name: checkout
+       uses: actions/checkout@v2
+ 
++    - name: fix up /etc/hosts
++      # https://github.com/actions/virtual-environments/issues/3353
++      run:  |
++        cat /etc/hosts
++        sudo sed -i "/don't remove this line/d" /etc/hosts || true
++
+     - name: create ci signature file for the dpdk cache key
+       if:   matrix.dpdk != '' || matrix.dpdk_shared != ''
+       # This will collect most of DPDK related lines, so hash will be different
+diff --git a/Documentation/automake.mk b/Documentation/automake.mk
+index ea3475f356..2a590b3a79 100644
+--- a/Documentation/automake.mk
++++ b/Documentation/automake.mk
+@@ -216,8 +216,13 @@ install-man-rst: docs-check
+ 	    $(extract_stem_and_section); \
+ 	    echo " $(MKDIR_P) '$(DESTDIR)'\"$$mandir\""; \
+ 	    $(MKDIR_P) '$(DESTDIR)'"$$mandir"; \
+-	    echo " $(INSTALL_DATA) $(SPHINXBUILDDIR)/man/$$stem.$$section '$(DESTDIR)'\"$$mandir/$$stem.$$section\""; \
+-	    $(INSTALL_DATA) $(SPHINXBUILDDIR)/man/$$stem.$$section '$(DESTDIR)'"$$mandir/$$stem.$$section"; \
++	    if test -f $(SPHINXBUILDDIR)/man/$$stem.$$section; then \
++	        filepath=$(SPHINXBUILDDIR)/man/$$stem.$$section; \
++	    else \
++	        filepath=$(SPHINXBUILDDIR)/man/$$section/$$stem.$$section; \
++	    fi; \
++	    echo " $(INSTALL_DATA) $$filepath '$(DESTDIR)'\"$$mandir/$$stem.$$section\""; \
++	    $(INSTALL_DATA) $$filepath '$(DESTDIR)'"$$mandir/$$stem.$$section"; \
+ 	done
+ else
+ install-man-rst:
 diff --git a/Documentation/topics/dpdk/pmd.rst b/Documentation/topics/dpdk/pmd.rst
 index caa7d97bef..e481e79414 100644
 --- a/Documentation/topics/dpdk/pmd.rst
