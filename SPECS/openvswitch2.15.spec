@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 19%{?dist}
+Release: 21%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,18 @@ exit 0
 %endif
 
 %changelog
+* Sat May 15 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-21
+- Merging upstream branch-2.15 [RH gerrit: c7b9daa243]
+    Commit list:
+    a3ee3258e2 ovs-ofctl: Fix coredump when using "add-groups" command.
+
+
+* Fri May 14 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-20
+- Merging upstream branch-2.15 [RH gerrit: 69559c9283]
+    Commit list:
+    c5d2a62750 raft: Transfer leadership before creating snapshots.
+
+
 * Fri May 14 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-19
 - Merging upstream branch-2.15 [RH gerrit: 6aa50cbb89]
     Commit list:
