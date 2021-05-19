@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 21%{?dist}
+Release: 22%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,12 @@ exit 0
 %endif
 
 %changelog
+* Wed May 19 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-22
+- Merging upstream branch-2.15 [RH gerrit: 8b6b82c2ed]
+    Commit list:
+    e87adce83c dpif-netdev: Remove meter rate from the bucket size calculation.
+
+
 * Sat May 15 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-21
 - Merging upstream branch-2.15 [RH gerrit: c7b9daa243]
     Commit list:
