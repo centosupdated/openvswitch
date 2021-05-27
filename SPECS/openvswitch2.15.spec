@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 22%{?dist}
+Release: 23%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,15 @@ exit 0
 %endif
 
 %changelog
+* Thu May 27 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-23
+- Merging upstream branch-2.15 [RH gerrit: ba3ba16d42]
+    Commit list:
+    8995d53112 dpif-netlink: Fix send of uninitialized memory in ct limit requests.
+    0c056891c2 ofproto-dpif: Fix use of uninitialized attributes of timeout policy.
+    121a67cad3 netdev-linux: Fix use of uninitialized LAG master name.
+    5f27ff1cfa ofp_actions: Fix set_mpls_tc formatting.
+
+
 * Wed May 19 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-22
 - Merging upstream branch-2.15 [RH gerrit: 8b6b82c2ed]
     Commit list:
