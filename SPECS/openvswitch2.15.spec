@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 23%{?dist}
+Release: 24%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,14 @@ exit 0
 %endif
 
 %changelog
+* Fri Jun 11 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-24
+- Merging upstream branch-2.15 [RH gerrit: 78ba3622d9]
+    Commit list:
+    bc0aa785a8 ovsdb-idl: Fix the database update signaling if it has never been connected.
+    559426d2b0 ofproto: Fix potential NULL dereference in ofproto_ct_*_zone_timeout_policy().
+    f31070e27e ofproto: Fix potential NULL dereference in ofproto_get_datapath_cap().
+
+
 * Thu May 27 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-23
 - Merging upstream branch-2.15 [RH gerrit: ba3ba16d42]
     Commit list:
