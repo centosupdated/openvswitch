@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 24%{?dist}
+Release: 27%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,41 @@ exit 0
 %endif
 
 %changelog
+* Sat Jul 17 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-27
+- Merging upstream branch-2.15 [RH gerrit: abdd952536]
+    Commit list:
+    72132a9403 bond: Fix broken rebalancing after link state changes.
+    aa84cfe25d dpif-netlink: Fix report_loss() message.
+    aec05f7cd1 ovsdb-server: Fix memleak when failing to read storage.
+    05bdf11fc3 conntrack: Init hash basis first at creation.
+    94e3b9d9ce netdev-linux: Ignore TSO packets when TSO is not enabled for userspace.
+    842bfb899f conntrack: Handle already natted packets.
+    ab873c1afe conntrack: Document all-zero IP SNAT behavior and add a test case.
+    86d6a9ee14 python: Fix Idl.run change_seqno update.
+    1ba0c83655 bridge: Use correct (legacy) role names in database.
+    7e5293ea5a Prepare for 2.15.2.
+    b855bbc326 Set release date for 2.15.1.
+    007a4f48fe dpif-netdev: Apply subtable-lookup-prio-set on any datapath.
+    c93358a563 netlink: removed incorrect optimization
+    31626579fa ovs-actions.xml: Add missing bracket.
+    30596ec278 netdev-offload-tc: Use nl_msg_put_flag for OVS_TUNNEL_KEY_ATTR_CSUM.
+    728980291a conntrack: Increment coverage counter for all bad checksum cases.
+
+
+* Wed Jun 30 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-26
+- Use 10 characters of hash to generate the changelog [RH gerrit: d89d9cd0f1]
+    This is needed to avoid that the history changes since the default
+    changes from time to time
+
+
+* Wed Jun 30 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-25
+- Merging 881d71ea22e datapath-windows: Specify external include .. [RH gerrit: 8ad5538601]
+    Commit list:
+    881d71ea22e datapath-windows: Specify external include paths
+    934668c295e Remove Python 2 leftovers.
+    aaa59670556 ipf: Fix a use-after-free error, and remove the 'do_not_steal' flag.
+
+
 * Fri Jun 11 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-24
 - Merging upstream branch-2.15 [RH gerrit: 78ba3622d9]
     Commit list:
