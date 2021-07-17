@@ -66,7 +66,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.11.3
-Release: 89%{?dist}
+Release: 90%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -745,6 +745,12 @@ exit 0
 
 
 %changelog
+* Sat Jul 17 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.11.3-90
+- Merging upstream branch-2.11 [RH gerrit: aac87adaf1]
+    Commit list:
+    40682157c9 ovsdb-server: Fix memleak when failing to read storage.
+
+
 * Mon May 10 2021 Open vSwitch CI <ovs-team@redhat.com> - 2.11.3-89
 - Merging upstream branch-2.11 [RH gerrit: 1d6f0bd658]
     Commit list:
