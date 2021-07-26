@@ -18584,6 +18584,18 @@ index 88f4c7e28c..b59cba962a 100644
 +int ct_dpif_get_features(struct dpif *dpif, enum ct_features *features);
  
  #endif /* CT_DPIF_H */
+diff --git a/lib/daemon-unix.c b/lib/daemon-unix.c
+index ae59ecf2c2..34d45b82a1 100644
+--- a/lib/daemon-unix.c
++++ b/lib/daemon-unix.c
+@@ -285,6 +285,7 @@ fork_and_wait_for_startup(int *fdp, pid_t *child_pid)
+                     VLOG_ERR("fork child died before signaling startup (%s)",
+                              status_msg);
+                     ret = -1;
++                    free(status_msg);
+                 }
+             } else if (retval < 0) {
+                 VLOG_FATAL("waitpid failed (%s)", ovs_strerror(errno));
 diff --git a/lib/dp-packet.h b/lib/dp-packet.h
 index 9e2d06b3dd..cb3f30e5b6 100644
 --- a/lib/dp-packet.h
@@ -19243,6 +19255,23 @@ index 6be23dbeed..0ab511b60d 100644
      unsigned int bps = ((uint64_t) kbits_rate * 1000) / 8;
      struct tc_police police;
      struct tc_ratespec rate;
+diff --git a/lib/netdev-offload-dpdk.c b/lib/netdev-offload-dpdk.c
+index f2413f5be6..0e4119c0a6 100644
+--- a/lib/netdev-offload-dpdk.c
++++ b/lib/netdev-offload-dpdk.c
+@@ -503,8 +503,11 @@ dump_flow_action(struct ds *s, struct ds *s_extra,
+ 
+         ds_put_format(s, "set_ipv6_%s ", dirstr);
+         if (set_ipv6) {
++            struct in6_addr addr;
++
+             ds_put_cstr(s, "ipv6_addr ");
+-            ipv6_format_addr((struct in6_addr *) &set_ipv6->ipv6_addr, s);
++            memcpy(&addr, set_ipv6->ipv6_addr, sizeof addr);
++            ipv6_format_addr(&addr, s);
+             ds_put_cstr(s, " ");
+         }
+         ds_put_cstr(s, "/ ");
 diff --git a/lib/netdev-offload-tc.c b/lib/netdev-offload-tc.c
 index 72b7915052..32f52b46f2 100644
 --- a/lib/netdev-offload-tc.c

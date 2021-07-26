@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 29%{?dist}
+Release: 30%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,13 @@ exit 0
 %endif
 
 %changelog
+* Mon Jul 26 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-30
+- Merging upstream branch-2.15 [RH gerrit: a76a4dfca6]
+    Commit list:
+    8d84a4b166 netdev-offload-dpdk: Fix IPv6 rewrite cast-align warning.
+    f3f7849cbb daemon-unix: Fix leak of a fork error message.
+
+
 * Fri Jul 23 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-29
 - Merging upstream branch-2.15 [RH gerrit: 60c8b2a15b]
     Commit list:
