@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 32%{?dist}
+Release: 33%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Aug 16 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-33
+- Merging upstream branch-2.15 [RH gerrit: 08b4ccb1c4]
+    Commit list:
+    64d1bba919 dpif-netdev: fix memory leak in dpcls subtable set command
+
+
 * Tue Aug 03 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-32
 - Merging upstream branch-2.15 [RH gerrit: 2cc833ce5b]
     Commit list:
