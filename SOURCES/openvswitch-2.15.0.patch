@@ -19138,6 +19138,21 @@ index ecda896c78..f9728e6739 100644
      const struct flow *flow;         /* Flow extracted from 'packet'. */
  
      /* Input, but possibly modified as a side effect of execution. */
+diff --git a/lib/dynamic-string.c b/lib/dynamic-string.c
+index 6f7b610a99..fd0127ed17 100644
+--- a/lib/dynamic-string.c
++++ b/lib/dynamic-string.c
+@@ -460,6 +460,10 @@ ds_chomp(struct ds *ds, int c)
+ void
+ ds_clone(struct ds *dst, struct ds *source)
+ {
++    if (!source->allocated) {
++        ds_init(dst);
++        return;
++    }
+     dst->length = source->length;
+     dst->allocated = dst->length;
+     dst->string = xmalloc(dst->allocated + 1);
 diff --git a/lib/ipf.c b/lib/ipf.c
 index c20bcc0b33..9c83f1913a 100644
 --- a/lib/ipf.c
@@ -19675,6 +19690,19 @@ index 72b7915052..32f52b46f2 100644
          ovsthread_once_done(&once);
      }
  
+diff --git a/lib/netlink-socket.c b/lib/netlink-socket.c
+index 47077e9478..5cb96fa6ec 100644
+--- a/lib/netlink-socket.c
++++ b/lib/netlink-socket.c
+@@ -917,7 +917,7 @@ nl_sock_transact_multiple__(struct nl_sock *sock,
+             }
+             if (txn->error) {
+                 VLOG_DBG_RL(&rl, "received NAK error=%d (%s)",
+-                            error, ovs_strerror(txn->error));
++                            txn->error, ovs_strerror(txn->error));
+             }
+         } else {
+             txn->error = 0;
 diff --git a/lib/odp-util.c b/lib/odp-util.c
 index a8598d52af..e1199d1da6 100644
 --- a/lib/odp-util.c
@@ -20229,6 +20257,18 @@ index 05bb48d66c..d93483245e 100644
  const struct ovsdb_idl_row *ovsdb_idl_track_get_first(
      const struct ovsdb_idl *, const struct ovsdb_idl_table_class *);
  const struct ovsdb_idl_row *ovsdb_idl_track_get_next(const struct ovsdb_idl_row *);
+diff --git a/lib/tc.c b/lib/tc.c
+index 3192207984..2eb271d621 100644
+--- a/lib/tc.c
++++ b/lib/tc.c
+@@ -2557,6 +2557,7 @@ nl_msg_put_flower_acts(struct ofpbuf *request, struct tc_flower *flower)
+                 if (!released && flower->tunnel) {
+                     act_offset = nl_msg_start_nested(request, act_index++);
+                     nl_msg_put_act_tunnel_key_release(request);
++                    nl_msg_put_act_flags(request);
+                     nl_msg_end_nested(request, act_offset);
+                     released = true;
+                 }
 diff --git a/lib/tun-metadata.c b/lib/tun-metadata.c
 index c0b0ae0448..af0bcbde8d 100644
 --- a/lib/tun-metadata.c
