@@ -81566,6 +81566,21 @@ index 4df8f7c8b7..31d3139845 100644
      const struct flow *flow;         /* Flow extracted from 'packet'. */
  
      /* Input, but possibly modified as a side effect of execution. */
+diff --git a/lib/dynamic-string.c b/lib/dynamic-string.c
+index 6f7b610a99..fd0127ed17 100644
+--- a/lib/dynamic-string.c
++++ b/lib/dynamic-string.c
+@@ -460,6 +460,10 @@ ds_chomp(struct ds *ds, int c)
+ void
+ ds_clone(struct ds *dst, struct ds *source)
+ {
++    if (!source->allocated) {
++        ds_init(dst);
++        return;
++    }
+     dst->length = source->length;
+     dst->allocated = dst->length;
+     dst->string = xmalloc(dst->allocated + 1);
 diff --git a/lib/flow.c b/lib/flow.c
 index 45bb96b543..353d5cd3ed 100644
 --- a/lib/flow.c
@@ -83006,6 +83021,19 @@ index f95b19af4d..8c44eee8e9 100644
      }
  
      return true;
+diff --git a/lib/netlink-socket.c b/lib/netlink-socket.c
+index 47077e9478..5cb96fa6ec 100644
+--- a/lib/netlink-socket.c
++++ b/lib/netlink-socket.c
+@@ -917,7 +917,7 @@ nl_sock_transact_multiple__(struct nl_sock *sock,
+             }
+             if (txn->error) {
+                 VLOG_DBG_RL(&rl, "received NAK error=%d (%s)",
+-                            error, ovs_strerror(txn->error));
++                            txn->error, ovs_strerror(txn->error));
+             }
+         } else {
+             txn->error = 0;
 diff --git a/lib/netlink.c b/lib/netlink.c
 index de3ebcd0e7..26ab20bb4b 100644
 --- a/lib/netlink.c
@@ -84671,7 +84699,7 @@ index eda265dfc5..a635ff7689 100644
  #define SHA1_FMT \
          "%02x%02x%02x%02x%02x%02x%02x%02x%02x%02x" \
 diff --git a/lib/tc.c b/lib/tc.c
-index 12af0192b6..65938d7bee 100644
+index 12af0192b6..1acca38218 100644
 --- a/lib/tc.c
 +++ b/lib/tc.c
 @@ -60,12 +60,6 @@ VLOG_DEFINE_THIS_MODULE(tc);
@@ -84730,7 +84758,15 @@ index 12af0192b6..65938d7bee 100644
  
      return 0;
  }
-@@ -2645,6 +2643,7 @@ nl_msg_put_flower_options(struct ofpbuf *request, struct tc_flower *flower)
+@@ -2462,6 +2460,7 @@ nl_msg_put_flower_acts(struct ofpbuf *request, struct tc_flower *flower)
+                 if (!released && flower->tunnel) {
+                     act_offset = nl_msg_start_nested(request, act_index++);
+                     nl_msg_put_act_tunnel_key_release(request);
++                    nl_msg_put_act_flags(request);
+                     nl_msg_end_nested(request, act_offset);
+                     released = true;
+                 }
+@@ -2645,6 +2644,7 @@ nl_msg_put_flower_options(struct ofpbuf *request, struct tc_flower *flower)
      bool is_vlan = eth_type_vlan(flower->key.eth_type);
      bool is_qinq = is_vlan && eth_type_vlan(flower->key.encap_eth_type[0]);
      bool is_mpls = eth_type_mpls(flower->key.eth_type);
@@ -84738,7 +84774,7 @@ index 12af0192b6..65938d7bee 100644
      int err;
  
      /* need to parse acts first as some acts require changing the matching
-@@ -2762,7 +2761,11 @@ nl_msg_put_flower_options(struct ofpbuf *request, struct tc_flower *flower)
+@@ -2762,7 +2762,11 @@ nl_msg_put_flower_options(struct ofpbuf *request, struct tc_flower *flower)
          }
      }
  
