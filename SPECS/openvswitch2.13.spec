@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 122%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 124%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -710,6 +710,17 @@ exit 0
 %endif
 
 %changelog
+* Wed Sep 08 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-124
+- Merging upstream branch-2.13 [RH git: b3c7c50935]
+    Commit list:
+    38efd803dd dpif-netdev: Fix crash when PACKET_OUT is metered.
+
+
+* Tue Aug 17 2021 Michael Santana <msantana@redhat.com> - 2.13.0-123
+- Migrate openvswitch to gitlab [RH git: 081bad43fc]
+    Signed-off-by: Michael Santana <msantana@redhat.com>
+
+
 * Mon Aug 16 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-122
 - Merging upstream branch-2.13 [RH git: 775922244f]
     Commit list:
