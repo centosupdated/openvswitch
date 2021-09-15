@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 37%{?dist}
+Release: 38%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,22 @@ exit 0
 %endif
 
 %changelog
+* Wed Sep 15 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-38
+- ofproto-dpif-xlate: Avoid successive ct_clear datapath actions. [RH git: f9a9ac7608] (#1941027)
+    Due to flow lookup optimizations, especially in the resubmit/clone cases,
+    we might end up with multiple ct_clear actions, which are not necessary.
+    
+    This patch only adds the ct_clear action to the datapath if any ct state
+    is tracked.
+    
+    Resolves: #1941027
+    
+    Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+    Acked-by: Timothy Redaelli <tredaelli@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    (cherry picked from commit 355fef6f2ccbcf78797b938421cb4cef9b59af13)
+
+
 * Wed Sep 08 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-37
 - Merging upstream branch-2.15 [RH git: b36eb7e529]
     Commit list:
