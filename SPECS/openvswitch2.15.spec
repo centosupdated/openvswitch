@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 38%{?dist}
+Release: 39%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -697,6 +697,17 @@ exit 0
 %endif
 
 %changelog
+* Thu Sep 16 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-39
+- Merging upstream branch-2.15 [RH git: c6bdfa8cc1]
+    Commit list:
+    7788f15798 netdev-linux: Fix a null pointer dereference in netdev_linux_notify_sock().
+    dd32deba6e pcap-file: Fix memory leak in ovs_pcap_open().
+    9f2f66c8ea odp-util: Fix a null pointer dereference in odp_flow_format().
+    02b0c265c4 odp-util: Fix a null pointer dereference in odp_nsh_key_from_attr__().
+    031eff4563 netdev-dpdk: Fix RSS configuration for virtio.
+    09cd9570d2 ipf: Fix only nat the first fragment in the reass process.
+
+
 * Wed Sep 15 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-38
 - ofproto-dpif-xlate: Avoid successive ct_clear datapath actions. [RH git: f9a9ac7608] (#1941027)
     Due to flow lookup optimizations, especially in the resubmit/clone cases,
