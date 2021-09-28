@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 39%{?dist}
+Release: 41%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -675,9 +675,11 @@ exit 0
 %doc LICENSE NOTICE README.rst NEWS rhel/README.RHEL.rst
 %ifarch %{dpdkarches}
 %doc %{dpdkdir}/README.DPDK-PMDS
+%attr(750,openvswitch,hugetlbfs) %verify(not owner group) /var/log/openvswitch
+%else
+%attr(750,openvswitch,openvswitch) %verify(not owner group) /var/log/openvswitch
 %endif
 /var/lib/openvswitch
-%attr(750,openvswitch,openvswitch) %verify(not owner group) /var/log/openvswitch
 %ghost %attr(755,root,root) %verify(not owner group) %{_rundir}/openvswitch
 %{_datadir}/openvswitch/bugtool-plugins/
 %{_datadir}/openvswitch/scripts/ovs-bugtool-*
@@ -697,6 +699,17 @@ exit 0
 %endif
 
 %changelog
+* Mon Sep 27 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-41
+- Merging upstream branch-2.15 [RH git: 8f2e30f011]
+    Commit list:
+    a2f860aa2e cirrus: Reduce memory requirements for FreeBSD VMs.
+
+
+* Thu Sep 23 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-40
+- redhat: use hugetlbfs group for /var/log/openvswitch when dpdk is enabled [RH git: 5ccf239b51] (#2007290)
+    Resolves: #2007290
+
+
 * Thu Sep 16 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-39
 - Merging upstream branch-2.15 [RH git: c6bdfa8cc1]
     Commit list:
