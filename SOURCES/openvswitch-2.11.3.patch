@@ -917,10 +917,49 @@ index 45ff8cb07e..86fb44d19b 100644
  OVS_CHECK_DPDK
  OVS_CHECK_PRAGMA_MESSAGE
 diff --git a/datapath-windows/ovsext/Actions.c b/datapath-windows/ovsext/Actions.c
-index 5c9b5c3a0c..ced1d2957d 100644
+index 5c9b5c3a0c..c709699bc7 100644
 --- a/datapath-windows/ovsext/Actions.c
 +++ b/datapath-windows/ovsext/Actions.c
-@@ -1259,6 +1259,7 @@ OvsActionMplsPush(OvsForwardingContext *ovsFwdCtx,
+@@ -1112,9 +1112,9 @@ OvsPopFieldInPacketBuf(OvsForwardingContext *ovsFwdCtx,
+      * should split the function and refactor. */
+     if (!bufferData) {
+         EthHdr *ethHdr = (EthHdr *)bufferStart;
+-        /* If the frame is not VLAN make it a no op */
+         if (ethHdr->Type != ETH_TYPE_802_1PQ_NBO) {
+-            return NDIS_STATUS_SUCCESS;
++            OVS_LOG_ERROR("Invalid ethHdr type %u, nbl %p", ethHdr->Type, ovsFwdCtx->curNbl);
++            return NDIS_STATUS_INVALID_PACKET;
+         }
+     }
+     RtlMoveMemory(bufferStart + shiftLength, bufferStart, shiftOffset);
+@@ -1137,6 +1137,9 @@ OvsPopFieldInPacketBuf(OvsForwardingContext *ovsFwdCtx,
+ static __inline NDIS_STATUS
+ OvsPopVlanInPktBuf(OvsForwardingContext *ovsFwdCtx)
+ {
++    NDIS_STATUS status;
++    OVS_PACKET_HDR_INFO* layers = &ovsFwdCtx->layers;
++
+     /*
+      * Declare a dummy vlanTag structure since we need to compute the size
+      * of shiftLength. The NDIS one is a unionized structure.
+@@ -1145,7 +1148,15 @@ OvsPopVlanInPktBuf(OvsForwardingContext *ovsFwdCtx)
+     UINT32 shiftLength = sizeof(vlanTag.TagHeader);
+     UINT32 shiftOffset = sizeof(DL_EUI48) + sizeof(DL_EUI48);
+ 
+-    return OvsPopFieldInPacketBuf(ovsFwdCtx, shiftOffset, shiftLength, NULL);
++    status = OvsPopFieldInPacketBuf(ovsFwdCtx, shiftOffset, shiftLength,
++                                    NULL);
++
++    if (status == NDIS_STATUS_SUCCESS) {
++        layers->l3Offset -= (UINT16) shiftLength;
++        layers->l4Offset -= (UINT16) shiftLength;
++    }
++
++    return status;
+ }
+ 
+ 
+@@ -1259,6 +1270,7 @@ OvsActionMplsPush(OvsForwardingContext *ovsFwdCtx,
   */
  static __inline NDIS_STATUS
  OvsUpdateEthHeader(OvsForwardingContext *ovsFwdCtx,
@@ -928,7 +967,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
                     const struct ovs_key_ethernet *ethAttr)
  {
      PNET_BUFFER curNb;
-@@ -1285,9 +1286,11 @@ OvsUpdateEthHeader(OvsForwardingContext *ovsFwdCtx,
+@@ -1285,9 +1297,11 @@ OvsUpdateEthHeader(OvsForwardingContext *ovsFwdCtx,
      }
      ethHdr = (EthHdr *)(bufferStart + NET_BUFFER_CURRENT_MDL_OFFSET(curNb));
  
@@ -943,7 +982,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
  
      return NDIS_STATUS_SUCCESS;
  }
-@@ -1376,6 +1379,7 @@ PUINT8 OvsGetHeaderBySize(OvsForwardingContext *ovsFwdCtx,
+@@ -1376,6 +1390,7 @@ PUINT8 OvsGetHeaderBySize(OvsForwardingContext *ovsFwdCtx,
   */
  NDIS_STATUS
  OvsUpdateUdpPorts(OvsForwardingContext *ovsFwdCtx,
@@ -951,7 +990,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
                    const struct ovs_key_udp *udpAttr)
  {
      PUINT8 bufferStart;
-@@ -1400,15 +1404,19 @@ OvsUpdateUdpPorts(OvsForwardingContext *ovsFwdCtx,
+@@ -1400,15 +1415,19 @@ OvsUpdateUdpPorts(OvsForwardingContext *ovsFwdCtx,
              udpHdr->check = ChecksumUpdate16(udpHdr->check, udpHdr->source,
                                               udpAttr->udp_src);
              udpHdr->source = udpAttr->udp_src;
@@ -971,7 +1010,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
      }
  
      return NDIS_STATUS_SUCCESS;
-@@ -1423,6 +1431,7 @@ OvsUpdateUdpPorts(OvsForwardingContext *ovsFwdCtx,
+@@ -1423,6 +1442,7 @@ OvsUpdateUdpPorts(OvsForwardingContext *ovsFwdCtx,
   */
  NDIS_STATUS
  OvsUpdateTcpPorts(OvsForwardingContext *ovsFwdCtx,
@@ -979,7 +1018,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
                    const struct ovs_key_tcp *tcpAttr)
  {
      PUINT8 bufferStart;
-@@ -1447,11 +1456,13 @@ OvsUpdateTcpPorts(OvsForwardingContext *ovsFwdCtx,
+@@ -1447,11 +1467,13 @@ OvsUpdateTcpPorts(OvsForwardingContext *ovsFwdCtx,
          tcpHdr->check = ChecksumUpdate16(tcpHdr->check, tcpHdr->source,
                                           tcpAttr->tcp_src);
          tcpHdr->source = tcpAttr->tcp_src;
@@ -993,7 +1032,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
      }
  
      return NDIS_STATUS_SUCCESS;
-@@ -1579,6 +1590,7 @@ OvsUpdateAddressAndPort(OvsForwardingContext *ovsFwdCtx,
+@@ -1579,6 +1601,7 @@ OvsUpdateAddressAndPort(OvsForwardingContext *ovsFwdCtx,
   */
  NDIS_STATUS
  OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
@@ -1001,7 +1040,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
                      const struct ovs_key_ipv4 *ipAttr)
  {
      PUINT8 bufferStart;
-@@ -1632,6 +1644,7 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
+@@ -1632,6 +1655,7 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
                                              ipAttr->ipv4_src);
          }
          ipHdr->saddr = ipAttr->ipv4_src;
@@ -1009,7 +1048,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
      }
      if (ipHdr->daddr != ipAttr->ipv4_dst) {
          if (tcpHdr) {
-@@ -1647,6 +1660,7 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
+@@ -1647,6 +1671,7 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
                                              ipAttr->ipv4_dst);
          }
          ipHdr->daddr = ipAttr->ipv4_dst;
@@ -1017,7 +1056,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
      }
      if (ipHdr->protocol != ipAttr->ipv4_proto) {
          UINT16 oldProto = (ipHdr->protocol << 16) & 0xff00;
-@@ -1661,6 +1675,7 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
+@@ -1661,6 +1686,7 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
              ipHdr->check = ChecksumUpdate16(ipHdr->check, oldProto, newProto);
          }
          ipHdr->protocol = ipAttr->ipv4_proto;
@@ -1025,7 +1064,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
      }
      if (ipHdr->ttl != ipAttr->ipv4_ttl) {
          UINT16 oldTtl = (ipHdr->ttl) & 0xff;
-@@ -1669,6 +1684,7 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
+@@ -1669,6 +1695,7 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
              ipHdr->check = ChecksumUpdate16(ipHdr->check, oldTtl, newTtl);
          }
          ipHdr->ttl = ipAttr->ipv4_ttl;
@@ -1033,7 +1072,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
      }
  
      return NDIS_STATUS_SUCCESS;
-@@ -1691,12 +1707,12 @@ OvsExecuteSetAction(OvsForwardingContext *ovsFwdCtx,
+@@ -1691,12 +1718,12 @@ OvsExecuteSetAction(OvsForwardingContext *ovsFwdCtx,
  
      switch (type) {
      case OVS_KEY_ATTR_ETHERNET:
@@ -1048,7 +1087,7 @@ index 5c9b5c3a0c..ced1d2957d 100644
              NlAttrGetUnspec(a, sizeof(struct ovs_key_ipv4)));
          break;
  
-@@ -1709,16 +1725,17 @@ OvsExecuteSetAction(OvsForwardingContext *ovsFwdCtx,
+@@ -1709,16 +1736,17 @@ OvsExecuteSetAction(OvsForwardingContext *ovsFwdCtx,
          status = SUCCEEDED(convertStatus) ? NDIS_STATUS_SUCCESS : NDIS_STATUS_FAILURE;
          ASSERT(status == NDIS_STATUS_SUCCESS);
          RtlCopyMemory(&ovsFwdCtx->tunKey, &tunKey, sizeof ovsFwdCtx->tunKey);
@@ -1068,6 +1107,14 @@ index 5c9b5c3a0c..ced1d2957d 100644
              NlAttrGetUnspec(a, sizeof(struct ovs_key_tcp)));
          break;
  
+@@ -2053,6 +2081,7 @@ OvsDoExecuteActions(POVS_SWITCH_CONTEXT switchContext,
+                  */
+                 status = OvsPopVlanInPktBuf(&ovsFwdCtx);
+                 if (status != NDIS_STATUS_SUCCESS) {
++                    OVS_LOG_ERROR("OVS-pop vlan action failed status = %lu", status);
+                     dropReason = L"OVS-pop vlan action failed";
+                     goto dropit;
+                 }
 diff --git a/datapath-windows/ovsext/Actions.h b/datapath-windows/ovsext/Actions.h
 index fd050d5dd8..bc12e1166d 100644
 --- a/datapath-windows/ovsext/Actions.h
