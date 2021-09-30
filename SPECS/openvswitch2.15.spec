@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 41%{?dist}
+Release: 42%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Thu Sep 30 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-42
+- Merging upstream branch-2.15 [RH git: 2a86017f3f]
+    Commit list:
+    f8274b78c3 datapath-windows:adjust Offset when processing packet in POP_VLAN action
+
+
 * Mon Sep 27 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-41
 - Merging upstream branch-2.15 [RH git: 8f2e30f011]
     Commit list:
