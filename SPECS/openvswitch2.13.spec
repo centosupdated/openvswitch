@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 129%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 130%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -712,6 +712,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Oct 13 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-130
+- Merging upstream branch-2.13 [RH git: beb8cdaec6]
+    Commit list:
+    ceb395773d dpif-netdev: Fix use-after-free on PACKET_OUT of IP fragments.
+    fed4df9bb7 tunnel-push-pop.at: Mask source port in tunnel header.
+
+
 * Tue Oct 12 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-129
 - Merging upstream branch-2.13 [RH git: fc819dabd3]
     Commit list:
