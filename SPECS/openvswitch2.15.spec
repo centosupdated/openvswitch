@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 43%{?dist}
+Release: 44%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Oct 12 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-44
+- Merging upstream branch-2.15 [RH git: 3050e5222d]
+    Commit list:
+    58397f222b dpdk-stub: Change the ERR log to DBG.
+    2a963fc314 python: idl: Avoid sending transactions when the DB is not synced up.
+
+
 * Tue Oct 12 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-43
 - Merging upstream branch-2.15 [RH git: 09e3ab3630]
     Commit list:
