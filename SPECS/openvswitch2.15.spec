@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 46%{?dist}
+Release: 47%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Tue Oct 19 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-47
+- Merging upstream branch-2.15 [RH git: 01110b9088]
+    Commit list:
+    b7d9c491ec datapath-windows: add layers when adding the deferred actions
+
+
 * Thu Oct 14 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-46
 - Merging upstream branch-2.15 [RH git: f8619036c9]
     Commit list:
