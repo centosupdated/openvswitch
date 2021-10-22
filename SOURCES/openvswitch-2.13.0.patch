@@ -86843,7 +86843,7 @@ index 8aec6bbac1..ba55566926 100644
  from collections import Sequence, MutableSequence
  from functools import wraps
 diff --git a/python/ovs/db/idl.py b/python/ovs/db/idl.py
-index 020291d486..4cf79cf94e 100644
+index 020291d486..5a17cbd001 100644
 --- a/python/ovs/db/idl.py
 +++ b/python/ovs/db/idl.py
 @@ -12,6 +12,7 @@
@@ -86865,7 +86865,15 @@ index 020291d486..4cf79cf94e 100644
  class Idl(object):
      """Open vSwitch Database Interface Definition Language (OVSDB IDL).
  
-@@ -241,6 +246,7 @@ class Idl(object):
+@@ -96,6 +101,7 @@ class Idl(object):
+     IDL_S_SERVER_MONITOR_REQUESTED = 2
+     IDL_S_DATA_MONITOR_REQUESTED = 3
+     IDL_S_DATA_MONITOR_COND_REQUESTED = 4
++    IDL_S_MONITORING = 5
+ 
+     def __init__(self, remote, schema_helper, probe_interval=None,
+                  leader_only=True):
+@@ -241,6 +247,7 @@ class Idl(object):
          i = 0
          while i < 50:
              i += 1
@@ -86873,7 +86881,7 @@ index 020291d486..4cf79cf94e 100644
              if not self._session.is_connected():
                  break
  
-@@ -269,7 +275,7 @@ class Idl(object):
+@@ -269,7 +276,7 @@ class Idl(object):
                  if msg.params[0] == str(self.server_monitor_uuid):
                      self.__parse_update(msg.params[1], OVSDB_UPDATE,
                                          tables=self.server_tables)
@@ -86882,7 +86890,15 @@ index 020291d486..4cf79cf94e 100644
                      if not self.__check_server_db():
                          self.force_reconnect()
                          break
-@@ -312,7 +318,7 @@ class Idl(object):
+@@ -288,6 +295,7 @@ class Idl(object):
+                     else:
+                         assert self.state == self.IDL_S_DATA_MONITOR_REQUESTED
+                         self.__parse_update(msg.result, OVSDB_UPDATE)
++                    self.state = self.IDL_S_MONITORING
+ 
+                 except error.Error as e:
+                     vlog.err("%s: parse error in received schema: %s"
+@@ -312,7 +320,7 @@ class Idl(object):
                          self.__error()
                          break
                      else:
@@ -86891,7 +86907,7 @@ index 020291d486..4cf79cf94e 100644
                          self.__send_monitor_request()
              elif (msg.type == ovs.jsonrpc.Message.T_REPLY
                    and self._server_monitor_request_id is not None
-@@ -322,7 +328,7 @@ class Idl(object):
+@@ -322,7 +330,7 @@ class Idl(object):
                      self._server_monitor_request_id = None
                      self.__parse_update(msg.result, OVSDB_UPDATE,
                                          tables=self.server_tables)
@@ -86900,7 +86916,7 @@ index 020291d486..4cf79cf94e 100644
                      if self.__check_server_db():
                          self.__send_monitor_request()
                          self.__send_db_change_aware()
-@@ -336,7 +342,7 @@ class Idl(object):
+@@ -336,7 +344,7 @@ class Idl(object):
                          self.__error()
                          break
                      else:
@@ -86909,7 +86925,7 @@ index 020291d486..4cf79cf94e 100644
                          self.__send_monitor_request()
              elif (msg.type == ovs.jsonrpc.Message.T_REPLY
                    and self._db_change_aware_request_id is not None
-@@ -372,7 +378,7 @@ class Idl(object):
+@@ -372,7 +380,7 @@ class Idl(object):
                      self.force_reconnect()
                      break
                  else:
@@ -86918,7 +86934,7 @@ index 020291d486..4cf79cf94e 100644
                      self.__send_monitor_request()
              elif (msg.type in (ovs.jsonrpc.Message.T_ERROR,
                                 ovs.jsonrpc.Message.T_REPLY)
-@@ -614,6 +620,7 @@ class Idl(object):
+@@ -614,6 +622,7 @@ class Idl(object):
              raise error.Error("<table-updates> is not an object",
                                table_updates)
  
@@ -86926,7 +86942,7 @@ index 020291d486..4cf79cf94e 100644
          for table_name, table_update in table_updates.items():
              table = tables.get(table_name)
              if not table:
-@@ -639,7 +646,9 @@ class Idl(object):
+@@ -639,7 +648,9 @@ class Idl(object):
                                        % (table_name, uuid_string))
  
                  if version == OVSDB_UPDATE2:
@@ -86937,7 +86953,7 @@ index 020291d486..4cf79cf94e 100644
                          self.change_seqno += 1
                      continue
  
-@@ -652,17 +661,20 @@ class Idl(object):
+@@ -652,17 +663,20 @@ class Idl(object):
                      raise error.Error('<row-update> missing "old" and '
                                        '"new" members', row_update)
  
@@ -86962,7 +86978,7 @@ index 020291d486..4cf79cf94e 100644
              else:
                  # XXX rate-limit
                  vlog.warn("cannot delete missing row %s from table"
-@@ -681,29 +693,27 @@ class Idl(object):
+@@ -681,29 +695,27 @@ class Idl(object):
              changed = self.__row_update(table, row, row_update)
              table.rows[uuid] = row
              if changed:
@@ -86997,7 +87013,7 @@ index 020291d486..4cf79cf94e 100644
              else:
                  # XXX rate-limit
                  vlog.warn("cannot delete missing row %s from table %s"
-@@ -723,7 +733,7 @@ class Idl(object):
+@@ -723,7 +735,7 @@ class Idl(object):
              if op == ROW_CREATE:
                  table.rows[uuid] = row
              if changed:
@@ -87006,7 +87022,7 @@ index 020291d486..4cf79cf94e 100644
          else:
              op = ROW_UPDATE
              if not row:
-@@ -737,8 +747,8 @@ class Idl(object):
+@@ -737,8 +749,8 @@ class Idl(object):
              if op == ROW_CREATE:
                  table.rows[uuid] = row
              if changed:
@@ -87017,7 +87033,19 @@ index 020291d486..4cf79cf94e 100644
  
      def __check_server_db(self):
          """Returns True if this is a valid server database, False otherwise."""
-@@ -1567,10 +1577,9 @@ class Transaction(object):
+@@ -1458,6 +1470,11 @@ class Transaction(object):
+         if self != self.idl.txn:
+             return self._status
+ 
++        if self.idl.state != Idl.IDL_S_MONITORING:
++            self._status = Transaction.TRY_AGAIN
++            self.__disassemble()
++            return self._status
++
+         # If we need a lock but don't have it, give up quickly.
+         if self.idl.lock_name and not self.idl.has_lock:
+             self._status = Transaction.NOT_LOCKED
+@@ -1567,10 +1584,9 @@ class Transaction(object):
                      for col, val in row._mutations['_inserts'].items():
                          column = row._table.columns[col]
                          if column.type.is_map():
