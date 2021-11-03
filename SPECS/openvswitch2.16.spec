@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 8%{?dist}
+Release: 25%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -676,9 +676,11 @@ exit 0
 %doc LICENSE NOTICE README.rst NEWS rhel/README.RHEL.rst
 %ifarch %{dpdkarches}
 %doc %{dpdkdir}/README.DPDK-PMDS
+%attr(750,openvswitch,hugetlbfs) %verify(not owner group) /var/log/openvswitch
+%else
+%attr(750,openvswitch,openvswitch) %verify(not owner group) /var/log/openvswitch
 %endif
 /var/lib/openvswitch
-%attr(750,openvswitch,openvswitch) %verify(not owner group) /var/log/openvswitch
 %ghost %attr(755,root,root) %verify(not owner group) %{_rundir}/openvswitch
 %{_datadir}/openvswitch/bugtool-plugins/
 %{_datadir}/openvswitch/scripts/ovs-bugtool-*
@@ -698,6 +700,321 @@ exit 0
 %endif
 
 %changelog
+* Thu Oct 28 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-25
+- Merging upstream branch-2.16 [RH git: f5366890c5]
+    Commit list:
+    c221c8e613 datapath-windows:Reset PseudoChecksum value only for TX direction offload case
+
+
+* Wed Oct 27 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-24
+- Merging upstream branch-2.16 [RH git: 4682b76694]
+    Commit list:
+    b79f0369f2 ci: Make linux-prepare trust system installs.
+
+
+* Mon Oct 25 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-23
+- Merging upstream branch-2.16 [RH git: cce913794e]
+    Commit list:
+    2a4c87f300 Prepare for 2.16.2.
+    aaa1439b8e Set release date for 2.16.1.
+
+
+* Thu Oct 21 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-22
+- Merging upstream branch-2.16 [RH git: 29f01c4fdb]
+    Commit list:
+    108176ab5a github: Stick to python 3.9.
+
+
+* Tue Oct 19 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-21
+- Merging upstream branch-2.16 [RH git: 2546fa9646]
+    Commit list:
+    5c5e34603b datapath-windows: add layers when adding the deferred actions
+
+
+* Thu Oct 14 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-20
+- Merging upstream branch-2.16 [RH git: d572c95f69]
+    Commit list:
+    458a4f75f3 ofproto-dpif-xlate: Fix zone set from non-frozen-metadata fields.
+
+
+* Wed Oct 13 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-19
+- Merging upstream branch-2.16 [RH git: 557ca689f7]
+    Commit list:
+    6d8190584a dpif-netdev: Fix use-after-free on PACKET_OUT of IP fragments.
+    44a66cc1d0 tunnel-push-pop.at: Mask source port in tunnel header.
+
+
+* Tue Oct 12 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-18
+- Merging upstream branch-2.16 [RH git: a6c4770398]
+    Commit list:
+    27a5848a33 ovs-ctl: Add missing description for --ovs-vswitchd-options and --ovsdb-server-options to usage().
+    0300d0c0c2 dpdk-stub: Change the ERR log to DBG.
+    cdd6dd821d dpif-netlink: Fix feature negotiation for older kernels.
+    c2682c42cb dpif-netdev: Fix pmd thread comments to include SMC.
+    9377f4a465 python: idl: Avoid sending transactions when the DB is not synced up.
+
+
+* Tue Oct 12 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-17
+- Merging upstream branch-2.16 [RH git: c1145b5236]
+    Commit list:
+    0fd17fbb09 ipf: release unhandled packets from the batch
+
+
+* Thu Sep 30 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-16
+- Merging upstream branch-2.16 [RH git: 5c05133179]
+    Commit list:
+    3f692fba98 datapath-windows:adjust Offset when processing packet in POP_VLAN action
+
+
+* Wed Sep 29 2021 Dumitru Ceara <dceara@redhat.com> - 2.16.0-15
+- ovsdb-data: Deduplicate string atoms. [RH git: 24e7d1140e] (#2006839)
+    commit 429b114c5aadee24ccfb16ad7d824f45cdcea75a
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Wed Sep 22 09:28:50 2021 +0200
+    
+        ovsdb-server spends a lot of time cloning atoms for various reasons,
+        e.g. to create a diff of two rows or to clone a row to the transaction.
+        All atoms, except for strings, contains a simple value that could be
+        copied in efficient way, but duplicating strings every time has a
+        significant performance impact.
+    
+        Introducing a new reference-counted structure 'ovsdb_atom_string'
+        that allows to not copy strings every time, but just increase a
+        reference counter.
+    
+        This change allows to increase transaction throughput in benchmarks
+        up to 2x for standalone databases and 3x for clustered databases, i.e.
+        number of transactions that ovsdb-server can handle per second.
+        It also noticeably reduces memory consumption of ovsdb-server.
+    
+        Next step will be to consolidate this structure with json strings,
+        so we will not need to duplicate strings while converting database
+        objects to json and back.
+    
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+        Acked-by: Dumitru Ceara <dceara@redhat.com>
+        Acked-by: Mark D. Gray <mark.d.gray@redhat.com>
+    
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2006839
+    Signed-off-by: Dumitru Ceara <dceara@redhat.com>
+
+
+* Wed Sep 29 2021 Dumitru Ceara <dceara@redhat.com> - 2.16.0-14
+- ovsdb-data: Add function to apply diff in-place. [RH git: df0e4bda98] (#2006851)
+    commit 32b51326ef9c307b4acd0bacafb0218dd1372f3d
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Thu Sep 23 01:47:24 2021 +0200
+    
+        ovsdb_datum_apply_diff() is heavily used in ovsdb transactions, but
+        it's linear in terms of number of comparisons.  And it also clones
+        all the atoms along the way.  In most cases size of a diff is much
+        smaller than the size of the original datum, this allows to perform
+        the same operation in-place with only O(diff->n * log2(old->n))
+        comparisons and O(old->n + diff->n) memory copies with memcpy.
+        Using this function while applying diffs read from the storage gives
+        a significant performance boost and allows to execute much more
+        transactions per second.
+    
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+        Acked-by: Mark D. Gray <mark.d.gray@redhat.com>
+    
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2006851
+    Signed-off-by: Dumitru Ceara <dceara@redhat.com>
+
+
+* Wed Sep 29 2021 Dumitru Ceara <dceara@redhat.com> - 2.16.0-13
+- ovsdb-data: Optimize subtraction of sets. [RH git: 5bace82405] (#2005483)
+    commit bb12b63176389e516ddfefce20dfa165f24430fb
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Thu Sep 23 01:47:23 2021 +0200
+    
+        Current algorithm for ovsdb_datum_subtract looks like this:
+    
+          for-each atom in a:
+              if atom in b:
+                  swap(atom, <last atom in 'a'>)
+                  destroy(atom)
+          quicksort(a)
+    
+        Complexity:
+    
+          Na * log2(Nb)  +  (Na - Nb) * log2(Na - Nb)
+            Search          Comparisons for quicksort
+    
+        It's not optimal, especially because Nb << Na in a vast majority of
+        cases.
+    
+        Reversing the search phase to look up atoms from 'b' in 'a', and
+        closing gaps from deleted elements in 'a' by plain memory copy to
+        avoid quicksort.
+    
+        Resulted complexity:
+    
+          Nb * log2(Na)  +    (Na - Nb)
+            Search          Memory copies
+    
+        Subtraction is heavily used while executing database transactions.
+        For example, to remove one port from a logical switch in OVN.
+        Complexity of such operation if original logical switch had 100 ports
+        goes down from
+    
+         100 * log2(1)   = 100 comparisons for search and
+          99 * log2(99)  = 656 comparisons for quicksort
+                           ------------------------------
+                           756 comparisons in total
+        to only
+    
+           1 * log2(100) = 7 comparisons for search
+           + memory copy of 99 * sizeof (union ovsdb_atom) bytes.
+    
+        We could use memmove to close the gaps after removing atoms, but
+        it will lead to 2 memory copies inside the call, while we can perform
+        only one to the temporary 'result' and swap pointers.
+    
+        Performance in cases, where sizes of 'a' and 'b' are comparable,
+        should not change.  Cases with Nb >> Na should not happen in practice.
+    
+        All in all, this change allows ovsdb-server to perform several times
+        more transactions, that removes elements from sets, per second.
+    
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+        Acked-by: Han Zhou <hzhou@ovn.org>
+        Acked-by: Mark D. Gray <mark.d.gray@redhat.com>
+    
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2005483
+    Signed-off-by: Dumitru Ceara <dceara@redhat.com>
+
+
+* Wed Sep 29 2021 Dumitru Ceara <dceara@redhat.com> - 2.16.0-12
+- ovsdb-data: Optimize union of sets. [RH git: e2a4c7d794] (#2005483)
+    commit 51946d22274cd591dc061358fb507056fbd91420
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Thu Sep 23 01:47:22 2021 +0200
+    
+        Current algorithm of ovsdb_datum_union looks like this:
+    
+          for-each atom in b:
+              if not bin_search(a, atom):
+                  push(a, clone(atom))
+          quicksort(a)
+    
+        So, the complexity looks like this:
+    
+           Nb * log2(Na)   +    Nb     +   (Na + Nb) * log2(Na + Nb)
+           Comparisons        clones       Comparisons for quicksort
+           for search
+    
+        ovsdb_datum_union() is heavily used in database transactions while
+        new element is added to a set.  For example, if new logical switch
+        port is added to a logical switch in OVN.  This is a very common
+        use case where CMS adds one new port to an existing switch that
+        already has, let's say, 100 ports.  For this case ovsdb-server will
+        have to perform:
+    
+           1 * log2(100)  + 1 clone + 101 * log2(101)
+           Comparisons                Comparisons for
+           for search                   quicksort.
+               ~7           1            ~707
+           Roughly 714 comparisons of atoms and 1 clone.
+    
+        Since binary search can give us position, where new atom should go
+        (it's the 'low' index after the search completion) for free, the
+        logic can be re-worked like this:
+    
+          copied = 0
+          for-each atom in b:
+              desired_position = bin_search(a, atom)
+              push(result, a[ copied : desired_position - 1 ])
+              copied = desired_position
+              push(result, clone(atom))
+          push(result, a[ copied : Na ])
+          swap(a, result)
+    
+        Complexity of this schema:
+    
+           Nb * log2(Na)   +    Nb     +         Na
+           Comparisons        clones       memory copy on push
+           for search
+    
+        'swap' is just a swap of a few pointers.  'push' is not a 'clone',
+        but a simple memory copy of 'union ovsdb_atom'.
+    
+        In general, this schema substitutes complexity of a quicksort
+        with complexity of a memory copy of Na atom structures, where we're
+        not even copying strings that these atoms are pointing to.
+    
+        Complexity in the example above goes down from 714 comparisons
+        to 7 comparisons and memcpy of 100 * sizeof (union ovsdb_atom) bytes.
+    
+        General complexity of a memory copy should always be lower than
+        complexity of a quicksort, especially because these copies usually
+        performed in bulk, so this new schema should work faster for any input.
+    
+        All in all, this change allows to execute several times more
+        transactions per second for transactions that adds new entries to sets.
+    
+        Alternatively, union can be implemented as a linear merge of two
+        sorted arrays, but this will result in O(Na) comparisons, which
+        is more than Nb * log2(Na) in common case, since Na is usually
+        far bigger than Nb.  Linear merge will also mean per-atom memory
+        copies instead of copying in bulk.
+    
+        'replace' functionality of ovsdb_datum_union() had no users, so it
+        just removed.  But it can easily be added back if needed in the future.
+    
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+        Acked-by: Han Zhou <hzhou@ovn.org>
+        Acked-by: Mark D. Gray <mark.d.gray@redhat.com>
+    
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2005483
+    Signed-off-by: Dumitru Ceara <dceara@redhat.com>
+
+
+* Wed Sep 29 2021 Dumitru Ceara <dceara@redhat.com> - 2.16.0-11
+- ovsdb: transaction: Use diffs for strong reference counting. [RH git: 85da133eaa] (#2003203)
+    commit b2712d026eae2d9a5150c2805310eaf506e1f162
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Tue Sep 14 00:19:57 2021 +0200
+    
+        Currently, even if one reference added to the set of strong references
+        or removed from it, ovsdb-server will walk through the whole set and
+        re-count references to other rows.  These referenced rows will also be
+        added to the transaction in order to re-count their references.
+    
+        For example, every time Logical Switch Port added to a Logical Switch,
+        OVN Northbound database server will walk through all ports of this
+        Logical Switch, clone their rows, and re-count references.  This is
+        not very efficient.  Instead, it can only increase reference counters
+        for added references and reduce for removed ones.  In many cases this
+        will be only one row affected in the Logical_Switch_Port table.
+    
+        Introducing new function that generates a diff of two datum objects,
+        but stores added and removed atoms separately, so they can be used
+        to increase or decrease row reference counters accordingly.
+    
+        This change allows to perform several times more transactions that
+        adds or removes strong references to/from sets per second, because
+        ovsdb-server no longer clones and re-counts rows that are irrelevant
+        to current transaction.
+    
+        Acked-by: Dumitru Ceara <dceara@redhat.com>
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2003203
+    Signed-off-by: Dumitru Ceara <dceara@redhat.com>
+
+
+* Mon Sep 27 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-10
+- Merging upstream branch-2.16 [RH git: 2114714012]
+    Commit list:
+    547371ecdb cirrus: Reduce memory requirements for FreeBSD VMs.
+
+
+* Thu Sep 23 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-9
+- redhat: use hugetlbfs group for /var/log/openvswitch when dpdk is enabled [RH git: 4e5928b671] (#2004543)
+    Resolves: #2004543
+
+
 * Thu Sep 16 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-8
 - Merging upstream branch-2.16 [RH git: 7332b410fc]
     Commit list:
