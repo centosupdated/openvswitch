@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 25%{?dist}
+Release: 27%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -700,6 +700,113 @@ exit 0
 %endif
 
 %changelog
+* Tue Nov 09 2021 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-27
+- ovsdb: Don't let transaction history grow larger than the database. [RH git: 93d1fa0bdf] (#2012949)
+    commit 317b1bfd7dd315e241c158e6d4095002ff391ee3
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Tue Sep 28 13:17:21 2021 +0200
+    
+        ovsdb: Don't let transaction history grow larger than the database.
+    
+        If user frequently changes a lot of rows in a database, transaction
+        history could grow way larger than the database itself.  This wastes
+        a lot of memory and also makes monitor_cond_since slower than
+        usual monotor_cond if the transaction id is old enough, because
+        re-construction of the changes from a history is slower than just
+        creation of initial database snapshot.  This is also the case if
+        user deleted a lot of data, so transaction history still holds all of
+        it while the database itself doesn't.
+    
+        In case of current lb-per-service model in ovn-kubernetes, each
+        load-balancer is added to every logical switch/router.  Such a
+        transaction touches more than a half of a OVN_Northbound database.
+        And each of these transactions is added to the transaction history.
+        Since transaction history depth is 100, in worst case scenario,
+        it will hold 100 copies of a database increasing memory consumption
+        dramatically.  In tests with 3000 LBs and 120 LSs, memory goes up
+        to 3 GB, while holding at 30 MB if transaction history disabled in
+        the code.
+    
+        Fixing that by keeping count of the number of ovsdb_atom's in the
+        database and not allowing the total number of atoms in transaction
+        history to grow larger than this value.  Counting atoms is fairly
+        cheap because we don't need to iterate over them, so it doesn't have
+        significant performance impact.  It would be ideal to measure the
+        size of individual atoms, but that will hit the performance.
+        Counting cells instead of atoms is not sufficient, because OVN
+        users are adding hundreds or thousands of atoms to a single cell,
+        so they are largely different in size.
+    
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+        Acked-by: Han Zhou <hzhou@ovn.org>
+        Acked-by: Dumitru Ceara <dceara@redhat.com>
+    
+    Reported-at: https://bugzilla.redhat.com/2012949
+    Signed-off-by: Ilya Maximets <i.maximets@redhat.com>
+
+
+* Tue Nov 09 2021 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-26
+- ovsdb: transaction: Incremental reassessment of weak refs. [RH git: e8a363db49] (#2005958)
+    commit 4dbff9f0a68579241ac1a040726be3906afb8fe9
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Sat Oct 16 03:20:23 2021 +0200
+    
+        ovsdb: transaction: Incremental reassessment of weak refs.
+    
+        The main idea is to not store list of weak references in the source
+        row, so they all don't need to be re-checked/updated on every
+        modification of that source row.  The point is that source row already
+        knows UUIDs of all destination rows stored in the data, so there is no
+        much profit in storing this information somewhere else.  If needed,
+        destination row can be looked up and reference can be looked up in the
+        destination row.  For the fast lookup, destination row now stores
+        references in a hash map.
+    
+        Weak reference structure now contains the table and uuid of a source
+        row instead of a direct pointer.  This allows to replace/update the
+        source row without breaking any weak references stored in destination
+        rows.
+    
+        Structure also now contains the key-value pair of atoms that triggered
+        creation of this reference.  These atoms can be used to quickly
+        subtract removed references from a source row.  During reassessment,
+        ovsdb now only needs to care about new added or removed atoms, and
+        atoms that got removed due to removal of the destination rows, but
+        these are marked for reassessment by the destination row.
+    
+        ovsdb_datum_subtract() is used to remove atoms that points to removed
+        or incorrect rows, so there is no need to re-sort datum in the end.
+    
+        Results of an OVN load-balancer benchmark that adds 3K load-balancers
+        to each of 120 logical switches and 120 logical routers in the OVN
+        sandbox with clustered Northbound database and then removes them:
+    
+        Before:
+    
+          %CPU  CPU Time  CMD
+          86.8  00:16:05  ovsdb-server nb1.db
+          44.1  00:08:11  ovsdb-server nb2.db
+          43.2  00:08:00  ovsdb-server nb3.db
+    
+        After:
+    
+          %CPU  CPU Time  CMD
+          54.9  00:02:58  ovsdb-server nb1.db
+          33.3  00:01:48  ovsdb-server nb2.db
+          32.2  00:01:44  ovsdb-server nb3.db
+    
+        So, on a cluster leader the processing time dropped by 5.4x, on
+        followers - by 4.5x.  More load-balancers - larger the performance
+        difference.  There is a slight increase of memory usage, because new
+        reference structure is larger, but the difference is not significant.
+    
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+        Acked-by: Dumitru Ceara <dceara@redhat.com>
+    
+    Reported-at: https://bugzilla.redhat.com/2005958
+    Signed-off-by: Ilya Maximets <i.maximets@redhat.com>
+
+
 * Thu Oct 28 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-25
 - Merging upstream branch-2.16 [RH git: f5366890c5]
     Commit list:
