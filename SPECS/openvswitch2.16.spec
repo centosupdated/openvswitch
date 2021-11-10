@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 28%{?dist}
+Release: 30%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,60 @@ exit 0
 %endif
 
 %changelog
+* Wed Nov 10 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-30
+- python: Replace pyOpenSSL with ssl. [RH git: 0cd5867531] (#1988429)
+    Currently, pyOpenSSL is half-deprecated upstream and so it's removed on
+    some distributions (for example on CentOS Stream 9,
+    https://issues.redhat.com/browse/CS-336), but since OVS only
+    supports Python 3 it's possible to replace pyOpenSSL with "import ssl"
+    included in base Python 3.
+    
+    Stream recv and send had to be splitted as _recv and _send, since SSLError
+    is a subclass of socket.error and so it was not possible to except for
+    SSLWantReadError and SSLWantWriteError in recv and send of SSLStream.
+    
+    TCPstream._open cannot be used in SSLStream, since Python ssl module
+    requires the SSL socket to be created before connecting it, so
+    SSLStream._open needs to create the socket, create SSL socket and then
+    connect the SSL socket.
+    
+    Reported-by: Timothy Redaelli <tredaelli@redhat.com>
+    Reported-at: https://bugzilla.redhat.com/1988429
+    Signed-off-by: Timothy Redaelli <tredaelli@redhat.com>
+    Acked-by: Terry Wilson <twilson@redhat.com>
+    Tested-by: Terry Wilson <twilson@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    Signed-off-by: Timothy Redaelli <tredaelli@redhat.com>
+
+
+* Wed Nov 10 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-29
+- python: socket-util: Split inet_open_active function and use connect_ex. [RH git: 2e704b371c]
+    In an upcoming patch, PyOpenSSL will be replaced with Python ssl module,
+    but in order to do an async connection with Python ssl module the ssl
+    socket must be created when the socket is created, but before the
+    socket is connected.
+    
+    So, inet_open_active function is splitted in 3 parts:
+    - inet_create_socket_active: creates the socket and returns the family and
+      the socket, or (error, None) if some error needs to be returned.
+    - inet_connect_active: connect the socket and returns the errno (it
+      returns 0 if errno is EINPROGRESS or EWOULDBLOCK).
+    
+    connect is replaced by connect_ex, since Python suggest to use it for
+    asynchronous connects and it's also cleaner since inet_connect_active
+    returns errno that connect_ex already returns, moreover due to a Python
+    limitation connect cannot not be used with ssl module.
+    
+    inet_open_active function is changed in order to use the new functions
+    inet_create_socket_active and inet_connect_active.
+    
+    Signed-off-by: Timothy Redaelli <tredaelli@redhat.com>
+    Acked-by: Terry Wilson <twilson@redhat.com>
+    Tested-by: Terry Wilson <twilson@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    Signed-off-by: Timothy Redaelli <tredaelli@redhat.com>
+
+
 * Wed Nov 10 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-28
 - redhat: remove mlx4 support [RH git: 4c846afd24] (#1998122)
     Resolves: #1998122
