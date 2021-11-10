@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 27%{?dist}
+Release: 28%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -292,7 +292,6 @@ ENABLED_DRIVERS+=(
     net/enic
     net/iavf
     net/ice
-    net/mlx4
     net/mlx5
     net/netvsc
     net/nfp
@@ -700,6 +699,11 @@ exit 0
 %endif
 
 %changelog
+* Wed Nov 10 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-28
+- redhat: remove mlx4 support [RH git: 4c846afd24] (#1998122)
+    Resolves: #1998122
+
+
 * Tue Nov 09 2021 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-27
 - ovsdb: Don't let transaction history grow larger than the database. [RH git: 93d1fa0bdf] (#2012949)
     commit 317b1bfd7dd315e241c158e6d4095002ff391ee3
