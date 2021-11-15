@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 30%{?dist}
+Release: 31%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Nov 15 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-31
+- Merging upstream branch-2.16 [RH git: 77a249d38b]
+    Commit list:
+    f8f2f7c9cb datapath-windows: Reset flow key after Ipv4 fragments are reassembled
+
+
 * Wed Nov 10 2021 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-30
 - python: Replace pyOpenSSL with ssl. [RH git: 0cd5867531] (#1988429)
     Currently, pyOpenSSL is half-deprecated upstream and so it's removed on
