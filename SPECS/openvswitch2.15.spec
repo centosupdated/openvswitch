@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 53%{?dist}
+Release: 54%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,20 @@ exit 0
 %endif
 
 %changelog
+* Mon Dec 06 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-54
+- Merging upstream branch-2.15 [RH git: d4f13fd840]
+    Commit list:
+    0590e88387 flow: Consider dataofs when parsing TCP packets.
+    7266042d84 tests/flowgen: Fix packet data endianness.
+    d2e0632dbe ofproto: Fix resource usage explosion due to removal of large number of flows.
+    0a7e66e37f ofproto: Fix resource usage explosion while processing bundled FLOW_MOD.
+    68466efed9 tests/flowgen: Fix length field of 802.2 data link header.
+    2a2185f9e6 ovs-lib: Backup and remove existing DB when joining cluster.
+    fcbc29c6f0 docs/dpdk: Fix install doc.
+    a5d97d4202 ovs-save: Save igmp flows in ofp_parse syntax.
+    1cbd1f0f56 faq: Update OVS/DPDK version table for OVS 2.13/2.14.
+
+
 * Thu Nov 18 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-53
 - Merging upstream branch-2.15 [RH git: 9221a2233d]
     Commit list:
