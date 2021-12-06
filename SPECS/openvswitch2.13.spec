@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 139%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 140%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -712,6 +712,20 @@ exit 0
 %endif
 
 %changelog
+* Mon Dec 06 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-140
+- Merging upstream branch-2.13 [RH git: 6a59db52e8]
+    Commit list:
+    9fa66631c2 flow: Consider dataofs when parsing TCP packets.
+    cabeb5d056 tests/flowgen: Fix packet data endianness.
+    0b8586fbeb ofproto: Fix resource usage explosion due to removal of large number of flows.
+    34801d50e2 ofproto: Fix resource usage explosion while processing bundled FLOW_MOD.
+    1910814e5e tests/flowgen: Fix length field of 802.2 data link header.
+    6aac7758c0 ovs-lib: Backup and remove existing DB when joining cluster.
+    a5e1af7b99 docs/dpdk: Fix install doc.
+    6fb9d7ab08 ovs-save: Save igmp flows in ofp_parse syntax.
+    0c93c71f8c dpdk: Use DPDK 19.11.10 release.
+
+
 * Thu Nov 18 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-139
 - Merging upstream branch-2.13 [RH git: 37c2767bbd]
     Commit list:
