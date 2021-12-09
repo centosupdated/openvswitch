@@ -583,6 +583,26 @@ index d50a126b43..18f884f41b 100644
    </PropertyGroup>
    <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Win8 Release|x64'">
      <ClCompile>
+diff --git a/datapath/linux/compat/include/net/netfilter/nf_conntrack_core.h b/datapath/linux/compat/include/net/netfilter/nf_conntrack_core.h
+index 4cce92f66c..bc18c56b81 100644
+--- a/datapath/linux/compat/include/net/netfilter/nf_conntrack_core.h
++++ b/datapath/linux/compat/include/net/netfilter/nf_conntrack_core.h
+@@ -108,7 +108,14 @@ static inline bool rpl_nf_ct_delete(struct nf_conn *ct, u32 portid, int report)
+ static inline unsigned int
+ rpl_nf_conntrack_in(struct sk_buff *skb, const struct nf_hook_state *state)
+ {
+-	return nf_conntrack_in(state->net, state->pf, state->hook, skb);
++	int err;
++
++	/* Repeat if requested, see nf_iterate(). */
++	do {
++		err = nf_conntrack_in(state->net, state->pf, state->hook, skb);
++	} while (err == NF_REPEAT);
++
++	return err;
+ }
+ #define nf_conntrack_in rpl_nf_conntrack_in
+ #endif /* HAVE_NF_CONNTRACK_IN_TAKES_NF_HOOK_STATE */
 diff --git a/debian/changelog b/debian/changelog
 index 1f2b7a3668..bce2f5c305 100644
 --- a/debian/changelog
