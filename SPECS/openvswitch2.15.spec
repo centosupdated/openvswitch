@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 55%{?dist}
+Release: 56%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,18 @@ exit 0
 %endif
 
 %changelog
+* Sat Dec 18 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-56
+- Merging upstream branch-2.15 [RH git: 9504acc03d]
+    Commit list:
+    31288dc725 Prepare for 2.15.4.
+    e4d2df62e6 Set release date for 2.15.3.
+    b8baa11416 python: Add cooperative_yield() API method to Idl.
+    7834abc669 ofproto-dpif-xlate: Snoop ingress packets and update neigh cache if needed.
+    833c02daab tnl-neigh-cache: Do not refresh the entry while revalidating.
+    e2182eca88 tnl-neigh-cache: Include expected array sizes in prototypes.
+    566fe43721 tnl-neigh-cache: Read/write expires atomically.
+
+
 * Thu Dec 09 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-55
 - Merging upstream branch-2.15 [RH git: a1abf356d3]
     Commit list:
