@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 141%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 142%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -712,6 +712,17 @@ exit 0
 %endif
 
 %changelog
+* Sat Dec 18 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-142
+- Merging upstream branch-2.13 [RH git: e2ae994435]
+    Commit list:
+    025ec93bc5 Prepare for 2.13.7.
+    723e0727f3 Set release date for 2.13.6.
+    d6d2dead72 ofproto-dpif-xlate: Snoop ingress packets and update neigh cache if needed.
+    dc8b79ccf1 tnl-neigh-cache: Do not refresh the entry while revalidating.
+    7e1c6034b5 tnl-neigh-cache: Include expected array sizes in prototypes.
+    9c98116ac7 tnl-neigh-cache: Read/write expires atomically.
+
+
 * Thu Dec 09 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-141
 - Merging upstream branch-2.13 [RH git: 035911bcc8]
     Commit list:
