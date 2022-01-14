@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 33%{?dist}
+Release: 36%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,29 @@ exit 0
 %endif
 
 %changelog
+* Thu Jan 13 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-36
+- Merging upstream branch-2.16 [RH git: edae801e00]
+    Commit list:
+    ba7fffb832 dpif-netdev: Improve loading of packet data for undersized packets.
+
+
+* Sat Dec 18 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-35
+- Merging upstream branch-2.16 [RH git: 6ad0375ff5]
+    Commit list:
+    2595b7b3d1 Prepare for 2.16.3.
+    6caaae525c Set release date for 2.16.2.
+    443e3657d7 ofproto-dpif-xlate: Snoop ingress packets and update neigh cache if needed.
+    75d2ef9a60 tnl-neigh-cache: Do not refresh the entry while revalidating.
+    5d88836566 tnl-neigh-cache: Read/write expires atomically.
+    fb42c99c15 dpif-netdev: Improve handling of IP/TCP in avx512 mfex.
+
+
+* Thu Dec 09 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-34
+- Merging upstream branch-2.16 [RH git: 07b9bf085a]
+    Commit list:
+    f42c484445 compat: handle NF_REPEAT error on nf_conntrack_in.
+
+
 * Mon Dec 06 2021 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-33
 - Merging upstream branch-2.16 [RH git: 8708b55152]
     Commit list:
