@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 146%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 152%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -162,6 +162,7 @@ BuildRequires: python3-devel python3-setuptools
 BuildRequires: desktop-file-utils
 BuildRequires: groff-base graphviz
 BuildRequires: unbound-devel
+BuildRequires: systemtap-sdt-devel
 # make check dependencies
 BuildRequires: procps-ng
 %if 0%{?rhel} > 7 || 0%{?fedora}
@@ -373,7 +374,8 @@ ln -s ../configure
         --disable-static \
         --enable-shared \
         --enable-ssl \
-        --with-pkidir=%{_sharedstatedir}/openvswitch/pki
+        --with-pkidir=%{_sharedstatedir}/openvswitch/pki \
+        --enable-usdt-probes
 make %{?_smp_mflags}
 popd
 pushd build-static
@@ -389,6 +391,7 @@ ln -s ../configure
         --with-dpdk=$(pwd)/../%{dpdkdir}/%{dpdktarget} \
 %endif
         --with-pkidir=%{_sharedstatedir}/openvswitch/pki \
+        --enable-usdt-probes \
         ac_cv_search_mlx5dv_create_wq=-lmlx5
         # mlx5dv_create_wq was added in rdma-core 16 since it's the first
         # officially released release that adds support for mlx offloading,
@@ -712,6 +715,74 @@ exit 0
 %endif
 
 %changelog
+* Tue Jan 25 2022 Eelco Chaudron <echaudro@redhat.com> - 2.13.0-152
+- downstream: Enable usdt probes in build [RH git: 30f6bfcfca]
+    Fixes: BZ1840877
+
+
+* Tue Jan 25 2022 Eelco Chaudron <echaudro@redhat.com> - 2.13.0-151
+- utilities: Add netlink flow operation USDT probes and upcall_cost script. [RH git: bb307de169]
+    This patch adds a series of NetLink flow operation USDT probes.
+    These probes are in turn used in the upcall_cost Python script,
+    which in addition of some kernel tracepoints, give an insight into
+    the time spent on processing upcall.
+    
+    Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+    Acked-by: Paolo Valerio <pvalerio@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+
+
+* Tue Jan 25 2022 Eelco Chaudron <echaudro@redhat.com> - 2.13.0-150
+- utilities: Add upcall USDT probe and associated script. [RH git: 2c68e0b4c2]
+    Added the dpif_recv:recv_upcall USDT probe, which is used by the
+    included upcall_monitor.py script. This script receives all upcall
+    packets sent by the kernel to ovs-vswitchd. By default, it will
+    show all  upcall events, which looks something like this:
+    
+     TIME               CPU  COMM      PID      DPIF_NAME          TYPE PKT_LEN FLOW_KEY_LEN
+     5952147.003848809  2    handler4  1381158  system@ovs-system  0    98      132
+     5952147.003879643  2    handler4  1381158  system@ovs-system  0    70      160
+     5952147.003914924  2    handler4  1381158  system@ovs-system  0    98      152
+    
+    It can also dump the packet and NetLink content, and if required,
+    the packets can also be written to a pcap file.
+    
+    Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+    Acked-by: Paolo Valerio <pvalerio@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+
+
+* Tue Jan 25 2022 Eelco Chaudron <echaudro@redhat.com> - 2.13.0-149
+- Documentation: Add USDT documentation and bpftrace example. [RH git: 714f513833]
+    Add the USDT documentation and a bpftrace example using the
+    bridge run USDT probes.
+    
+    Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+    Acked-by: Paolo Valerio <pvalerio@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+
+
+* Tue Jan 25 2022 Eelco Chaudron <echaudro@redhat.com> - 2.13.0-148
+- openvswitch: Define the OVS_STATIC_TRACE() macro. [RH git: c47c990c6b]
+    This patch defines the OVS_STATIC_TRACE() macro, and as an
+    example, adds two of them in the bridge run loop.
+    
+    Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+    Acked-by: Paolo Valerio <pvalerio@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+
+
+* Tue Jan 25 2022 Eelco Chaudron <echaudro@redhat.com> - 2.13.0-147
+- configure: Add --enable-usdt-probes option to enable USDT probes. [RH git: 6bad1cd13d]
+    Allow inclusion of User Statically Defined Trace (USDT) probes
+    in the OVS binaries using the --enable-usdt-probes option to the
+    ./configure script.
+    
+    Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+    Acked-by: Paolo Valerio <pvalerio@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+
+
 * Fri Jan 21 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-146
 - Merging upstream branch-2.13 [RH git: 0b2dac74a2]
     Commit list:
