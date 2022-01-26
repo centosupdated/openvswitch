@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 40%{?dist}
+Release: 41%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Jan 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-41
+- Merging upstream branch-2.16 [RH git: f1ca7b8ac3]
+    Commit list:
+    2571b1a464 ofproto-dpif: Fix issue with non-reversible actions on a patch ports.
+
+
 * Fri Jan 21 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-40
 - Merging upstream branch-2.16 [RH git: 60b19f443c]
     Commit list:
