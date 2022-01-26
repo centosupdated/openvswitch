@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 66%{?dist}
+Release: 67%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Jan 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-67
+- Merging upstream branch-2.15 [RH git: 0ec5c70e5a]
+    Commit list:
+    ed5a1bc688 ofproto-dpif: Fix issue with non-reversible actions on a patch ports.
+
+
 * Tue Jan 25 2022 Eelco Chaudron <echaudro@redhat.com> - 2.15.0-66
 - downstream: Enable usdt probes in build [RH git: 3e2ddcc2da]
     Fixes: BZ1840877
