@@ -3591,7 +3591,7 @@ index a69e37e5c2..48c6df511f 100644
  /* On disk data serialization and deserialization. */
  
 diff --git a/ovsdb/raft.c b/ovsdb/raft.c
-index 2fb5156519..ce40c5bc07 100644
+index 2fb5156519..1a3447a8dd 100644
 --- a/ovsdb/raft.c
 +++ b/ovsdb/raft.c
 @@ -494,11 +494,11 @@ raft_create_cluster(const char *file_name, const char *name,
@@ -3832,6 +3832,15 @@ index 2fb5156519..ce40c5bc07 100644
  
      raft_get_servers_from_log(raft, VLL_INFO);
      raft_get_election_timer_from_log(raft);
+@@ -4216,7 +4226,7 @@ raft_may_snapshot(const struct raft *raft)
+             && !raft->leaving
+             && !raft->left
+             && !raft->failed
+-            && raft->role != RAFT_LEADER
++            && (raft->role == RAFT_FOLLOWER || hmap_count(&raft->servers) == 1)
+             && raft->last_applied >= raft->log_start);
+ }
+ 
 @@ -4265,11 +4275,12 @@ raft_store_snapshot(struct raft *raft, const struct json *new_snapshot_data)
      uint64_t new_log_start = raft->last_applied + 1;
      struct raft_entry new_snapshot = {
@@ -4097,7 +4106,7 @@ index 394ac8eb49..fe04555d0c 100644
  struct ovsdb_row *ovsdb_row_clone(const struct ovsdb_row *);
  void ovsdb_row_destroy(struct ovsdb_row *);
 diff --git a/ovsdb/storage.c b/ovsdb/storage.c
-index d727b1eacd..9e32efe582 100644
+index d727b1eacd..d4984be250 100644
 --- a/ovsdb/storage.c
 +++ b/ovsdb/storage.c
 @@ -268,9 +268,7 @@ ovsdb_storage_read(struct ovsdb_storage *storage,
@@ -4111,6 +4120,57 @@ index d727b1eacd..9e32efe582 100644
          if (!json) {
              return NULL;
          } else if (json->type != JSON_ARRAY || json->array.n != 2) {
+@@ -509,7 +507,11 @@ schedule_next_snapshot(struct ovsdb_storage *storage, bool quick)
+ 
+         long long int now = time_msec();
+         storage->next_snapshot_min = now + base + random_range(range);
+-        storage->next_snapshot_max = now + 60LL * 60 * 24 * 1000; /* 1 day */
++        if (!quick) {
++            long long int one_day = 60LL * 60 * 24 * 1000;
++
++            storage->next_snapshot_max = now + one_day;
++        }
+     } else {
+         storage->next_snapshot_min = LLONG_MAX;
+         storage->next_snapshot_max = LLONG_MAX;
+@@ -517,7 +519,7 @@ schedule_next_snapshot(struct ovsdb_storage *storage, bool quick)
+ }
+ 
+ bool
+-ovsdb_storage_should_snapshot(const struct ovsdb_storage *storage)
++ovsdb_storage_should_snapshot(struct ovsdb_storage *storage)
+ {
+     if (storage->raft || storage->log) {
+         /* If we haven't reached the minimum snapshot time, don't snapshot. */
+@@ -546,6 +548,15 @@ ovsdb_storage_should_snapshot(const struct ovsdb_storage *storage)
+         }
+ 
+         if (!snapshot_recommended) {
++            if (storage->raft) {
++                /* Re-scheduling with a quick retry in order to avoid condition
++                 * where all the raft servers passed the minimal time already,
++                 * but the log didn't grow a lot, so they are all checking on
++                 * every iteration.  This will randomize the time of the next
++                 * attempt, so all the servers will not start snapshotting at
++                 * the same time when the log reaches a critical size. */
++                schedule_next_snapshot(storage, true);
++            }
+             return false;
+         }
+ 
+diff --git a/ovsdb/storage.h b/ovsdb/storage.h
+index e120094d7a..ff026b77fa 100644
+--- a/ovsdb/storage.h
++++ b/ovsdb/storage.h
+@@ -76,7 +76,7 @@ uint64_t ovsdb_write_get_commit_index(const struct ovsdb_write *);
+ void ovsdb_write_wait(const struct ovsdb_write *);
+ void ovsdb_write_destroy(struct ovsdb_write *);
+ 
+-bool ovsdb_storage_should_snapshot(const struct ovsdb_storage *);
++bool ovsdb_storage_should_snapshot(struct ovsdb_storage *);
+ struct ovsdb_error *ovsdb_storage_store_snapshot(struct ovsdb_storage *storage,
+                                                  const struct json *schema,
+                                                  const struct json *snapshot)
 diff --git a/ovsdb/transaction.c b/ovsdb/transaction.c
 index 8ffefcf7c9..88e0528002 100644
 --- a/ovsdb/transaction.c

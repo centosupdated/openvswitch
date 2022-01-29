@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 41%{?dist}
+Release: 43%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,104 @@ exit 0
 %endif
 
 %changelog
+* Fri Jan 28 2022 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-43
+- ovsdb: storage: Randomize should_snapshot checks when the minimum time passed. [RH git: abe61535ca] (#2044614)
+    commit 339f97044e3c2312fbb65b932fa14a181acf40d5
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Mon Dec 13 16:43:33 2021 +0100
+    
+        ovsdb: storage: Randomize should_snapshot checks when the minimum time passed.
+    
+        Snapshots are scheduled for every 10-20 minutes.  It's a random value
+        in this interval for each server.  Once the time is up, but the maximum
+        time (24 hours) not reached yet, ovsdb will start checking if the log
+        grew a lot on every iteration.  Once the growth is detected, compaction
+        is triggered.
+    
+        OTOH, it's very common for an OVSDB cluster to not have the log growing
+        very fast.  If the log didn't grow 2x in 20 minutes, the randomness of
+        the initial scheduled time is gone and all the servers are checking if
+        they need to create snapshot on every iteration.  And since all of them
+        are part of the same cluster, their logs are growing with the same
+        speed.  Once the critical mass is reached, all the servers will start
+        creating snapshots at the same time.  If the database is big enough,
+        that might leave the cluster unresponsive for an extended period of
+        time (e.g. 10-15 seconds for OVN_Southbound database in a larger scale
+        OVN deployment) until the compaction completed.
+    
+        Fix that by re-scheduling a quick retry if the minimal time already
+        passed.  Effectively, this will work as a randomized 1-2 min delay
+        between checks, so the servers will not synchronize.
+    
+        Scheduling function updated to not change the upper limit on quick
+        reschedules to avoid delaying the snapshot creation indefinitely.
+        Currently quick re-schedules are only used for the error cases, and
+        there is always a 'slow' re-schedule after the successful compaction.
+        So, the change of a scheduling function doesn't change the current
+        behavior much.
+    
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+        Acked-by: Han Zhou <hzhou@ovn.org>
+        Acked-by: Dumitru Ceara <dceara@redhat.com>
+    
+    Reported-at: https://bugzilla.redhat.com/2044614
+    Signed-off-by: Ilya Maximets <i.maximets@redhat.com>
+
+
+* Fri Jan 28 2022 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-42
+- raft: Only allow followers to snapshot. [RH git: 915efc8c00] (#2044614)
+    commit bf07cc9cdb2f37fede8c0363937f1eb9f4cfd730
+    Author: Dumitru Ceara <dceara@redhat.com>
+    Date:   Mon Dec 13 20:46:03 2021 +0100
+    
+        raft: Only allow followers to snapshot.
+    
+        Commit 3c2d6274bcee ("raft: Transfer leadership before creating
+        snapshots.") made it such that raft leaders transfer leadership before
+        snapshotting.  However, there's still the case when the next leader to
+        be is in the process of snapshotting.  To avoid delays in that case too,
+        we now explicitly allow snapshots only on followers.  Cluster members
+        will have to wait until the current election is settled before
+        snapshotting.
+    
+        Given the following logs taken from an OVN_Southbound 3-server cluster
+        during a scale test:
+    
+        S1 (old leader):
+          19:07:51.226Z|raft|INFO|Transferring leadership to write a snapshot.
+          19:08:03.830Z|ovsdb|INFO|OVN_Southbound: Database compaction took 12601ms
+          19:08:03.940Z|raft|INFO|server 8b8d is leader for term 43
+    
+        S2 (follower):
+          19:08:00.870Z|raft|INFO|server 8b8d is leader for term 43
+    
+        S3 (new leader):
+          19:07:51.242Z|raft|INFO|received leadership transfer from f5c9 in term 42
+          19:07:51.244Z|raft|INFO|term 43: starting election
+          19:08:00.805Z|ovsdb|INFO|OVN_Southbound: Database compaction took 9559ms
+          19:08:00.869Z|raft|INFO|term 43: elected leader by 2+ of 3 servers
+    
+        We see that the leader to be (S3) receives the leadership transfer,
+        initiates the election and immediately after starts a snapshot that
+        takes ~9.5 seconds.  During this time, S2 votes for S3 electing it
+        as cluster leader but S3 doesn't effectively become leader until it
+        finishes snapshotting, essentially keeping the cluster without a
+        leader for up to ~9.5 seconds.
+    
+        With the current change, S3 will delay compaction and snapshotting until
+        the election is finished.
+    
+        The only exception is the case of single-node clusters for which we
+        allow the node to snapshot regardless of role.
+    
+        Acked-by: Han Zhou <hzhou@ovn.org>
+        Signed-off-by: Dumitru Ceara <dceara@redhat.com>
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    
+    Reported-at: https://bugzilla.redhat.com/2044614
+    Signed-off-by: Ilya Maximets <i.maximets@redhat.com>
+
+
 * Wed Jan 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-41
 - Merging upstream branch-2.16 [RH git: f1ca7b8ac3]
     Commit list:
