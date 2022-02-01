@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 44%{?dist}
+Release: 45%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,45 @@ exit 0
 %endif
 
 %changelog
+* Tue Feb 01 2022 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-45
+- ovsdb: transaction: Keep one entry in the transaction history. [RH git: 7665f42d12] (#2044621)
+    commit 6e13565dd32fb2cf5517f51ca06956e2052c4bba
+    Author: Ilya Maximets <i.maximets@ovn.org>
+    Date:   Sun Dec 19 15:09:38 2021 +0100
+    
+        ovsdb: transaction: Keep one entry in the transaction history.
+    
+        If a single transaction exceeds the size of the whole database (e.g.,
+        a lot of rows got removed and new ones added), transaction history will
+        be drained.  This leads to sending UUID_ZERO to the clients as the last
+        transaction id in the next monitor update, because monitor doesn't
+        know what was the actual last transaction id.  In case of a re-connect
+        that will cause re-downloading of the whole database, since the
+        client's last_id will be out of sync.
+    
+        One solution would be to store the last transaction ID separately
+        from the actual transactions, but that will require a careful
+        management in cases where database gets reset and the history needs
+        to be cleared.  Keeping the one last transaction instead to avoid
+        the problem.  That should not be a big concern in terms of memory
+        consumption, because this last transaction will be removed from the
+        history once the next transaction appeared.  This is also not a concern
+        for a fast re-sync, because this last transaction will not be used
+        for the monitor reply; it's either client already has it, so no need
+        to send, or it's a history miss.
+    
+        The test updated to not check the number of atoms if there is only
+        one transaction in the history.
+    
+        Fixes: 317b1bfd7dd3 ("ovsdb: Don't let transaction history grow larger than the database.")
+        Acked-by: Mike Pattrick <mkp@redhat.com>
+        Acked-by: Han Zhou <hzhou@ovn.org>
+        Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    
+    Reported-at: https://bugzilla.redhat.com/2044621
+    Signed-off-by: Ilya Maximets <i.maximets@redhat.com>
+
+
 * Mon Jan 31 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-44
 - Merging upstream branch-2.16 [RH git: d202cd6da1]
     Commit list:
