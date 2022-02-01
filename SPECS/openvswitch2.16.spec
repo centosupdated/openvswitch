@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 43%{?dist}
+Release: 44%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,15 @@ exit 0
 %endif
 
 %changelog
+* Mon Jan 31 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-44
+- Merging upstream branch-2.16 [RH git: d202cd6da1]
+    Commit list:
+    34c830c540 ovsdb-idl: ovsdb_idl_loop_destroy must also destroy the committing txn.
+    13009736b2 ovsdb-cs: Clear last_id on reconnect if condition changes in-flight.
+    017e2ae50e ofp-flow: Skip flow reply if it exceeds the maximum message size.
+    e0c6f92a95 ovsdb-cs: Fix ignoring of the last id from the initial monitor reply. (#2044624)
+
+
 * Fri Jan 28 2022 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-43
 - ovsdb: storage: Randomize should_snapshot checks when the minimum time passed. [RH git: abe61535ca] (#2044614)
     commit 339f97044e3c2312fbb65b932fa14a181acf40d5
