@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 45%{?dist}
+Release: 46%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Feb 02 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-46
+- Merging upstream branch-2.16 [RH git: 513117cbb0]
+    Commit list:
+    16575362dc acinclude: Detect avx512 vpopcntdq compiler support.
+
+
 * Tue Feb 01 2022 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-45
 - ovsdb: transaction: Keep one entry in the transaction history. [RH git: 7665f42d12] (#2044621)
     commit 6e13565dd32fb2cf5517f51ca06956e2052c4bba
