@@ -22268,7 +22268,7 @@ index fdcb9eabbf..864c136b5d 100644
      /* Build a flow sample. */
      memset(&fs, 0, sizeof fs);
 diff --git a/ofproto/ofproto-dpif-upcall.c b/ofproto/ofproto-dpif-upcall.c
-index 5fae46adfc..ccf97266c0 100644
+index 5fae46adfc..c710a5137f 100644
 --- a/ofproto/ofproto-dpif-upcall.c
 +++ b/ofproto/ofproto-dpif-upcall.c
 @@ -491,6 +491,11 @@ udpif_destroy(struct udpif *udpif)
@@ -22283,6 +22283,20 @@ index 5fae46adfc..ccf97266c0 100644
          cmap_destroy(&udpif->ukeys[i].cmap);
          ovs_mutex_destroy(&udpif->ukeys[i].mutex);
      }
+@@ -2929,11 +2934,11 @@ upcall_unixctl_show(struct unixctl_conn *conn, int argc OVS_UNUSED,
+         }
+         ds_put_char(&ds, '\n');
+ 
+-        for (i = 0; i < n_revalidators; i++) {
++        for (i = 0; i < udpif->n_revalidators; i++) {
+             struct revalidator *revalidator = &udpif->revalidators[i];
+             int j, elements = 0;
+ 
+-            for (j = i; j < N_UMAPS; j += n_revalidators) {
++            for (j = i; j < N_UMAPS; j += udpif->n_revalidators) {
+                 elements += cmap_count(&udpif->ukeys[j].cmap);
+             }
+             ds_put_format(&ds, "  %u: (keys %d)\n", revalidator->id, elements);
 diff --git a/ofproto/ofproto-dpif-xlate.c b/ofproto/ofproto-dpif-xlate.c
 index 7108c8a301..f8a93134f9 100644
 --- a/ofproto/ofproto-dpif-xlate.c
