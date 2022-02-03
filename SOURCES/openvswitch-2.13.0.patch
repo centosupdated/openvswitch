@@ -86647,7 +86647,7 @@ index f9ea47a2f1..6324e74d52 100644
      /* Build a flow sample. */
      memset(&fs, 0, sizeof fs);
 diff --git a/ofproto/ofproto-dpif-upcall.c b/ofproto/ofproto-dpif-upcall.c
-index 409286ab15..cb197e9010 100644
+index 409286ab15..61d5cf9782 100644
 --- a/ofproto/ofproto-dpif-upcall.c
 +++ b/ofproto/ofproto-dpif-upcall.c
 @@ -1093,7 +1093,7 @@ compose_slow_path(struct udpif *udpif, struct xlate_out *xout,
@@ -86669,6 +86669,20 @@ index 409286ab15..cb197e9010 100644
              flow_get_metadata(&frozen_flow, &am->pin.up.base.flow_metadata);
  
              ofproto_dpif_send_async_msg(upcall->ofproto, am);
+@@ -2888,11 +2889,11 @@ upcall_unixctl_show(struct unixctl_conn *conn, int argc OVS_UNUSED,
+         }
+         ds_put_char(&ds, '\n');
+ 
+-        for (i = 0; i < n_revalidators; i++) {
++        for (i = 0; i < udpif->n_revalidators; i++) {
+             struct revalidator *revalidator = &udpif->revalidators[i];
+             int j, elements = 0;
+ 
+-            for (j = i; j < N_UMAPS; j += n_revalidators) {
++            for (j = i; j < N_UMAPS; j += udpif->n_revalidators) {
+                 elements += cmap_count(&udpif->ukeys[j].cmap);
+             }
+             ds_put_format(&ds, "  %u: (keys %d)\n", revalidator->id, elements);
 diff --git a/ofproto/ofproto-dpif-xlate.c b/ofproto/ofproto-dpif-xlate.c
 index 4407f9c97a..97fcbb6584 100644
 --- a/ofproto/ofproto-dpif-xlate.c
