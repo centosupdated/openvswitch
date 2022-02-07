@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 47%{?dist}
+Release: 48%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,14 @@ exit 0
 %endif
 
 %changelog
+* Mon Feb 07 2022 Michael Santana <msantana@redhat.com> - 2.16.0-48
+- Merging upstream branch-2.16 [RH git: 9d51785142]
+    Commit list:
+    1ec567a752 ci: Install wheel before installing any other python packages.
+    031a99cef0 odp-util: Fix tunnel key attr for GTP-U.
+    558699c73c ovsdb-idl: Only process successful txn in ovsdb_idl_loop_run.
+
+
 * Wed Feb 02 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-47
 - Merging upstream branch-2.16 [RH git: 6e6f66ffd0]
     Commit list:
