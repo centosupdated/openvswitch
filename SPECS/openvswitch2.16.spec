@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 48%{?dist}
+Release: 49%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Tue Feb 08 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-49
+- Merging upstream branch-2.16 [RH git: 4541c91b99]
+    Commit list:
+    418e6a0b8e dpif-netdev: fix vlan and ipv4 parsing in avx512
+
+
 * Mon Feb 07 2022 Michael Santana <msantana@redhat.com> - 2.16.0-48
 - Merging upstream branch-2.16 [RH git: 9d51785142]
     Commit list:
