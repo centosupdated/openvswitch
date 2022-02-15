@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 72%{?dist}
+Release: 73%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,15 @@ exit 0
 %endif
 
 %changelog
+* Tue Feb 15 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-73
+- Merging upstream branch-2.15 [RH git: 0b62621839]
+    Commit list:
+    7691fbe77b dp-packet: Ensure packet base is always non-NULL.
+    deb59ba9af bfd: lldp: stp: Fix misaligned packet field access.
+    2b2371b3c3 ovsdb-idlc: Avoid accessing member within NULL idl index cursors.
+    193c79ca40 stopwatch: Fix buffer underflow when computing percentiles.
+
+
 * Wed Feb 09 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-72
 - Merging upstream branch-2.15 [RH git: e478bef7a4]
     Commit list:
