@@ -2550,7 +2550,7 @@ index c5a80ee39f..f66ed3472c 100644
  void ovsdb_datum_remove_unsafe(struct ovsdb_datum *, size_t idx,
                                 const struct ovsdb_type *);
 diff --git a/lib/ovsdb-idl.c b/lib/ovsdb-idl.c
-index 2198c69c60..c591c76353 100644
+index 2198c69c60..496ec490d3 100644
 --- a/lib/ovsdb-idl.c
 +++ b/lib/ovsdb-idl.c
 @@ -1898,8 +1898,7 @@ ovsdb_idl_index_destroy_row(const struct ovsdb_idl_row *row_)
@@ -2627,18 +2627,17 @@ index 2198c69c60..c591c76353 100644
  
      ovsdb_idl_txn_add_map_op(row, column, datum, op_type);
  }
-@@ -4112,6 +4108,10 @@ void
+@@ -4112,6 +4108,9 @@ void
  ovsdb_idl_loop_destroy(struct ovsdb_idl_loop *loop)
  {
      if (loop) {
 +        if (loop->committing_txn) {
-+            ovsdb_idl_txn_abort(loop->committing_txn);
 +            ovsdb_idl_txn_destroy(loop->committing_txn);
 +        }
          ovsdb_idl_destroy(loop->idl);
      }
  }
-@@ -4121,8 +4121,8 @@ ovsdb_idl_loop_run(struct ovsdb_idl_loop *loop)
+@@ -4121,8 +4120,8 @@ ovsdb_idl_loop_run(struct ovsdb_idl_loop *loop)
  {
      ovsdb_idl_run(loop->idl);
  
