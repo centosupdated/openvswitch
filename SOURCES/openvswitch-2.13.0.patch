@@ -85180,7 +85180,7 @@ index 30d1d08eba..00497d940c 100644
  
  struct ovsdb_idl_class {
 diff --git a/lib/ovsdb-idl.c b/lib/ovsdb-idl.c
-index 190143f363..ba73ea8d63 100644
+index 190143f363..a4b1659d19 100644
 --- a/lib/ovsdb-idl.c
 +++ b/lib/ovsdb-idl.c
 @@ -219,9 +219,12 @@ struct ovsdb_idl_db {
@@ -85927,12 +85927,11 @@ index 190143f363..ba73ea8d63 100644
      return row;
  }
  
-@@ -5323,6 +5592,10 @@ void
+@@ -5323,6 +5592,9 @@ void
  ovsdb_idl_loop_destroy(struct ovsdb_idl_loop *loop)
  {
      if (loop) {
 +        if (loop->committing_txn) {
-+            ovsdb_idl_txn_abort(loop->committing_txn);
 +            ovsdb_idl_txn_destroy(loop->committing_txn);
 +        }
          ovsdb_idl_destroy(loop->idl);
