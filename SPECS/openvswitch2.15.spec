@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 74%{?dist}
+Release: 75%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Feb 16 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-75
+- Merging upstream branch-2.15 [RH git: a01913de4d]
+    Commit list:
+    8a60afaa00 ovsdb-idl: Fix use-after-free when destroying an IDL loop.
+
+
 * Tue Feb 15 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-74
 - Merging upstream branch-2.15 [RH git: 84306060e6]
     Commit list:

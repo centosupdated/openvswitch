@@ -21553,7 +21553,7 @@ index ff8adaefb5..249cff0512 100644
              struct ovsdb_error *error = ovsdb_syntax_error(
                  result, NULL, "bad monitor_cond_since reply format");
 diff --git a/lib/ovsdb-idl.c b/lib/ovsdb-idl.c
-index 2c8a0c9cfe..f54bc68f7b 100644
+index 2c8a0c9cfe..bebe9d18ba 100644
 --- a/lib/ovsdb-idl.c
 +++ b/lib/ovsdb-idl.c
 @@ -92,6 +92,9 @@ struct ovsdb_idl {
@@ -21848,18 +21848,17 @@ index 2c8a0c9cfe..f54bc68f7b 100644
  }
  
  /* Returns true if a column with mode OVSDB_IDL_MODE_RW changed, false
-@@ -4035,6 +4112,10 @@ void
+@@ -4035,6 +4112,9 @@ void
  ovsdb_idl_loop_destroy(struct ovsdb_idl_loop *loop)
  {
      if (loop) {
 +        if (loop->committing_txn) {
-+            ovsdb_idl_txn_abort(loop->committing_txn);
 +            ovsdb_idl_txn_destroy(loop->committing_txn);
 +        }
          ovsdb_idl_destroy(loop->idl);
      }
  }
-@@ -4044,8 +4125,8 @@ ovsdb_idl_loop_run(struct ovsdb_idl_loop *loop)
+@@ -4044,8 +4124,8 @@ ovsdb_idl_loop_run(struct ovsdb_idl_loop *loop)
  {
      ovsdb_idl_run(loop->idl);
  
