@@ -709,7 +709,7 @@ index fd82d7d270..ccfbc06639 100644
  OVS_CHECK_OPENSSL
  OVS_CHECK_LIBCAPNG
 diff --git a/datapath-windows/ovsext/Actions.c b/datapath-windows/ovsext/Actions.c
-index 4f43369844..70ac0a0e56 100644
+index 4f43369844..218e7db814 100644
 --- a/datapath-windows/ovsext/Actions.c
 +++ b/datapath-windows/ovsext/Actions.c
 @@ -1112,9 +1112,9 @@ OvsPopFieldInPacketBuf(OvsForwardingContext *ovsFwdCtx,
@@ -819,7 +819,23 @@ index 4f43369844..70ac0a0e56 100644
              /* Recompute total checksum. */
              *checkField = ChecksumUpdate16(*checkField, *portField,
                                             newPort);
-@@ -1780,9 +1806,11 @@ OvsExecuteRecirc(OvsForwardingContext *ovsFwdCtx,
+@@ -1686,6 +1712,15 @@ OvsUpdateIPv4Header(OvsForwardingContext *ovsFwdCtx,
+         ipHdr->ttl = ipAttr->ipv4_ttl;
+         key->ipKey.nwTtl = ipAttr->ipv4_ttl;
+     }
++    if (ipHdr->dscp != (ipAttr->ipv4_tos & 0xfc)) {
++        /* ECN + DSCP */
++        UINT8 newTos = (ipHdr->tos & 0x3) | (ipAttr->ipv4_tos & 0xfc);
++        if (ipHdr->check != 0) {
++            ipHdr->check = ChecksumUpdate16(ipHdr->check, ipHdr->tos, newTos);
++        }
++        ipHdr->tos = newTos;
++        key->ipKey.nwTos = newTos;
++    }
+ 
+     return NDIS_STATUS_SUCCESS;
+ }
+@@ -1780,9 +1815,11 @@ OvsExecuteRecirc(OvsForwardingContext *ovsFwdCtx,
      }
  
      if (newNbl) {
@@ -833,7 +849,7 @@ index 4f43369844..70ac0a0e56 100644
      }
  
      if (deferredAction) {
-@@ -1952,7 +1980,7 @@ OvsExecuteSampleAction(OvsForwardingContext *ovsFwdCtx,
+@@ -1952,7 +1989,7 @@ OvsExecuteSampleAction(OvsForwardingContext *ovsFwdCtx,
          return STATUS_SUCCESS;
      }
  
@@ -842,7 +858,7 @@ index 4f43369844..70ac0a0e56 100644
          OVS_LOG_INFO(
              "Deferred actions limit reached, dropping sample action.");
          OvsCompleteNBL(ovsFwdCtx->switchContext, newNbl, TRUE);
-@@ -2088,6 +2116,7 @@ OvsDoExecuteActions(POVS_SWITCH_CONTEXT switchContext,
+@@ -2088,6 +2125,7 @@ OvsDoExecuteActions(POVS_SWITCH_CONTEXT switchContext,
                   */
                  status = OvsPopVlanInPktBuf(&ovsFwdCtx);
                  if (status != NDIS_STATUS_SUCCESS) {
@@ -850,7 +866,7 @@ index 4f43369844..70ac0a0e56 100644
                      dropReason = L"OVS-pop vlan action failed";
                      goto dropit;
                  }
-@@ -2337,7 +2366,7 @@ OvsActionsExecute(POVS_SWITCH_CONTEXT switchContext,
+@@ -2337,7 +2375,7 @@ OvsActionsExecute(POVS_SWITCH_CONTEXT switchContext,
  
      if (status == STATUS_SUCCESS) {
          status = OvsProcessDeferredActions(switchContext, completionList,
