@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 76%{?dist}
+Release: 77%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,13 @@ exit 0
 %endif
 
 %changelog
+* Sat Feb 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-77
+- Merging upstream branch-2.15 [RH git: 50c394233c]
+    Commit list:
+    b6007add57 ovsdb: raft: Fix inability to join the cluster after interrupted attempt. (#2033514)
+    dce48bb003 reconnect: Fix broken inactivity probe if there is no other reason to wake up.
+
+
 * Thu Feb 24 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-76
 - Merging upstream branch-2.15 [RH git: 9265101135]
     Commit list:
