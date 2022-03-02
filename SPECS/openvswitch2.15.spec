@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 77%{?dist}
+Release: 78%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -322,7 +322,7 @@ done
          --buildtype=plain \
          -Ddisable_drivers="$disable_drivers" \
          -Dmachine=default \
-         -Dmax_ethports=128 \
+         -Dmax_ethports=1048 \
          -Dmax_numa_nodes=8 \
          -Dtests=false \
          %{_vpath_builddir}
@@ -702,6 +702,11 @@ exit 0
 %endif
 
 %changelog
+* Tue Mar 01 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-78
+- Change RTE_ETH_MAXPORTS to 1024 [RH git: cbe02d895f] (#2048601)
+    Resolves: #2048601
+
+
 * Sat Feb 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-77
 - Merging upstream branch-2.15 [RH git: 50c394233c]
     Commit list:
