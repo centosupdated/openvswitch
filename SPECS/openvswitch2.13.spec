@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 162%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 163%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Mar 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-163
+- Merging upstream branch-2.13 [RH git: 352f0456cb]
+    Commit list:
+    1a5b8b7c4c tc: Fix stats byte count on fragmented packets.
+    d66f391591 compat: Add gen_stats include to define tc hw stats.
+
+
 * Fri Feb 25 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-162
 - Merging upstream branch-2.13 [RH git: 02895de52e]
     Commit list:
