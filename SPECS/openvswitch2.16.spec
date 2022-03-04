@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 58%{?dist}
+Release: 59%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Mar 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-59
+- Merging upstream branch-2.16 [RH git: 832e52bea7]
+    Commit list:
+    1515e085b9 tc: Fix stats byte count on fragmented packets.
+    7a3b46d517 compat: Add gen_stats include to define tc hw stats.
+
+
 * Tue Mar 01 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-58
 - Change RTE_ETH_MAXPORTS to 1024 [RH git: 81ff7c5a60] (#2059758)
     Resolves: #2059758

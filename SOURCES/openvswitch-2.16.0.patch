@@ -168,7 +168,7 @@ index 559a51ba3f..ecaf9ffd78 100644
  ---------------------
     - Removed support for 1024-bit Diffie-Hellman key exchange, which is now
 diff --git a/acinclude.m4 b/acinclude.m4
-index dba365ea1a..1a43d7feaa 100644
+index dba365ea1a..5619ab3573 100644
 --- a/acinclude.m4
 +++ b/acinclude.m4
 @@ -77,7 +77,7 @@ dnl Checks if compiler and binutils supports AVX512.
@@ -180,6 +180,20 @@ index dba365ea1a..1a43d7feaa 100644
    AM_CONDITIONAL([HAVE_AVX512F], [test $ovs_have_cc_mavx512f = yes])
    if test "$ovs_have_cc_mavx512f" = yes; then
      AC_DEFINE([HAVE_AVX512F], [1],
+@@ -305,6 +305,13 @@ AC_DEFUN([OVS_CHECK_LINUX_TC], [
+     ])],
+     [AC_DEFINE([HAVE_TCA_SKBEDIT_FLAGS], [1],
+                [Define to 1 if TCA_SKBEDIT_FLAGS is available.])])
++
++  AC_COMPILE_IFELSE([
++    AC_LANG_PROGRAM([#include <linux/gen_stats.h>], [
++        int x = TCA_STATS_PKT64;
++    ])],
++    [AC_DEFINE([HAVE_TCA_STATS_PKT64], [1],
++               [Define to 1 if TCA_STATS_PKT64 is available.])])
+ ])
+ 
+ dnl OVS_CHECK_LINUX_SCTP_CT
 diff --git a/configure.ac b/configure.ac
 index 16b32be965..92817b62e1 100644
 --- a/configure.ac
@@ -588,6 +602,105 @@ index 239d210b96..9fa140c6ff 100644
  openvswitch (2.16.0-1) unstable; urgency=low
  
     * New upstream version
+diff --git a/include/linux/automake.mk b/include/linux/automake.mk
+index 8f063f482e..f857c7e088 100644
+--- a/include/linux/automake.mk
++++ b/include/linux/automake.mk
+@@ -2,6 +2,7 @@ noinst_HEADERS += \
+ 	include/linux/netlink.h \
+ 	include/linux/netfilter/nf_conntrack_sctp.h \
+ 	include/linux/pkt_cls.h \
++	include/linux/gen_stats.h \
+ 	include/linux/tc_act/tc_mpls.h \
+ 	include/linux/tc_act/tc_pedit.h \
+ 	include/linux/tc_act/tc_skbedit.h \
+diff --git a/include/linux/gen_stats.h b/include/linux/gen_stats.h
+new file mode 100644
+index 0000000000..6fae6f727c
+--- /dev/null
++++ b/include/linux/gen_stats.h
+@@ -0,0 +1,81 @@
++/* SPDX-License-Identifier: GPL-2.0 WITH Linux-syscall-note */
++#ifndef __LINUX_GEN_STATS_WRAPPER_H
++#define __LINUX_GEN_STATS_WRAPPER_H 1
++
++#if defined(__KERNEL__) || defined(HAVE_TCA_STATS_PKT64)
++#include_next <linux/gen_stats.h>
++#else
++#include <linux/types.h>
++
++enum {
++	TCA_STATS_UNSPEC,
++	TCA_STATS_BASIC,
++	TCA_STATS_RATE_EST,
++	TCA_STATS_QUEUE,
++	TCA_STATS_APP,
++	TCA_STATS_RATE_EST64,
++	TCA_STATS_PAD,
++	TCA_STATS_BASIC_HW,
++	TCA_STATS_PKT64,
++	__TCA_STATS_MAX,
++};
++#define TCA_STATS_MAX (__TCA_STATS_MAX - 1)
++
++/**
++ * struct gnet_stats_basic - byte/packet throughput statistics
++ * @bytes: number of seen bytes
++ * @packets: number of seen packets
++ */
++struct gnet_stats_basic {
++	__u64	bytes;
++	__u32	packets;
++};
++
++/**
++ * struct gnet_stats_rate_est - rate estimator
++ * @bps: current byte rate
++ * @pps: current packet rate
++ */
++struct gnet_stats_rate_est {
++	__u32	bps;
++	__u32	pps;
++};
++
++/**
++ * struct gnet_stats_rate_est64 - rate estimator
++ * @bps: current byte rate
++ * @pps: current packet rate
++ */
++struct gnet_stats_rate_est64 {
++	__u64	bps;
++	__u64	pps;
++};
++
++/**
++ * struct gnet_stats_queue - queuing statistics
++ * @qlen: queue length
++ * @backlog: backlog size of queue
++ * @drops: number of dropped packets
++ * @requeues: number of requeues
++ * @overlimits: number of enqueues over the limit
++ */
++struct gnet_stats_queue {
++	__u32	qlen;
++	__u32	backlog;
++	__u32	drops;
++	__u32	requeues;
++	__u32	overlimits;
++};
++
++/**
++ * struct gnet_estimator - rate estimator configuration
++ * @interval: sampling period
++ * @ewma_log: the log of measurement window weight
++ */
++struct gnet_estimator {
++	signed char	interval;
++	unsigned char	ewma_log;
++};
++
++#endif /* __KERNEL__ || !HAVE_TCA_STATS_PKT64 */
++#endif /* __LINUX_GEN_STATS_WRAPPER_H */
 diff --git a/include/openvswitch/json.h b/include/openvswitch/json.h
 index 73b562e03d..0831a9cee1 100644
 --- a/include/openvswitch/json.h
@@ -1864,6 +1977,34 @@ index 60dd138914..97bd21be4a 100644
          ovsthread_once_done(&once);
      }
  
+diff --git a/lib/netdev-offload-tc.c b/lib/netdev-offload-tc.c
+index 9845e8d3fe..3f7068c8e0 100644
+--- a/lib/netdev-offload-tc.c
++++ b/lib/netdev-offload-tc.c
+@@ -585,8 +585,10 @@ parse_tc_flower_to_stats(struct tc_flower *flower,
+     }
+ 
+     memset(stats, 0, sizeof *stats);
+-    stats->n_packets = get_32aligned_u64(&flower->stats.n_packets);
+-    stats->n_bytes = get_32aligned_u64(&flower->stats.n_bytes);
++    stats->n_packets = get_32aligned_u64(&flower->stats_sw.n_packets);
++    stats->n_packets += get_32aligned_u64(&flower->stats_hw.n_packets);
++    stats->n_bytes = get_32aligned_u64(&flower->stats_sw.n_bytes);
++    stats->n_bytes += get_32aligned_u64(&flower->stats_hw.n_bytes);
+     stats->used = flower->lastused;
+ }
+ 
+@@ -2015,9 +2017,7 @@ netdev_tc_flow_del(struct netdev *netdev OVS_UNUSED,
+     if (stats) {
+         memset(stats, 0, sizeof *stats);
+         if (!tc_get_flower(&id, &flower)) {
+-            stats->n_packets = get_32aligned_u64(&flower.stats.n_packets);
+-            stats->n_bytes = get_32aligned_u64(&flower.stats.n_bytes);
+-            stats->used = flower.lastused;
++            parse_tc_flower_to_stats(&flower, stats);
+         }
+     }
+ 
 diff --git a/lib/odp-util.c b/lib/odp-util.c
 index 7729a90608..65f028ba02 100644
 --- a/lib/odp-util.c
@@ -2874,10 +3015,65 @@ index 809b405a52..a869b5f390 100644
          goto out;
      }
 diff --git a/lib/tc.c b/lib/tc.c
-index 38a1dfc0eb..adb2d3182a 100644
+index 38a1dfc0eb..a52cd46d99 100644
 --- a/lib/tc.c
 +++ b/lib/tc.c
-@@ -2545,6 +2545,17 @@ nl_msg_put_flower_rewrite_pedits(struct ofpbuf *request,
+@@ -1702,6 +1702,9 @@ static const struct nl_policy stats_policy[] = {
+     [TCA_STATS_BASIC] = { .type = NL_A_UNSPEC,
+                           .min_len = sizeof(struct gnet_stats_basic),
+                           .optional = false, },
++    [TCA_STATS_BASIC_HW] = { .type = NL_A_UNSPEC,
++                             .min_len = sizeof(struct gnet_stats_basic),
++                             .optional = true, },
+ };
+ 
+ static int
+@@ -1714,8 +1717,11 @@ nl_parse_single_action(struct nlattr *action, struct tc_flower *flower,
+     const char *act_kind;
+     struct nlattr *action_attrs[ARRAY_SIZE(act_policy)];
+     struct nlattr *stats_attrs[ARRAY_SIZE(stats_policy)];
+-    struct ovs_flow_stats *stats = &flower->stats;
+-    const struct gnet_stats_basic *bs;
++    struct ovs_flow_stats *stats_sw = &flower->stats_sw;
++    struct ovs_flow_stats *stats_hw = &flower->stats_hw;
++    const struct gnet_stats_basic *bs_all = NULL;
++    const struct gnet_stats_basic *bs_hw = NULL;
++    struct gnet_stats_basic bs_sw = { .packets = 0, .bytes = 0, };
+     int err = 0;
+ 
+     if (!nl_parse_nested(action, act_policy, action_attrs,
+@@ -1771,10 +1777,26 @@ nl_parse_single_action(struct nlattr *action, struct tc_flower *flower,
+         return EPROTO;
+     }
+ 
+-    bs = nl_attr_get_unspec(stats_attrs[TCA_STATS_BASIC], sizeof *bs);
+-    if (bs->packets) {
+-        put_32aligned_u64(&stats->n_packets, bs->packets);
+-        put_32aligned_u64(&stats->n_bytes, bs->bytes);
++    bs_all = nl_attr_get_unspec(stats_attrs[TCA_STATS_BASIC], sizeof *bs_all);
++    if (stats_attrs[TCA_STATS_BASIC_HW]) {
++        bs_hw = nl_attr_get_unspec(stats_attrs[TCA_STATS_BASIC_HW],
++                                   sizeof *bs_hw);
++
++        bs_sw.packets = bs_all->packets - bs_hw->packets;
++        bs_sw.bytes = bs_all->bytes - bs_hw->bytes;
++    } else {
++        bs_sw.packets = bs_all->packets;
++        bs_sw.bytes = bs_all->bytes;
++    }
++
++    if (bs_sw.packets > get_32aligned_u64(&stats_sw->n_packets)) {
++        put_32aligned_u64(&stats_sw->n_packets, bs_sw.packets);
++        put_32aligned_u64(&stats_sw->n_bytes, bs_sw.bytes);
++    }
++
++    if (bs_hw && bs_hw->packets > get_32aligned_u64(&stats_hw->n_packets)) {
++        put_32aligned_u64(&stats_hw->n_packets, bs_hw->packets);
++        put_32aligned_u64(&stats_hw->n_bytes, bs_hw->bytes);
+     }
+ 
+     return 0;
+@@ -2545,6 +2567,17 @@ nl_msg_put_flower_rewrite_pedits(struct ofpbuf *request,
      return 0;
  }
  
@@ -2895,7 +3091,7 @@ index 38a1dfc0eb..adb2d3182a 100644
  static int
  nl_msg_put_flower_acts(struct ofpbuf *request, struct tc_flower *flower)
  {
-@@ -2579,6 +2590,11 @@ nl_msg_put_flower_acts(struct ofpbuf *request, struct tc_flower *flower)
+@@ -2579,6 +2612,11 @@ nl_msg_put_flower_acts(struct ofpbuf *request, struct tc_flower *flower)
              }
              break;
              case TC_ACT_ENCAP: {
@@ -2907,7 +3103,7 @@ index 38a1dfc0eb..adb2d3182a 100644
                  act_offset = nl_msg_start_nested(request, act_index++);
                  nl_msg_put_act_tunnel_key_set(request, action->encap.id_present,
                                                action->encap.id,
-@@ -2636,10 +2652,7 @@ nl_msg_put_flower_acts(struct ofpbuf *request, struct tc_flower *flower)
+@@ -2636,10 +2674,7 @@ nl_msg_put_flower_acts(struct ofpbuf *request, struct tc_flower *flower)
              break;
              case TC_ACT_OUTPUT: {
                  if (!released && flower->tunnel) {
@@ -2919,6 +3115,20 @@ index 38a1dfc0eb..adb2d3182a 100644
                      released = true;
                  }
  
+diff --git a/lib/tc.h b/lib/tc.h
+index a147ca461d..fb0534a084 100644
+--- a/lib/tc.h
++++ b/lib/tc.h
+@@ -330,7 +330,8 @@ struct tc_flower {
+     int action_count;
+     struct tc_action actions[TCA_ACT_MAX_NUM];
+ 
+-    struct ovs_flow_stats stats;
++    struct ovs_flow_stats stats_sw;
++    struct ovs_flow_stats stats_hw;
+     uint64_t lastused;
+ 
+     struct {
 diff --git a/lib/tnl-neigh-cache.c b/lib/tnl-neigh-cache.c
 index 5bda4af7e0..995c88bf17 100644
 --- a/lib/tnl-neigh-cache.c
