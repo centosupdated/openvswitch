@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 59%{?dist}
+Release: 60%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,13 @@ exit 0
 %endif
 
 %changelog
+* Sat Mar 05 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-60
+- Merging upstream branch-2.16 [RH git: 67312d8bee]
+    Commit list:
+    43882d8372 ofproto-dpif: Trigger revalidation when ipfix config set.
+    218bb05fb2 system-tso: Skip encap tests when userspace TSO is enabled.
+
+
 * Fri Mar 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-59
 - Merging upstream branch-2.16 [RH git: 832e52bea7]
     Commit list:
