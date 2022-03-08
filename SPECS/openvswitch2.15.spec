@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 80%{?dist}
+Release: 81%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,13 @@ exit 0
 %endif
 
 %changelog
+* Mon Mar 07 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-81
+- Merging upstream branch-2.15 [RH git: a735607890]
+    Commit list:
+    8a58897b56 ofproto: Use xlate map for uuid lookups.
+    c091911e13 ofproto: Add refcount to ofproto to fix ofproto use-after-free.
+
+
 * Sat Mar 05 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-80
 - Merging upstream branch-2.15 [RH git: 729a55e204]
     Commit list:
