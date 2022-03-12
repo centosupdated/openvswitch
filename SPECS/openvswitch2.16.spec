@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 61%{?dist}
+Release: 62%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,14 @@ exit 0
 %endif
 
 %changelog
+* Fri Mar 11 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-62
+- Merging upstream branch-2.16 [RH git: 561b178a3d]
+    Commit list:
+    47b5374280 system-dpdk: Fix mfex autovalidator tests.
+    98a74bd487 ofp-prop: Silence the 'may be uninitialized' warning.
+    ab4f30e02b ovsdb-cluster.at: Avoid test failures due to different hashing.
+
+
 * Mon Mar 07 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-61
 - Merging upstream branch-2.16 [RH git: 0e0cf86cf5]
     Commit list:
