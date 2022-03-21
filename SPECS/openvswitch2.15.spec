@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 84%{?dist}
+Release: 85%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,18 @@ exit 0
 %endif
 
 %changelog
+* Mon Mar 21 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-85
+- Merging upstream branch-2.15 [RH git: 7b1d494b1f]
+    Commit list:
+    c804df6e11 odp-util: Fix output for tc to be equal to kernel.
+    92207b062a netdev-offload-tc: Fix IP and port ranges in flower returns.
+    743974a961 netdev-offload-tc: Always include conntrack information to tc.
+    0ea2fa78e3 netdev-offload-tc: Check for valid netdev ifindex in flow_put.
+    e832fa9b12 netdev-offload-tc: Set the correct VLAN_VID and VLAN_PCP masks.
+    7dace029e8 netdev-offload-tc: Add debug logs on tc rule verify failures.
+    56ee5f7070 tc: Keep header rewrite actions order.
+
+
 * Fri Mar 18 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-84
 - Merging upstream branch-2.15 [RH git: 137641442f]
     Commit list:
