@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 85%{?dist}
+Release: 86%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Mar 23 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-86
+- Merging upstream branch-2.15 [RH git: 68ea3ca4b4]
+    Commit list:
+    25dab05c39 tests: Fix incorrect usage of OVS_WAIT_UNTIL.
+
+
 * Mon Mar 21 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-85
 - Merging upstream branch-2.15 [RH git: 7b1d494b1f]
     Commit list:
