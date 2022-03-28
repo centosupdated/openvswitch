@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 62%{?dist}
+Release: 63%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,23 @@ exit 0
 %endif
 
 %changelog
+* Mon Mar 28 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-63
+- Merging upstream branch-2.16 [RH git: a3c48a5aeb]
+    Commit list:
+    c50a0f080d system-traffic.at: Fix flaky DNAT load balancing test.
+    9928344ea7 dpif-netdev: Keep orig_in_port as a field of the flow.
+    aee2e66287 tests: Fix incorrect usage of OVS_WAIT_UNTIL.
+    5881545bd0 odp-util: Fix output for tc to be equal to kernel.
+    4a80c322f9 netdev-offload-tc: Fix IP and port ranges in flower returns.
+    49e0bb72bc netdev-offload-tc: Fix use of ICMP values instead of masks defines.
+    0fb545c7d9 netdev-offload-tc: Always include conntrack information to tc.
+    13a3f57976 netdev-offload-tc: Check for valid netdev ifindex in flow_put.
+    6e72fd96d3 netdev-offload-tc: Set the correct VLAN_VID and VLAN_PCP masks.
+    e43157f303 netdev-offload-tc: Add debug logs on tc rule verify failures.
+    37297e7ee6 tc: Keep header rewrite actions order.
+    823be413ec dpdk: Use DPDK 20.11.4 release
+
+
 * Fri Mar 11 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-62
 - Merging upstream branch-2.16 [RH git: 561b178a3d]
     Commit list:
