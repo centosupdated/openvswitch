@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 86%{?dist}
+Release: 87%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Mar 28 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-87
+- Merging upstream branch-2.15 [RH git: bba298f05e]
+    Commit list:
+    572ea8e0ef system-traffic.at: Fix flaky DNAT load balancing test.
+
+
 * Wed Mar 23 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-86
 - Merging upstream branch-2.15 [RH git: 68ea3ca4b4]
     Commit list:
