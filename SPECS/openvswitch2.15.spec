@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 87%{?dist}
+Release: 88%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Mar 30 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-88
+- Merging upstream branch-2.15 [RH git: a03b5c62e4]
+    Commit list:
+    0a3867a9a9 ovsdb: raft: Fix inability to read the database with DNS host names. (#2055097)
+
+
 * Mon Mar 28 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-87
 - Merging upstream branch-2.15 [RH git: bba298f05e]
     Commit list:
