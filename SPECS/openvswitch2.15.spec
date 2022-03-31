@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 88%{?dist}
+Release: 89%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,21 @@ exit 0
 %endif
 
 %changelog
+* Wed Mar 30 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-89
+- Merging upstream branch-2.15 [RH git: c42b42c1dc]
+    Commit list:
+    beaea86825 sparse: bump recommended version and include headers.
+    4744b939c1 rculist: use multi-variable helpers for loop macros.
+    ab4f0e6fd3 hindex: use multi-variable iterators.
+    b1c7d8a278 cmap: use multi-variable iterators.
+    fa11ec93e1 hmap: implement UB-safe hmap pop iterator.
+    5f70b45cd7 hmap: use multi-variable helpers for hmap loops.
+    2cbb77724e list: use multi-variable helpers for list loops.
+    e345d7bf2a util: add helpers to overload SAFE macro.
+    842d7f6814 util: add safe multi-variable iterators.
+    f1625aa4d3 util: add multi-variable loop iterator macros.
+
+
 * Wed Mar 30 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-88
 - Merging upstream branch-2.15 [RH git: a03b5c62e4]
     Commit list:
