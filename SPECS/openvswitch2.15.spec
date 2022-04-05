@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 89%{?dist}
+Release: 90%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Apr 05 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-90
+- Merging upstream branch-2.15 [RH git: 9e3e8cde3c]
+    Commit list:
+    80b57ee01f dpif-netdev: Fix dp_netdev_get_pmd() function getting correct core_id.
+    c1bbb1ec6d ofproto-dpif-xlate: Fix NULL pointer dereference in xlate_normal().
+
+
 * Wed Mar 30 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-89
 - Merging upstream branch-2.15 [RH git: c42b42c1dc]
     Commit list:
