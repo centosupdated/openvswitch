@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 65%{?dist}
+Release: 66%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,17 @@ exit 0
 %endif
 
 %changelog
+* Mon Apr 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-66
+- Merging upstream branch-2.16 [RH git: 1418edaf18]
+    Commit list:
+    26189fd264 dpif-netdev: Fix dp_netdev_get_pmd() function getting correct core_id.
+    a5af081bc6 alb.at: Add tests for cross-numa polling.
+    78c8f8a7f6 dpif-netdev: Fix PMD auto load balance with pmd-rxq-isolate.
+    6731e581c4 pmd.at: Add tests for multi non-local numa pmds.
+    60652bb3eb dpif-netdev: Fix non-local numa selection for more than two numas.
+    c113039503 ofproto-dpif-xlate: Fix NULL pointer dereference in xlate_normal().
+
+
 * Wed Mar 30 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-65
 - Merging upstream branch-2.16 [RH git: b4c45acc47]
     Commit list:
