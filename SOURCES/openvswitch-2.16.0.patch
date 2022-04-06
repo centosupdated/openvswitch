@@ -2657,7 +2657,7 @@ index 60dd138914..97bd21be4a 100644
      }
  
 diff --git a/lib/netdev-offload-tc.c b/lib/netdev-offload-tc.c
-index 9845e8d3fe..12d0a9af3b 100644
+index 9845e8d3fe..e1568e38a0 100644
 --- a/lib/netdev-offload-tc.c
 +++ b/lib/netdev-offload-tc.c
 @@ -481,10 +481,10 @@ netdev_tc_flow_dump_destroy(struct netdev_flow_dump *dump)
@@ -2731,7 +2731,20 @@ index 9845e8d3fe..12d0a9af3b 100644
      return 0;
  }
  
-@@ -1841,7 +1837,25 @@ netdev_tc_flow_put(struct netdev *netdev, struct match *match,
+@@ -1541,6 +1537,12 @@ parse_match_ct_state_to_flower(struct tc_flower *flower, struct match *match)
+             flower->key.ct_state &= ~(TCA_FLOWER_KEY_CT_FLAGS_NEW);
+             flower->mask.ct_state &= ~(TCA_FLOWER_KEY_CT_FLAGS_NEW);
+         }
++
++        if (flower->key.ct_state &&
++            !(flower->key.ct_state & TCA_FLOWER_KEY_CT_FLAGS_TRACKED)) {
++            flower->key.ct_state |= TCA_FLOWER_KEY_CT_FLAGS_TRACKED;
++            flower->mask.ct_state |= TCA_FLOWER_KEY_CT_FLAGS_TRACKED;
++        }
+     }
+ 
+     if (mask->ct_zone) {
+@@ -1841,7 +1843,25 @@ netdev_tc_flow_put(struct netdev *netdev, struct match *match,
                  VLOG_DBG_RL(&rl, "Can't find netdev for output port %d", port);
                  return ENODEV;
              }
@@ -2757,7 +2770,7 @@ index 9845e8d3fe..12d0a9af3b 100644
              action->out.ingress = is_internal_port(netdev_get_type(outdev));
              action->type = TC_ACT_OUTPUT;
              flower.action_count++;
-@@ -2015,9 +2029,7 @@ netdev_tc_flow_del(struct netdev *netdev OVS_UNUSED,
+@@ -2015,9 +2035,7 @@ netdev_tc_flow_del(struct netdev *netdev OVS_UNUSED,
      if (stats) {
          memset(stats, 0, sizeof *stats);
          if (!tc_get_flower(&id, &flower)) {

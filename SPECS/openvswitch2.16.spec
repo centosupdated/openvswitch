@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 66%{?dist}
+Release: 67%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Apr 06 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-67
+- Merging upstream branch-2.16 [RH git: 4936a7194b]
+    Commit list:
+    2c666b9791 netdev-offload-tc: Check for ct_state flag combinations that are not offloadable.
+
+
 * Mon Apr 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-66
 - Merging upstream branch-2.16 [RH git: 1418edaf18]
     Commit list:
