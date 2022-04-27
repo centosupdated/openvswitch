@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 70%{?dist}
+Release: 71%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Apr 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-71
+- Merging upstream branch-2.16 [RH git: a0490a292c]
+    Commit list:
+    271bea0ee0 ofproto-xlate: Fix crash when forwarding packet between legacy_l3 tunnels.
+    9f9d59aeae system-traffic: Fix fragment reassembly with L3 L4 protocol information.
+
+
 * Thu Apr 21 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-70
 - Really set RTE_ETH_MAXPORTS to 1024 [RH git: 104da44ad6]
     Fixes: 81ff7c5a60f0 ("Change RTE_ETH_MAXPORTS to 1024")
