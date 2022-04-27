@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 176%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 177%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Apr 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-177
+- Merging upstream branch-2.13 [RH git: a22f82dd3d]
+    Commit list:
+    123f0f8346 ofproto-xlate: Fix crash when forwarding packet between legacy_l3 tunnels.
+    1011545b5a system-traffic: Fix fragment reassembly with L3 L4 protocol information.
+
+
 * Mon Apr 18 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-176
 - Merging upstream branch-2.13 [RH git: 7093aaf1b6]
     Commit list:
