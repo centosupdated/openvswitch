@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 177%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 178%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Apr 27 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-178
+- Merging upstream branch-2.13 [RH git: f370310000]
+    Commit list:
+    f771ef6803 ofproto-dpif-xlate: Clear out vlan flow fields while processing native tunnel. (#393566
+    2060552)
+
+
 * Tue Apr 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-177
 - Merging upstream branch-2.13 [RH git: a22f82dd3d]
     Commit list:
