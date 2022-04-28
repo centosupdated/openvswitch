@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 72%{?dist}
+Release: 74%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,37 @@ exit 0
 %endif
 
 %changelog
+* Thu Apr 28 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-74
+- vhost: fix queue number check when setting inflight FD [RH git: d084ce15a7]
+    [ upstream commit 6442c329b9d2ded0f44b27d2016aaba8ba5844c5 ]
+    
+    In function vhost_user_set_inflight_fd, queue number in inflight
+    message is used to access virtqueue. However, queue number could
+    be larger than VHOST_MAX_VRING and cause write OOB as this number
+    will be used to write inflight info in virtqueue structure. This
+    patch checks the queue number to avoid the issue and also make
+    sure virtqueues are allocated before setting inflight information.
+    
+    Fixes: ad0a4ae491fe ("vhost: checkout resubmit inflight information")
+    
+    Reported-by: Wenxiang Qian <leonwxqian@gmail.com>
+    Signed-off-by: Chenbo Xia <chenbo.xia@intel.com>
+    Reviewed-by: Maxime Coquelin <maxime.coquelin@redhat.com>
+
+
+* Thu Apr 28 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-73
+- vhost: fix FD leak with inflight messages [RH git: fafbd8f642]
+    [ upstream commit af74f7db384ed149fe42b21dbd7975f8a54ef227 ]
+    
+    Even if unlikely, a buggy vhost-user master might attach fds to inflight
+    messages. Add checks like for other types of vhost-user messages.
+    
+    Fixes: d87f1a1cb7b6 ("vhost: support inflight info sharing")
+    
+    Signed-off-by: David Marchand <david.marchand@redhat.com>
+    Reviewed-by: Maxime Coquelin <maxime.coquelin@redhat.com>
+
+
 * Wed Apr 27 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-72
 - Merging upstream branch-2.16 [RH git: 1c2e3ff275]
     Commit list:
