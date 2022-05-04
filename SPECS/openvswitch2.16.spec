@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 74%{?dist}
+Release: 75%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,13 @@ exit 0
 %endif
 
 %changelog
+* Wed May 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-75
+- Merging upstream branch-2.16 [RH git: 0c22edcd05]
+    Commit list:
+    df77b74438 ofproto-dpif-xlate: Remove mirror assert.
+    c81571d602 netdev-dpdk: Fix tx drops statistic for a down netdev.
+
+
 * Thu Apr 28 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-74
 - vhost: fix queue number check when setting inflight FD [RH git: d084ce15a7]
     [ upstream commit 6442c329b9d2ded0f44b27d2016aaba8ba5844c5 ]
