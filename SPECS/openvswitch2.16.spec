@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 75%{?dist}
+Release: 76%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,14 @@ exit 0
 %endif
 
 %changelog
+* Wed May 18 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-76
+- Merging upstream branch-2.16 [RH git: 72426100fe]
+    Commit list:
+    6a304c7866 tests: Properly kill ovsdb test processes.
+    44dfae2991 ovs-save: Get highest ofp version error.
+    63754ac391 netdev-linux: Properly access 32-bit aligned rtnl_link_stats64 structs.
+
+
 * Wed May 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-75
 - Merging upstream branch-2.16 [RH git: 0c22edcd05]
     Commit list:
