@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 77%{?dist}
+Release: 78%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,14 @@ exit 0
 %endif
 
 %changelog
+* Thu May 26 2022 Ilya Maximets <i.maximets@redhat.com> - 2.16.0-78
+- Merging upstream branch-2.16 [RH git: d7d5f09849]
+    Commit list:
+    c8c78a76e5 ovsdb: raft: Fix transaction double commit due to lost leadership. (#2046340)
+    2809af022a Revert "odp-util: Always report ODP_FIT_TOO_LITTLE for IGMP."
+    90e31552be ofproto-dpif: Trigger revalidation if ct tp changes.
+
+
 * Wed May 25 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-77
 - Merging upstream branch-2.16 [RH git: 3e3d3725d3]
     Commit list:
