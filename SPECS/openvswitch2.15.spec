@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 101%{?dist}
+Release: 102%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Wed May 25 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-102
+- Merging upstream branch-2.15 [RH git: 08671b1f53]
+    Commit list:
+    21b537549c Carefully release NBL in Windows
+
+
 * Wed May 18 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-101
 - Merging upstream branch-2.15 [RH git: 93d7ccfb1f]
     Commit list:
