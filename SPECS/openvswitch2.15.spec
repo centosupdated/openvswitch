@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 104%{?dist}
+Release: 105%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Jun 07 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-105
+- Merging upstream branch-2.15 [RH git: c904e84c3e]
+    Commit list:
+    3ddf43cfdd ofproto-dpif-xlate: Fix internal CT state for non-recirc traffic.
+    bb5dac3ce7 classifier: Adjust segment boundary to execute prerequisite processing. (#2081773)
+
+
 * Wed Jun 01 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-104
 - Merging upstream branch-2.15 [RH git: 873c041417]
     Commit list:
