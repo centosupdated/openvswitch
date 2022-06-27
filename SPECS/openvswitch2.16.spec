@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 82%{?dist}
+Release: 83%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,14 @@ exit 0
 %endif
 
 %changelog
+* Mon Jun 27 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-83
+- Merging upstream branch-2.16 [RH git: 3a0b236aca]
+    Commit list:
+    2266e91acd conntrack: Fix incorrect bit shift while hashing nat range.
+    7cfbd3921c odp-util: Fix unaligned access to tunnel id.
+    b46d9ba9f9 ofpbuf: Fix offsetting a NULL pointer in ofpbuf_reserve.
+
+
 * Fri Jun 24 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-82
 - Merging upstream branch-2.16 [RH git: c4dc313aae]
     Commit list:
