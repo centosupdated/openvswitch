@@ -21682,6 +21682,27 @@ index 18afbab9a7..dfeb2a8002 100644
  }
  
  int
+diff --git a/lib/lldp/lldpd.c b/lib/lldp/lldpd.c
+index 34738535db..c377204b3d 100644
+--- a/lib/lldp/lldpd.c
++++ b/lib/lldp/lldpd.c
+@@ -140,13 +140,9 @@ lldpd_cleanup(struct lldpd *cfg)
+     VLOG_DBG("cleanup all ports");
+ 
+     LIST_FOR_EACH_SAFE (hw, hw_next, h_entries, &cfg->g_hardware) {
+-        if (!hw->h_flags) {
+-            ovs_list_remove(&hw->h_entries);
+-            lldpd_remote_cleanup(hw, NULL, true);
+-            lldpd_hardware_cleanup(cfg, hw);
+-        } else {
+-            lldpd_remote_cleanup(hw, NULL, false);
+-        }
++        ovs_list_remove(&hw->h_entries);
++        lldpd_remote_cleanup(hw, NULL, true);
++        lldpd_hardware_cleanup(cfg, hw);
+     }
+ 
+     VLOG_DBG("cleanup all chassis");
 diff --git a/lib/meta-flow.c b/lib/meta-flow.c
 index c808d205d5..e03cd8d0c5 100644
 --- a/lib/meta-flow.c
@@ -22329,7 +22350,7 @@ index 47077e9478..5cb96fa6ec 100644
          } else {
              txn->error = 0;
 diff --git a/lib/odp-util.c b/lib/odp-util.c
-index a8598d52af..f1158cbf21 100644
+index a8598d52af..8a4637c865 100644
 --- a/lib/odp-util.c
 +++ b/lib/odp-util.c
 @@ -2937,7 +2937,7 @@ odp_nsh_key_from_attr__(const struct nlattr *attr, bool is_mask,
@@ -22431,6 +22452,75 @@ index a8598d52af..f1158cbf21 100644
      }
      if (is_mask && expected_bit != OVS_KEY_ATTR_UNSPEC) {
          if ((flow->tp_src || flow->tp_dst) && flow->nw_proto != 0xff) {
+@@ -7217,6 +7217,14 @@ parse_8021q_onward(const struct nlattr *attrs[OVS_KEY_ATTR_MAX + 1],
+         }
+         expected_attrs = 0;
+ 
++        /* For OVS to be backward compatible with newer datapath
++         * implementations, we should ignore out of range attributes. */
++        if (out_of_range_attr) {
++            VLOG_DBG("Flow key decode found unknown OVS_KEY_ATTR, %d",
++                     out_of_range_attr);
++            out_of_range_attr = 0;
++        }
++
+         if (!parse_ethertype(attrs, present_attrs, &expected_attrs,
+                              flow, src_flow, errorp)) {
+             return ODP_FIT_ERROR;
+@@ -7266,6 +7274,14 @@ odp_flow_key_to_flow__(const struct nlattr *key, size_t key_len,
+     }
+     expected_attrs = 0;
+ 
++    /* For OVS to be backward compatible with newer datapath implementations,
++     * we should ignore out of range attributes. */
++    if (out_of_range_attr) {
++        VLOG_DBG("Flow key decode found unknown OVS_KEY_ATTR, %d",
++                 out_of_range_attr);
++        out_of_range_attr = 0;
++    }
++
+     /* Metadata. */
+     if (present_attrs & (UINT64_C(1) << OVS_KEY_ATTR_RECIRC_ID)) {
+         flow->recirc_id = nl_attr_get_u32(attrs[OVS_KEY_ATTR_RECIRC_ID]);
+@@ -7500,10 +7516,12 @@ parse_key_and_mask_to_match(const struct nlattr *key, size_t key_len,
+ 
+     fitness = odp_flow_key_to_flow(key, key_len, &match->flow, NULL);
+     if (fitness) {
+-        /* This should not happen: it indicates that
+-         * odp_flow_key_from_flow() and odp_flow_key_to_flow() disagree on
+-         * the acceptable form of a flow.  Log the problem as an error,
+-         * with enough details to enable debugging. */
++        /* This will happen when the odp_flow_key_to_flow() function can't
++         * parse the netlink message to a match structure.  It will return
++         * ODP_FIT_TOO_LITTLE if there is not enough information to parse the
++         * content successfully, ODP_FIT_TOO_MUCH if there is too much netlink
++         * data and we do not know how to safely ignore it, and ODP_FIT_ERROR
++         * in any other case. */
+         static struct vlog_rate_limit rl = VLOG_RATE_LIMIT_INIT(1, 5);
+ 
+         if (!VLOG_DROP_ERR(&rl)) {
+@@ -7511,7 +7529,8 @@ parse_key_and_mask_to_match(const struct nlattr *key, size_t key_len,
+ 
+             ds_init(&s);
+             odp_flow_format(key, key_len, NULL, 0, NULL, &s, true);
+-            VLOG_ERR("internal error parsing flow key %s", ds_cstr(&s));
++            VLOG_ERR("internal error parsing flow key %s (%s)",
++                     ds_cstr(&s), odp_key_fitness_to_string(fitness));
+             ds_destroy(&s);
+         }
+ 
+@@ -7521,10 +7540,7 @@ parse_key_and_mask_to_match(const struct nlattr *key, size_t key_len,
+     fitness = odp_flow_key_to_mask(mask, mask_len, &match->wc, &match->flow,
+                                    NULL);
+     if (fitness) {
+-        /* This should not happen: it indicates that
+-         * odp_flow_key_from_mask() and odp_flow_key_to_mask()
+-         * disagree on the acceptable form of a mask.  Log the problem
+-         * as an error, with enough details to enable debugging. */
++        /* This should not happen, see comment above. */
+         static struct vlog_rate_limit rl = VLOG_RATE_LIMIT_INIT(1, 5);
+ 
+         if (!VLOG_DROP_ERR(&rl)) {
 diff --git a/lib/ofp-actions.c b/lib/ofp-actions.c
 index e2e829772a..0831d811ed 100644
 --- a/lib/ofp-actions.c
@@ -24585,6 +24675,172 @@ index d5abe9c2ed..dcecdab212 100755
  import getopt
  import re
  import sys
+diff --git a/ofproto/ofproto-dpif-ipfix.c b/ofproto/ofproto-dpif-ipfix.c
+index 796eb6f881..92692470fd 100644
+--- a/ofproto/ofproto-dpif-ipfix.c
++++ b/ofproto/ofproto-dpif-ipfix.c
+@@ -926,17 +926,21 @@ dpif_ipfix_bridge_exporter_destroy(struct dpif_ipfix_bridge_exporter *exporter)
+ static void
+ dpif_ipfix_bridge_exporter_set_options(
+     struct dpif_ipfix_bridge_exporter *exporter,
+-    const struct ofproto_ipfix_bridge_exporter_options *options)
++    const struct ofproto_ipfix_bridge_exporter_options *options,
++    bool *options_changed)
+ {
+-    bool options_changed;
+-
+     if (!options || sset_is_empty(&options->targets)) {
+         /* No point in doing any work if there are no targets. */
+-        dpif_ipfix_bridge_exporter_clear(exporter);
++        if (exporter->options) {
++            dpif_ipfix_bridge_exporter_clear(exporter);
++            *options_changed = true;
++        } else {
++            *options_changed = false;
++        }
+         return;
+     }
+ 
+-    options_changed = (
++    *options_changed = (
+         !exporter->options
+         || !ofproto_ipfix_bridge_exporter_options_equal(
+             options, exporter->options));
+@@ -945,7 +949,7 @@ dpif_ipfix_bridge_exporter_set_options(
+      * shortchanged in collectors (which indicates that opening one or
+      * more of the configured collectors failed, so that we should
+      * retry). */
+-    if (options_changed
++    if (*options_changed
+         || collectors_count(exporter->exporter.collectors)
+             < sset_count(&options->targets)) {
+         if (!dpif_ipfix_exporter_set_options(
+@@ -957,7 +961,7 @@ dpif_ipfix_bridge_exporter_set_options(
+     }
+ 
+     /* Avoid reconfiguring if options didn't change. */
+-    if (!options_changed) {
++    if (!*options_changed) {
+         return;
+     }
+ 
+@@ -1015,17 +1019,21 @@ dpif_ipfix_flow_exporter_destroy(struct dpif_ipfix_flow_exporter *exporter)
+ static bool
+ dpif_ipfix_flow_exporter_set_options(
+     struct dpif_ipfix_flow_exporter *exporter,
+-    const struct ofproto_ipfix_flow_exporter_options *options)
++    const struct ofproto_ipfix_flow_exporter_options *options,
++    bool *options_changed)
+ {
+-    bool options_changed;
+-
+     if (sset_is_empty(&options->targets)) {
+         /* No point in doing any work if there are no targets. */
+-        dpif_ipfix_flow_exporter_clear(exporter);
++        if (exporter->options) {
++            dpif_ipfix_flow_exporter_clear(exporter);
++            *options_changed = true;
++        } else {
++            *options_changed = false;
++        }
+         return true;
+     }
+ 
+-    options_changed = (
++    *options_changed = (
+         !exporter->options
+         || !ofproto_ipfix_flow_exporter_options_equal(
+             options, exporter->options));
+@@ -1034,7 +1042,7 @@ dpif_ipfix_flow_exporter_set_options(
+      * shortchanged in collectors (which indicates that opening one or
+      * more of the configured collectors failed, so that we should
+      * retry). */
+-    if (options_changed
++    if (*options_changed
+         || collectors_count(exporter->exporter.collectors)
+             < sset_count(&options->targets)) {
+         if (!dpif_ipfix_exporter_set_options(
+@@ -1046,7 +1054,7 @@ dpif_ipfix_flow_exporter_set_options(
+     }
+ 
+     /* Avoid reconfiguring if options didn't change. */
+-    if (!options_changed) {
++    if (!*options_changed) {
+         return true;
+     }
+ 
+@@ -1069,7 +1077,7 @@ remove_flow_exporter(struct dpif_ipfix *di,
+     free(node);
+ }
+ 
+-void
++bool
+ dpif_ipfix_set_options(
+     struct dpif_ipfix *di,
+     const struct ofproto_ipfix_bridge_exporter_options *bridge_exporter_options,
+@@ -1077,16 +1085,19 @@ dpif_ipfix_set_options(
+     size_t n_flow_exporters_options) OVS_EXCLUDED(mutex)
+ {
+     int i;
++    bool beo_changed, feo_changed, entry_changed;
+     struct ofproto_ipfix_flow_exporter_options *options;
+     struct dpif_ipfix_flow_exporter_map_node *node, *next;
+ 
+     ovs_mutex_lock(&mutex);
+     dpif_ipfix_bridge_exporter_set_options(&di->bridge_exporter,
+-                                           bridge_exporter_options);
++                                           bridge_exporter_options,
++                                           &beo_changed);
+ 
+     /* Add new flow exporters and update current flow exporters. */
+     options = (struct ofproto_ipfix_flow_exporter_options *)
+         flow_exporters_options;
++    feo_changed = false;
+     for (i = 0; i < n_flow_exporters_options; i++) {
+         node = dpif_ipfix_find_flow_exporter_map_node(
+             di, options->collector_set_id);
+@@ -1095,10 +1106,14 @@ dpif_ipfix_set_options(
+             dpif_ipfix_flow_exporter_init(&node->exporter);
+             hmap_insert(&di->flow_exporter_map, &node->node,
+                         hash_int(options->collector_set_id, 0));
++            feo_changed = true;
+         }
+-        if (!dpif_ipfix_flow_exporter_set_options(&node->exporter, options)) {
++        if (!dpif_ipfix_flow_exporter_set_options(&node->exporter,
++                                                  options,
++                                                  &entry_changed)) {
+             remove_flow_exporter(di, node);
+         }
++        feo_changed = entry_changed ? true : feo_changed;
+         options++;
+     }
+ 
+@@ -1117,10 +1132,12 @@ dpif_ipfix_set_options(
+         }
+         if (i == n_flow_exporters_options) {  /* Not found. */
+             remove_flow_exporter(di, node);
++            feo_changed = true;
+         }
+     }
+ 
+     ovs_mutex_unlock(&mutex);
++    return beo_changed || feo_changed;
+ }
+ 
+ struct dpif_ipfix *
+diff --git a/ofproto/ofproto-dpif-ipfix.h b/ofproto/ofproto-dpif-ipfix.h
+index 1f42cd5275..75c0ab81ac 100644
+--- a/ofproto/ofproto-dpif-ipfix.h
++++ b/ofproto/ofproto-dpif-ipfix.h
+@@ -48,7 +48,7 @@ bool dpif_ipfix_get_bridge_exporter_output_sampling(const struct dpif_ipfix *);
+ bool dpif_ipfix_get_flow_exporter_tunnel_sampling(const struct dpif_ipfix *,
+                                                   const uint32_t);
+ bool dpif_ipfix_is_tunnel_port(const struct dpif_ipfix *, odp_port_t);
+-void dpif_ipfix_set_options(
++bool dpif_ipfix_set_options(
+     struct dpif_ipfix *,
+     const struct ofproto_ipfix_bridge_exporter_options *,
+     const struct ofproto_ipfix_flow_exporter_options *, size_t);
 diff --git a/ofproto/ofproto-dpif-sflow.c b/ofproto/ofproto-dpif-sflow.c
 index fdcb9eabbf..0f4a61ac6b 100644
 --- a/ofproto/ofproto-dpif-sflow.c
@@ -25070,7 +25326,7 @@ index 3426a27b2d..e4959ec686 100644
  void xlate_bundle_set(struct ofproto_dpif *, struct ofbundle *,
                        const char *name, enum port_vlan_mode,
 diff --git a/ofproto/ofproto-dpif.c b/ofproto/ofproto-dpif.c
-index fd0b2fdea0..534283b14c 100644
+index fd0b2fdea0..aefcfdf48f 100644
 --- a/ofproto/ofproto-dpif.c
 +++ b/ofproto/ofproto-dpif.c
 @@ -215,10 +215,6 @@ struct shash all_dpif_backers = SHASH_INITIALIZER(&all_dpif_backers);
@@ -25148,20 +25404,35 @@ index fd0b2fdea0..534283b14c 100644
      close_dpif_backer(ofproto->backer, del);
  }
  
-@@ -2314,6 +2326,12 @@ set_ipfix(
+@@ -2289,6 +2301,7 @@ set_ipfix(
+     struct dpif_ipfix *di = ofproto->ipfix;
+     bool has_options = bridge_exporter_options || flow_exporters_options;
+     bool new_di = false;
++    bool options_changed = false;
+ 
+     if (has_options && !di) {
+         di = ofproto->ipfix = dpif_ipfix_create();
+@@ -2298,7 +2311,7 @@ set_ipfix(
+     if (di) {
+         /* Call set_options in any case to cleanly flush the flow
+          * caches in the last exporters that are to be destroyed. */
+-        dpif_ipfix_set_options(
++        options_changed = dpif_ipfix_set_options(
+             di, bridge_exporter_options, flow_exporters_options,
+             n_flow_exporters_options);
+ 
+@@ -2314,6 +2327,10 @@ set_ipfix(
              dpif_ipfix_unref(di);
              ofproto->ipfix = NULL;
          }
 +
-+        /* TODO: need to consider ipfix option changes more than
-+         * enable/disable */
-+        if (new_di || !ofproto->ipfix) {
++        if (new_di || options_changed) {
 +            ofproto->backer->need_revalidate = REV_RECONFIGURE;
 +        }
      }
  
      return 0;
-@@ -4414,12 +4432,14 @@ rule_dpif_lookup_from_table(struct ofproto_dpif *ofproto,
+@@ -4414,12 +4431,14 @@ rule_dpif_lookup_from_table(struct ofproto_dpif *ofproto,
                  atomic_add_relaxed(&tbl->n_matched, stats->n_packets, &orig);
              }
              if (xcache) {
@@ -25181,7 +25452,7 @@ index fd0b2fdea0..534283b14c 100644
              }
              return rule;
          }
-@@ -4450,12 +4470,14 @@ rule_dpif_lookup_from_table(struct ofproto_dpif *ofproto,
+@@ -4450,12 +4469,14 @@ rule_dpif_lookup_from_table(struct ofproto_dpif *ofproto,
                                 stats->n_packets, &orig);
          }
          if (xcache) {
@@ -25201,7 +25472,7 @@ index fd0b2fdea0..534283b14c 100644
          }
          if (rule) {
              goto out;   /* Match. */
-@@ -5413,6 +5435,8 @@ ct_add_timeout_policy_to_dpif(struct dpif *dpif,
+@@ -5413,6 +5434,8 @@ ct_add_timeout_policy_to_dpif(struct dpif *dpif,
      struct ct_dpif_timeout_policy cdtp;
      struct simap_node *node;
  
@@ -25210,7 +25481,7 @@ index fd0b2fdea0..534283b14c 100644
      cdtp.id = ct_tp->tp_id;
      SIMAP_FOR_EACH (node, &ct_tp->tp) {
          ct_dpif_set_timeout_policy_attr_by_name(&cdtp, node->name, node->data);
-@@ -5535,6 +5559,7 @@ ct_set_zone_timeout_policy(const char *datapath_type, uint16_t zone_id,
+@@ -5535,6 +5558,7 @@ ct_set_zone_timeout_policy(const char *datapath_type, uint16_t zone_id,
              ct_timeout_policy_unref(backer, ct_zone->ct_tp);
              ct_zone->ct_tp = ct_tp;
              ct_tp->ref_count++;
@@ -25218,7 +25489,7 @@ index fd0b2fdea0..534283b14c 100644
          }
      } else {
          struct ct_zone *new_ct_zone = ct_zone_alloc(zone_id);
-@@ -5542,6 +5567,7 @@ ct_set_zone_timeout_policy(const char *datapath_type, uint16_t zone_id,
+@@ -5542,6 +5566,7 @@ ct_set_zone_timeout_policy(const char *datapath_type, uint16_t zone_id,
          cmap_insert(&backer->ct_zones, &new_ct_zone->node,
                      hash_int(zone_id, 0));
          ct_tp->ref_count++;
@@ -25226,7 +25497,7 @@ index fd0b2fdea0..534283b14c 100644
      }
  }
  
-@@ -5558,6 +5584,7 @@ ct_del_zone_timeout_policy(const char *datapath_type, uint16_t zone_id)
+@@ -5558,6 +5583,7 @@ ct_del_zone_timeout_policy(const char *datapath_type, uint16_t zone_id)
      if (ct_zone) {
          ct_timeout_policy_unref(backer, ct_zone->ct_tp);
          ct_zone_remove_and_destroy(backer, ct_zone);
@@ -25234,7 +25505,7 @@ index fd0b2fdea0..534283b14c 100644
      }
  }
  
-@@ -5603,6 +5630,7 @@ get_datapath_cap(const char *datapath_type, struct smap *cap)
+@@ -5603,6 +5629,7 @@ get_datapath_cap(const char *datapath_type, struct smap *cap)
      smap_add(cap, "explicit_drop_action",
               s.explicit_drop_action ? "true" :"false");
      smap_add(cap, "lb_output_action", s.lb_output_action ? "true" : "false");
@@ -25242,7 +25513,7 @@ index fd0b2fdea0..534283b14c 100644
  }
  
  /* Gets timeout policy name in 'backer' based on 'zone', 'dl_type' and
-@@ -5757,15 +5785,7 @@ ofproto_dpif_lookup_by_name(const char *name)
+@@ -5757,15 +5784,7 @@ ofproto_dpif_lookup_by_name(const char *name)
  struct ofproto_dpif *
  ofproto_dpif_lookup_by_uuid(const struct uuid *uuid)
  {
@@ -25259,7 +25530,7 @@ index fd0b2fdea0..534283b14c 100644
  }
  
  static void
-@@ -6375,6 +6395,7 @@ ofproto_unixctl_dpif_show_dp_features(struct unixctl_conn *conn,
+@@ -6375,6 +6394,7 @@ ofproto_unixctl_dpif_show_dp_features(struct unixctl_conn *conn,
  
      dpif_show_support(&ofproto->backer->bt_support, &ds);
      unixctl_command_reply(conn, ds_cstr(&ds));
@@ -25688,6 +25959,18 @@ index b0262da2df..4e15167ab7 100644
  #ifdef  __cplusplus
  }
  #endif
+diff --git a/ovsdb/file.c b/ovsdb/file.c
+index 0b8bdfe378..f38c3c5771 100644
+--- a/ovsdb/file.c
++++ b/ovsdb/file.c
+@@ -526,6 +526,7 @@ ovsdb_file_read__(const char *filename, bool rw,
+ 
+         error = ovsdb_txn_replay_commit(txn);
+         if (error) {
++            ovsdb_error_destroy(error);
+             ovsdb_storage_unread(storage);
+             break;
+         }
 diff --git a/ovsdb/ovsdb-client.c b/ovsdb/ovsdb-client.c
 index 72756eb1f2..ba28e36d78 100644
 --- a/ovsdb/ovsdb-client.c
@@ -27211,7 +27494,7 @@ index 199db8ed0f..59093c03c9 100644
  bad_action 'fin_timeout(foo=bar)' "invalid key 'foo' in 'fin_timeout' argument"
  
 diff --git a/tests/ofproto-dpif.at b/tests/ofproto-dpif.at
-index 31064ed95e..9ca18a4107 100644
+index 31064ed95e..ce81b6025b 100644
 --- a/tests/ofproto-dpif.at
 +++ b/tests/ofproto-dpif.at
 @@ -81,11 +81,12 @@ recirc_id(0),in_port(4),packet_type(ns=0,id=0),eth(src=50:54:00:00:00:0b,dst=ff:
@@ -27563,16 +27846,38 @@ index 31064ed95e..9ca18a4107 100644
  
  OVS_VSWITCHD_STOP
  AT_CLEANUP
-@@ -7349,7 +7502,7 @@ dnl configure bridge IPFIX and ensure that sample action generation works at the
+@@ -7349,13 +7502,28 @@ dnl configure bridge IPFIX and ensure that sample action generation works at the
  dnl datapath level.
  AT_SETUP([ofproto-dpif - Bridge IPFIX sanity check])
  OVS_VSWITCHD_START
 -add_of_ports br0 1 2
++dnl first revalidation triggered by add interface
++AT_CHECK([ovs-appctl coverage/read-counter rev_reconfigure], [0], [dnl
++1
++])
++
 +add_of_ports br0 1 2 3
++AT_CHECK([ovs-appctl coverage/read-counter rev_reconfigure], [0], [dnl
++2
++])
  
  dnl Sample every packet using bridge-based sampling.
  AT_CHECK([ovs-vsctl -- set bridge br0 ipfix=@fix -- \
-@@ -7365,6 +7518,28 @@ flow-dump from the main thread:
+                     --id=@fix create ipfix targets=\"127.0.0.1:4739\" \
+-                              sampling=1], [0], [ignore])
++                              sampling=2], [0], [ignore])
++AT_CHECK([ovs-appctl coverage/read-counter rev_reconfigure], [0], [dnl
++3
++])
+ 
++AT_CHECK([ovs-vsctl set ipfix `ovs-vsctl get bridge br0 ipfix` sampling=1], [0])
++AT_CHECK([ovs-appctl coverage/read-counter rev_reconfigure], [0], [dnl
++4
++])
+ dnl Send some packets that should be sampled.
+ for i in `seq 1 3`; do
+     AT_CHECK([ovs-appctl netdev-dummy/receive p1 'in_port(1),eth(src=50:54:00:00:00:09,dst=50:54:00:00:00:0a),eth_type(0x0800)'])
+@@ -7365,6 +7533,28 @@ flow-dump from the main thread:
  packets:2, bytes:68, used:0.001s, actions:userspace(pid=0,ipfix(output_port=4294967295))
  ])
  
@@ -27601,7 +27906,7 @@ index 31064ed95e..9ca18a4107 100644
  AT_CHECK([ovs-appctl revalidator/purge])
  dnl
  dnl Add a slowpath meter. The userspace action should be metered.
-@@ -8416,6 +8591,34 @@ AT_CHECK([sed -n 's/=[[0-9]][[0-9]]\(\.[[0-9]][[0-9]]*\)\{0,1\}s/=?s/p' stdout],
+@@ -8416,6 +8606,34 @@ AT_CHECK([sed -n 's/=[[0-9]][[0-9]]\(\.[[0-9]][[0-9]]*\)\{0,1\}s/=?s/p' stdout],
  OVS_VSWITCHD_STOP
  AT_CLEANUP
  
@@ -27636,7 +27941,7 @@ index 31064ed95e..9ca18a4107 100644
  dnl ----------------------------------------------------------------------
  AT_BANNER([ofproto-dpif -- megaflows])
  
-@@ -9520,6 +9723,26 @@ OFPST_TABLE reply (OF1.3) (xid=0x2):
+@@ -9520,6 +9738,26 @@ OFPST_TABLE reply (OF1.3) (xid=0x2):
  OVS_VSWITCHD_STOP
  AT_CLEANUP
  
@@ -27663,7 +27968,7 @@ index 31064ed95e..9ca18a4107 100644
  AT_SETUP([ofproto-dpif - ICMPv6])
  OVS_VSWITCHD_START
  add_of_ports br0 1
-@@ -10842,6 +11065,31 @@ dnl
+@@ -10842,6 +11080,31 @@ dnl
  NXT_PACKET_IN (xid=0x0): table_id=1 cookie=0x0 total_len=106 in_port=2 (via action) data_len=106 (unbuffered)
  udp,vlan_tci=0x0000,dl_src=50:54:00:00:00:0a,dl_dst=50:54:00:00:00:09,nw_src=10.1.1.2,nw_dst=10.1.1.1,nw_tos=0,nw_ecn=0,nw_ttl=64,tp_src=2,tp_dst=1 udp_csum:553
  ])
@@ -27695,7 +28000,7 @@ index 31064ed95e..9ca18a4107 100644
  OVS_VSWITCHD_STOP
  AT_CLEANUP
  
-@@ -11204,6 +11452,23 @@ Megaflow: recirc_id=0x3,eth,ip,in_port=1,nw_frag=no
+@@ -11204,6 +11467,23 @@ Megaflow: recirc_id=0x3,eth,ip,in_port=1,nw_frag=no
  Datapath actions: 4
  ])
  
