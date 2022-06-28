@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 83%{?dist}
+Release: 84%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,16 @@ exit 0
 %endif
 
 %changelog
+* Tue Jun 28 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-84
+- Merging upstream branch-2.16 [RH git: 058ebc82c2]
+    Commit list:
+    19f20b0da7 dpif-netdev-extract-avx512: Protect GCC builtin usage.
+    1439c72fa3 ovsdb: Fix memory leak on error path in ovsdb_file_read__().
+    8456befa34 odp-util: Ignore unknown attributes in parse_key_and_mask_to_match(). (#2089331)
+    222a52c86e lldp: Fix lldp memory leak.
+    b04b30af65 ipfix: Trigger revalidation if ipfix options changes.
+
+
 * Mon Jun 27 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-83
 - Merging upstream branch-2.16 [RH git: 3a0b236aca]
     Commit list:
