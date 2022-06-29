@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 108%{?dist}
+Release: 109%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Jun 29 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-109
+- Merging upstream branch-2.15 [RH git: 566da17c56]
+    Commit list:
+    e8c27d116d dpif-netdev: Refactor AVX512 runtime checks. (#2100393)
+
+
 * Tue Jun 28 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-108
 - Merging upstream branch-2.15 [RH git: 4fe2b46365]
     Commit list:
