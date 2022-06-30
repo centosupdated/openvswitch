@@ -2412,7 +2412,7 @@ index a782d9678a..ac4885538c 100644
  
      /* Flow-Table and classifiers
 diff --git a/lib/dpif-netdev.c b/lib/dpif-netdev.c
-index bddce75b63..f96d0ecf54 100644
+index bddce75b63..5f90dd4ceb 100644
 --- a/lib/dpif-netdev.c
 +++ b/lib/dpif-netdev.c
 @@ -984,7 +984,9 @@ dpif_netdev_subtable_lookup_set(struct unixctl_conn *conn, int argc OVS_UNUSED,
@@ -2623,7 +2623,15 @@ index bddce75b63..f96d0ecf54 100644
  }
  
  /* Sets the 'struct dp_netdev_pmd_thread' for non-pmd threads. */
-@@ -8942,9 +8984,12 @@ dpcls_create_subtable(struct dpcls *cls, const struct netdev_flow_key *mask)
+@@ -6751,6 +6793,7 @@ dp_netdev_destroy_pmd(struct dp_netdev_pmd_thread *pmd)
+     seq_destroy(pmd->reload_seq);
+     ovs_mutex_destroy(&pmd->port_mutex);
+     ovs_mutex_destroy(&pmd->bond_mutex);
++    free(pmd->netdev_input_func_userdata);
+     free(pmd);
+ }
+ 
+@@ -8942,9 +8985,12 @@ dpcls_create_subtable(struct dpcls *cls, const struct netdev_flow_key *mask)
  
      /* Get the preferred subtable search function for this (u0,u1) subtable.
       * The function is guaranteed to always return a valid implementation, and
@@ -2638,7 +2646,7 @@ index bddce75b63..f96d0ecf54 100644
  
      cmap_insert(&cls->subtables_map, &subtable->cmap_node, mask->hash);
      /* Add the new subtable at the end of the pvector (with no hits yet) */
-@@ -8973,6 +9018,10 @@ dpcls_find_subtable(struct dpcls *cls, const struct netdev_flow_key *mask)
+@@ -8973,6 +9019,10 @@ dpcls_find_subtable(struct dpcls *cls, const struct netdev_flow_key *mask)
  /* Checks for the best available implementation for each subtable lookup
   * function, and assigns it as the lookup function pointer for each subtable.
   * Returns the number of subtables that have changed lookup implementation.
@@ -2649,7 +2657,7 @@ index bddce75b63..f96d0ecf54 100644
   */
  static uint32_t
  dpcls_subtable_lookup_reprobe(struct dpcls *cls)
-@@ -8985,10 +9034,13 @@ dpcls_subtable_lookup_reprobe(struct dpcls *cls)
+@@ -8985,10 +9035,13 @@ dpcls_subtable_lookup_reprobe(struct dpcls *cls)
          uint32_t u0_bits = subtable->mf_bits_set_unit0;
          uint32_t u1_bits = subtable->mf_bits_set_unit1;
          void *old_func = subtable->lookup_func;
