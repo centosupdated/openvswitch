@@ -23732,7 +23732,7 @@ index e246b37735..99559fde91 100644
  
  /* Attempts to guess the content type of a stream whose first few bytes were
 diff --git a/lib/tc.c b/lib/tc.c
-index 3192207984..2113934310 100644
+index 3192207984..751ad14abf 100644
 --- a/lib/tc.c
 +++ b/lib/tc.c
 @@ -544,16 +544,17 @@ nl_parse_flower_vlan(struct nlattr **attrs, struct tc_flower *flower)
@@ -23918,7 +23918,7 @@ index 3192207984..2113934310 100644
  {
      struct {
          struct tc_pedit sel;
-@@ -2416,7 +2448,7 @@ nl_msg_put_flower_rewrite_pedits(struct ofpbuf *request,
+@@ -2416,12 +2448,12 @@ nl_msg_put_flower_rewrite_pedits(struct ofpbuf *request,
              continue;
          }
  
@@ -23927,6 +23927,13 @@ index 3192207984..2113934310 100644
                       &first_word_mask, &mask, &data);
  
          for (j = 0; j < cnt; j++,  mask++, data++, cur_offset += 4) {
+-            ovs_be32 mask_word = *mask;
+-            ovs_be32 data_word = *data;
++            ovs_be32 mask_word = get_unaligned_be32(mask);
++            ovs_be32 data_word = get_unaligned_be32(data);
+ 
+             if (j == 0) {
+                 mask_word &= first_word_mask;
 @@ -2464,6 +2496,40 @@ nl_msg_put_flower_rewrite_pedits(struct ofpbuf *request,
      return 0;
  }
