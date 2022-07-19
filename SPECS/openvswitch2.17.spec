@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 15%{?dist}
+Release: 31%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -155,7 +155,7 @@ BuildRequires: meson
 BuildRequires: python3-pyelftools
 %endif
 # DPDK driver dependencies
-BuildRequires: zlib-devel numactl-devel
+BuildRequires: zlib-devel numactl-devel libarchive-devel
 %ifarch x86_64
 BuildRequires: rdma-core-devel >= 15 libmnl-devel
 %endif
@@ -684,6 +684,7 @@ exit 0
 %{_datadir}/openvswitch/scripts/ovs-ctl
 %{_datadir}/openvswitch/scripts/ovs-kmod-ctl
 %{_datadir}/openvswitch/scripts/ovs-systemd-reload
+%config %{_datadir}/openvswitch/local-config.ovsschema
 %config %{_datadir}/openvswitch/vswitch.ovsschema
 %config %{_datadir}/openvswitch/vtep.ovsschema
 %{_bindir}/ovs-appctl
@@ -701,6 +702,7 @@ exit 0
 %{_mandir}/man1/ovsdb-server.1*
 %{_mandir}/man1/ovsdb-tool.1*
 %{_mandir}/man5/ovsdb.5*
+%{_mandir}/man5/ovsdb.local-config.5*
 %{_mandir}/man5/ovsdb-server.5.*
 %{_mandir}/man5/ovs-vswitchd.conf.db.5*
 %{_mandir}/man5/vtep.5*
@@ -746,6 +748,140 @@ exit 0
 %endif
 
 %changelog
+* Thu Jul 14 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-31
+- Merging upstream branch-2.17 [RH git: bdc6c6696c]
+    Commit list:
+    13ac0bc7c6 tc: Fix misaligned access while creating pedit actions.
+    2c85d737a4 utilities/bashcomp: Fix incorrect file mode.
+
+
+* Wed Jul 06 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-30
+- rhel: libarchive-devel is needed for DPDK to load compressed firmwares [RH git: 95331d366d]
+    Reported-by: David Marchand (david.marchand@redhat.com)
+
+
+* Fri Jul 01 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-29
+- Merging upstream branch-2.17 [RH git: d3c723a17e]
+    Commit list:
+    05e9d2b7a9 Pmd.at: fix dpcls and dpif configuration test cases.
+
+
+* Thu Jun 30 2022 Ilya Maximets <i.maximets@redhat.com> - 2.17.0-28
+- Merging upstream branch-2.17 [RH git: 9738f7f756]
+    Commit list:
+    45ecaa9e57 ovsdb: Add Local_Config schema.
+    
+    Merge:
+     redhat/template.spec.in updated with new files.
+    
+    Signed-off-by: Ilya Maximets <i.maximets@redhat.com>
+
+
+* Wed Jun 29 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-27
+- Merging upstream branch-2.17 [RH git: 62ee0c2ec8]
+    Commit list:
+    61d64d3899 dpif-netdev: Fix leak of AVX512 DPIF scratch pad.
+
+
+* Wed Jun 29 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-26
+- Fix REPO_URL [RH git: cf6a18b2bd]
+
+
+* Wed Jun 29 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-25
+- Merging upstream branch-2.17 [RH git: 27d62d7d3f]
+    Commit list:
+    a77ad9693c dpif-netdev: Refactor AVX512 runtime checks. (#2100393)
+
+
+* Tue Jun 28 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-24
+- Merging upstream branch-2.17 [RH git: f0e25fe3e6]
+    Commit list:
+    ccea7df578 dpif-netdev-extract-avx512: Protect GCC builtin usage.
+    807f7f994a ovs-tcpdump: Default to OVS_RUNDIR if present.
+    ec13b03ca3 ovsdb: Fix memory leak on error path in ovsdb_file_read__().
+    8b2dff2e34 odp-util: Ignore unknown attributes in parse_key_and_mask_to_match(). (#2089331)
+    13d97f6637 ofproto-dpif: Avoid unneccesary backer revalidation.
+    9b4035d699 lldp: Fix lldp memory leak.
+    d9351febc2 ipfix: Trigger revalidation if ipfix options changes.
+    5419b1de93 conntrack: Fix incorrect bit shift while hashing nat range.
+    1ab5f94a11 packets: Fix misaligned write to MPLS lse.
+    8e00be03c7 tc: Fix misaligned access to stats and time values.
+    3a1f5341ca odp-util: Fix unaligned access to tunnel id.
+    0c54c43b89 ofpbuf: Fix offsetting a NULL pointer in ofpbuf_reserve.
+    98edacb40c drop-stats.at: Fix frequent failures of the recursion too deep test.
+    cbc13ce4f7 odp_util: Fix parse_key_and_mask_to_match() vlan parsing.
+
+
+* Tue Jun 21 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-23
+- Merging upstream branch-2.17 [RH git: e2e0aac349]
+    Commit list:
+    73e6ce4925 Prepare for 2.17.3.
+    95979b0f0d Set release date for 2.17.2.
+
+
+* Tue Jun 07 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-22
+- Merging upstream branch-2.17 [RH git: ce91947e61]
+    Commit list:
+    250e1a6dd2 ofproto-dpif-xlate: Fix internal CT state for non-recirc traffic.
+    fe870ee072 classifier: Adjust segment boundary to execute prerequisite processing. (#2081773)
+    ec0ec464ba ovs-tcpdump: Fix error when stopping ovs-tcpdump.
+
+
+* Tue May 31 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-21
+- Merging upstream branch-2.17 [RH git: 6ff800a303]
+    Commit list:
+    420823e2af ofproto-dpif: Fix meter use-after-free.
+    c762da2623 ovs-rcu: Add ovsrcu_barrier.
+    cd9b6b64f4 dpif-netdev: Fix ALB 'rebalance_intvl' max hard limit.
+    64f6c49d25 dpif-netdev: Fix ALB parameters type mismatch.
+    b11b84ea7f dpdk: Use DPDK 21.11.1 release.
+    d3bf48e9a9 raft: Don't use HMAP_FOR_EACH_SAFE when logging commands.
+
+
+* Thu May 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-20
+- Merging upstream branch-2.17 [RH git: 77f2886b02]
+    Commit list:
+    e07377bb49 ovsdb: raft: Fix transaction double commit due to lost leadership. (#2046340)
+    5da86cb360 dynamic-string: Fix undefined behavior due to offsetting null pointer.
+    369e688908 Revert "odp-util: Always report ODP_FIT_TOO_LITTLE for IGMP."
+    18341166ed ofproto-dpif-xlate: Fix netdev native tunnel neigh discovery spa.
+    748e4b2b5b ovs-router: Expose the ovs_router_get_netdev_source_address function.
+    34390bb35c ofproto-dpif: Trigger revalidation if ct tp changes.
+
+
+* Wed May 25 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-19
+- Merging upstream branch-2.17 [RH git: 993b9ca4b4]
+    Commit list:
+    1adb07e206 Carefully release NBL in Windows
+
+
+* Thu May 19 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-18
+- Merging upstream branch-2.17 [RH git: 868b675dfd]
+    Commit list:
+    1ccaba4484 tests: Properly kill ovsdb test processes.
+    260b091c2a ovs-save: Get highest ofp version error.
+    7606bb1210 netdev-linux: Properly access 32-bit aligned rtnl_link_stats64 structs.
+    0688b9f27d treewide: Avoid offsetting NULL pointers.
+    92bcf0a823 treewide: Fix invalid bit shift operations.
+
+
+* Wed May 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-17
+- Merging upstream branch-2.17 [RH git: e16db3efbf]
+    Commit list:
+    7fa76371de utilities: Handle dumping packets in GDB TUI.
+    8cac8baa8f ofproto-dpif-xlate: Remove mirror assert.
+    e0e8f0c546 netdev-dpdk: Fix tx drops statistic for a down netdev.
+    f9b5f8a781 netdev-dpdk: Remove a leftover lock annotation.
+    4c3976ff2a netdev-dpdk: Refactor the DPDK transmit path.
+
+
+* Wed May 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-16
+- Merging upstream branch-2.17 [RH git: ca8c5adb3e]
+    Commit list:
+    410b97c839 netdev-offload-dpdk: Fix ethernet type for VLANs.
+    7948312feb netdev-offload-dpdk: Use has_vlan match attribute.
+
+
 * Mon May 02 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-15
 - Merging upstream branch-2.17 [RH git: e706ea8148]
     Commit list:
