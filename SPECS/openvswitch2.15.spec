@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 111%{?dist}
+Release: 112%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Jul 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-112
+- Merging upstream branch-2.15 [RH git: 14ed491a9f]
+    Commit list:
+    ac90500da4 netdev-linux: Do not touch LAG members if master is not attached to OVS.
+    dbfe371cdc netdev: Clear auto_classified if netdev reopened with the type specified.
+
+
 * Mon Jul 25 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-111
 - Merging upstream branch-2.15 [RH git: bc54a123ad]
     Commit list:
