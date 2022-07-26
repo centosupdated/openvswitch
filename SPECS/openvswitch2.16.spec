@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 87%{?dist}
+Release: 88%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,13 @@ exit 0
 %endif
 
 %changelog
+* Mon Jul 25 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-88
+- Merging upstream branch-2.16 [RH git: 11b35522e2]
+    Commit list:
+    dfc4a324b0 system-traffic: Properly stop dangling ping after geneve test.
+    1c017da8ed conntrack: Fix conntrack multiple new state.
+
+
 * Thu Jul 14 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-87
 - Merging upstream branch-2.16 [RH git: 092b9c8e76]
     Commit list:
