@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 112%{?dist}
+Release: 113%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Jul 29 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-113
+- Merging upstream branch-2.15 [RH git: d3374dc711]
+    Commit list:
+    f2024c9ef9 libopenvswitch.pc: Add missing libs for a static build.
+    a8e6816ab2 rhel: Stop installing internal headers.
+
+
 * Tue Jul 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-112
 - Merging upstream branch-2.15 [RH git: 14ed491a9f]
     Commit list:
