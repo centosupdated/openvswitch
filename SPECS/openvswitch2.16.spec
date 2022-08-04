@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 88%{?dist}
+Release: 90%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,23 @@ exit 0
 %endif
 
 %changelog
+* Thu Aug 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-90
+- Merging upstream branch-2.16 [RH git: d31b5a2a53]
+    Commit list:
+    27936e0f9a python: Fix E275 missing whitespace after keyword.
+    0d3a67c462 dpif-netlink: Fix incorrect bit shift in compat mode.
+    4e319c98fa packets: Re-calculate IPv6 checksum only for first frag upon modify.
+
+
+* Fri Jul 29 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-89
+- Merging upstream branch-2.16 [RH git: a9d421666d]
+    Commit list:
+    2de2ef224e libopenvswitch.pc: Add missing libs for a static build.
+    bdf147c584 rhel: Stop installing internal headers.
+    a48436481a netdev-linux: Do not touch LAG members if master is not attached to OVS.
+    9cc1335f91 netdev: Clear auto_classified if netdev reopened with the type specified.
+
+
 * Mon Jul 25 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-88
 - Merging upstream branch-2.16 [RH git: 11b35522e2]
     Commit list:
