@@ -3274,7 +3274,7 @@ index 45a96b9be2..738fb44b3c 100644
          return;
      }
 diff --git a/lib/netdev-linux.c b/lib/netdev-linux.c
-index 60dd138914..28b8f21a02 100644
+index 60dd138914..911f55fe74 100644
 --- a/lib/netdev-linux.c
 +++ b/lib/netdev-linux.c
 @@ -627,6 +627,7 @@ netdev_linux_notify_sock(void)
@@ -3305,6 +3305,15 @@ index 60dd138914..28b8f21a02 100644
                  block_id = netdev_get_block_id(master_netdev);
                  if (!block_id) {
                      netdev_close(master_netdev);
+@@ -2623,7 +2626,7 @@ static void
+ nl_msg_act_police_end_nest(struct ofpbuf *request, size_t offset,
+                            size_t act_offset)
+ {
+-    nl_msg_put_u32(request, TCA_POLICE_RESULT, TC_ACT_PIPE);
++    nl_msg_put_u32(request, TCA_POLICE_RESULT, TC_ACT_UNSPEC);
+     nl_msg_end_nested(request, offset);
+     nl_msg_end_nested(request, act_offset);
+ }
 @@ -6285,7 +6288,14 @@ get_stats_via_netlink(const struct netdev *netdev_, struct netdev_stats *stats)
      if (ofpbuf_try_pull(reply, NLMSG_HDRLEN + sizeof(struct ifinfomsg))) {
          const struct nlattr *a = nl_attr_find(reply, 0, IFLA_STATS64);

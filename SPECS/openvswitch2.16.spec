@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 90%{?dist}
+Release: 91%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Aug 05 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-91
+- Merging upstream branch-2.16 [RH git: ca5dd54f22]
+    Commit list:
+    e7792039e6 netdev-linux: set correct action for packets that passed policer
+
+
 * Thu Aug 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-90
 - Merging upstream branch-2.16 [RH git: d31b5a2a53]
     Commit list:
