@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 193%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 194%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,14 @@ exit 0
 %endif
 
 %changelog
+* Thu Aug 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-194
+- Merging upstream branch-2.13 [RH git: 7d779052a1]
+    Commit list:
+    fff104f8fb python: Fix E275 missing whitespace after keyword.
+    c58feeb68d dpif-netlink: Fix incorrect bit shift in compat mode.
+    83d2026c56 packets: Re-calculate IPv6 checksum only for first frag upon modify.
+
+
 * Fri Jul 29 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-193
 - Merging upstream branch-2.13 [RH git: 91ba12ea05]
     Commit list:
