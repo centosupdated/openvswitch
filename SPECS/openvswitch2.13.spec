@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 194%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 195%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,14 @@ exit 0
 %endif
 
 %changelog
+* Mon Aug 08 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-195
+- Merging upstream branch-2.13 [RH git: 30c4266e60]
+    Commit list:
+    e9723839eb system-traffic: Fix IPv4 fragmentation test sequence for check-kernel.
+    b8f68c6496 system-traffic: Fix incorrect neigh entry in ipv6 header modification test.
+    8fe257af53 system-traffic: Don't run IPv6 header modification test on kernels < 5.19.
+
+
 * Thu Aug 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-194
 - Merging upstream branch-2.13 [RH git: 7d779052a1]
     Commit list:
