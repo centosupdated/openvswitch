@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 94%{?dist}
+Release: 95%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,11 @@ exit 0
 %endif
 
 %changelog
+* Wed Aug 10 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-95
+- pkgtool: keep %{?dist} before added bz string [RH git: 339efe77c4]
+    Signed-off-by: Timothy Redaelli <tredaelli@redhat.com>
+
+
 * Tue Aug 09 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-94
 - Merging upstream branch-2.16 [RH git: 200df9decf]
     Commit list:
