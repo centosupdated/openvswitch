@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 96%{?dist}
+Release: 97%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Aug 31 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-97
+- Merging upstream branch-2.16 [RH git: e6de3f5eee]
+    Commit list:
+    975bd48a00 raft: Fix unnecessary periodic compactions.
+
+
 * Mon Aug 15 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-96
 - Merging upstream branch-2.16 [RH git: ddb62f8750]
     Commit list:
