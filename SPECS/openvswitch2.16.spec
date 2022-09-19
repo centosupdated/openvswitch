@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 98%{?dist}
+Release: 100%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,21 @@ exit 0
 %endif
 
 %changelog
+* Mon Sep 19 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-100
+- Merging upstream branch-2.16 [RH git: 2a2df330a0]
+    Commit list:
+    3c5902fa24 python: idl: Fix idl.Row.__str__ method.
+
+
+* Mon Sep 19 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-99
+- Merging upstream branch-2.16 [RH git: 37cbf20177]
+    Commit list:
+    bae84a232f bond: Avoid deadlock while updating post recirculation rules.
+    58e4668a4f ofproto-dpif-upcall: Add debug commands to pause/resume revalidators.
+    6b1c9cd084 test-list: Fix false-positive build failure with GCC 12.
+    f459f9b90f cirrus: Upgrade to FreeBSD 13.1 image.
+
+
 * Tue Sep 06 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-98
 - Merging 73655c6414 version: 20.11.6 [RH git: 6bbfe5da8f]
     Commit list:
