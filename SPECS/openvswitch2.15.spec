@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 120%{?dist}
+Release: 121%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Sep 19 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-121
+- Merging upstream branch-2.15 [RH git: 6af245093e]
+    Commit list:
+    fcc8774005 python: idl: Fix idl.Row.__str__ method.
+
+
 * Mon Sep 19 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-120
 - Merging upstream branch-2.15 [RH git: 64fdb5d43f]
     Commit list:
