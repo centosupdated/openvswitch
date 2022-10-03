@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 122%{?dist}
+Release: 123%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Oct 03 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-123
+- Merging upstream branch-2.15 [RH git: 73cc21866f]
+    Commit list:
+    30b846ab1b dpdk: Use DPDK 20.11.6 release.
+
+
 * Wed Sep 21 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-122
 - vhost: fix virtqueue use after free on NUMA reallocation [RH git: ce74a8c364]
     [ upstream commit 0b2a2ca35037d6a5168f0832c11d9858b8ae946a ]
