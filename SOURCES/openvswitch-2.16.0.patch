@@ -80102,7 +80102,7 @@ index 6689c52df2..7d1d6a1861 100644
  	if (old_vq && (vq != old_vq))
  		return vq;
 diff --git a/dpdk/lib/librte_vhost/vhost_user.c b/dpdk/lib/librte_vhost/vhost_user.c
-index 45c8ac09da..25ebc0c37c 100644
+index 45c8ac09da..da04a37867 100644
 --- a/dpdk/lib/librte_vhost/vhost_user.c
 +++ b/dpdk/lib/librte_vhost/vhost_user.c
 @@ -474,8 +474,8 @@ vhost_user_set_vring_num(struct virtio_net **pdev,
@@ -80297,7 +80297,7 @@ index 45c8ac09da..25ebc0c37c 100644
  	vring_invalidate(dev, vq);
  
  	return RTE_VHOST_MSG_RESULT_REPLY;
-@@ -2346,8 +2385,11 @@ vhost_user_iotlb_msg(struct virtio_net **pdev, struct VhostUserMsg *msg,
+@@ -2346,8 +2385,12 @@ vhost_user_iotlb_msg(struct virtio_net **pdev, struct VhostUserMsg *msg,
  			vhost_user_iotlb_cache_insert(vq, imsg->iova, vva,
  					len, imsg->perm);
  
@@ -80305,12 +80305,13 @@ index 45c8ac09da..25ebc0c37c 100644
 +			if (is_vring_iotlb(dev, vq, imsg)) {
 +				rte_spinlock_lock(&vq->access_lock);
  				*pdev = dev = translate_ring_addresses(dev, i);
++				vq = dev->virtqueue[i];
 +				rte_spinlock_unlock(&vq->access_lock);
 +			}
  		}
  		break;
  	case VHOST_IOTLB_INVALIDATE:
-@@ -2360,8 +2402,11 @@ vhost_user_iotlb_msg(struct virtio_net **pdev, struct VhostUserMsg *msg,
+@@ -2360,8 +2403,11 @@ vhost_user_iotlb_msg(struct virtio_net **pdev, struct VhostUserMsg *msg,
  			vhost_user_iotlb_cache_remove(vq, imsg->iova,
  					imsg->size);
  
@@ -80323,7 +80324,7 @@ index 45c8ac09da..25ebc0c37c 100644
  		}
  		break;
  	default:
-@@ -2646,12 +2691,16 @@ vhost_user_check_and_alloc_queue_pair(struct virtio_net *dev,
+@@ -2646,12 +2692,16 @@ vhost_user_check_and_alloc_queue_pair(struct virtio_net *dev,
  		break;
  	case VHOST_USER_SET_VRING_NUM:
  	case VHOST_USER_SET_VRING_BASE:
@@ -80340,7 +80341,7 @@ index 45c8ac09da..25ebc0c37c 100644
  	default:
  		return 0;
  	}
-@@ -2740,7 +2789,6 @@ vhost_user_msg_handler(int vid, int fd)
+@@ -2740,7 +2790,6 @@ vhost_user_msg_handler(int vid, int fd)
  		return -1;
  	}
  
@@ -80348,7 +80349,7 @@ index 45c8ac09da..25ebc0c37c 100644
  	request = msg.request.master;
  	if (request > VHOST_USER_NONE && request < VHOST_USER_MAX &&
  			vhost_message_str[request]) {
-@@ -2861,9 +2909,6 @@ vhost_user_msg_handler(int vid, int fd)
+@@ -2861,9 +2910,6 @@ vhost_user_msg_handler(int vid, int fd)
  		}
  	}
  
@@ -80358,7 +80359,7 @@ index 45c8ac09da..25ebc0c37c 100644
  	/* If message was not handled at this stage, treat it as an error */
  	if (!handled) {
  		VHOST_LOG_CONFIG(ERR,
-@@ -2885,9 +2930,11 @@ vhost_user_msg_handler(int vid, int fd)
+@@ -2885,9 +2931,11 @@ vhost_user_msg_handler(int vid, int fd)
  	} else if (ret == RTE_VHOST_MSG_RESULT_ERR) {
  		VHOST_LOG_CONFIG(ERR,
  			"vhost message handling failed.\n");
@@ -80371,7 +80372,7 @@ index 45c8ac09da..25ebc0c37c 100644
  	for (i = 0; i < dev->nr_vring; i++) {
  		struct vhost_virtqueue *vq = dev->virtqueue[i];
  		bool cur_ready = vq_is_ready(dev, vq);
-@@ -2898,8 +2945,11 @@ vhost_user_msg_handler(int vid, int fd)
+@@ -2898,8 +2946,11 @@ vhost_user_msg_handler(int vid, int fd)
  		}
  	}
  
@@ -80384,7 +80385,7 @@ index 45c8ac09da..25ebc0c37c 100644
  		goto out;
  
  	/*
-@@ -2926,7 +2976,7 @@ vhost_user_msg_handler(int vid, int fd)
+@@ -2926,7 +2977,7 @@ vhost_user_msg_handler(int vid, int fd)
  	}
  
  out:

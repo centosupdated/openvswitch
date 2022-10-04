@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 100%{?dist}
+Release: 102%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,25 @@ exit 0
 %endif
 
 %changelog
+* Tue Oct 04 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-102
+- redhat: get the NVR from spec file directly [RH git: fe9ce6cd83]
+    Fixes: 339efe77c4c7 ("pkgtool: keep %{?dist} before added bz string")
+
+
+* Wed Sep 21 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-101
+- vhost: fix virtqueue use after free on NUMA reallocation [RH git: 4f951e94df]
+    [ upstream commit 0b2a2ca35037d6a5168f0832c11d9858b8ae946a ]
+    
+    translate_ring_addresses (via numa_realloc) may change a virtio device and
+    virtio queue.
+    The virtqueue object must be refreshed before accessing the lock.
+    
+    Fixes: 04c27cb673b9 ("vhost: fix unsafe vring addresses modifications")
+    
+    Signed-off-by: David Marchand <david.marchand@redhat.com>
+    Reviewed-by: Maxime Coquelin <maxime.coquelin@redhat.com>
+
+
 * Mon Sep 19 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-100
 - Merging upstream branch-2.16 [RH git: 2a2df330a0]
     Commit list:
