@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 55%{?dist}
+Release: 56%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -743,6 +743,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Oct 07 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-56
+- Merging upstream branch-2.17 [RH git: c5c912ba61]
+    Commit list:
+    09e22fec45 daemon-unix: Fix file descriptor leak when monitor restarts child.
+    53df50db26 vconn: Allow ECONNREFUSED in refuse connection test.
+
+
 * Wed Oct 05 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-55
 - redhat: get the NVR from spec file directly [RH git: f045ca9fb8]
     Fixes: 339efe77c4c7 ("pkgtool: keep %{?dist} before added bz string")
