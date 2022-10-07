@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 45%{?dist}
+Release: 46%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -748,6 +748,20 @@ exit 0
 %endif
 
 %changelog
+* Fri Oct 07 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-46
+- Merging upstream branch-2.17 [RH git: b2b4334db0]
+    Commit list:
+    09e22fec45 daemon-unix: Fix file descriptor leak when monitor restarts child.
+    53df50db26 vconn: Allow ECONNREFUSED in refuse connection test.
+    26a11ca610 dpdk: Use DPDK 21.11.2 release.
+    edf699ec64 m4: Test avx512 for x86 only.
+    1989caf9ea ovsdb-idl: Preserve references for rows deleted in same IDL run as their insertion. (#2126450)
+    db6a612cd7 python: idl: Fix idl.Row.__str__ method.
+    73d7bf64a7 bond: Avoid deadlock while updating post recirculation rules.
+    70a63391cb ofproto-dpif-upcall: Add debug commands to pause/resume revalidators.
+    cf0e12f8ae test-list: Fix false-positive build failure with GCC 12.
+
+
 * Tue Oct 04 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-45
 - redhat: get the NVR from spec file directly [RH git: f3b0501deb]
     Fixes: 339efe77c4c7 ("pkgtool: keep %{?dist} before added bz string")
