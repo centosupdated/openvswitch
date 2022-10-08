@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 123%{?dist}
+Release: 124%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,15 @@ exit 0
 %endif
 
 %changelog
+* Fri Oct 07 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-124
+- Merging upstream branch-2.15 [RH git: a5332540ff]
+    Commit list:
+    af45645e13 Prepare for 2.15.7.
+    9b2e802075 Set release date for 2.15.6.
+    a8c92a2bbc daemon-unix: Fix file descriptor leak when monitor restarts child.
+    917f72a4a8 vconn: Allow ECONNREFUSED in refuse connection test.
+
+
 * Mon Oct 03 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-123
 - Merging upstream branch-2.15 [RH git: 73cc21866f]
     Commit list:
