@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 102%{?dist}
+Release: 103%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,63 @@ exit 0
 %endif
 
 %changelog
+* Tue Oct 11 2022 Aaron Conole <aconole@redhat.com> - 2.16.0-103
+- netdev-linux: Skip some internal kernel stats gathering. [RH git: ce553c99e2] (#2118848)
+    For netdev_linux_update_via_netlink(), hint to the kernel that
+    we do not need it to gather netlink internal stats when we want
+    to update the netlink flags, as those stats are not rendered
+    within OVS.
+    
+    Background:
+    ovs-vswitchd can spend quite a bit of time blocked by the kernel
+    during netlink calls, especially systems with many cores. This
+    time is dominated by the kernel-side internal stats gathering
+    mechanism in netlink, specifically:
+      inet6_fill_link_af
+        inet6_fill_ifla6_attrs
+          __snmp6_fill_stats64
+    
+    In Linux 4.4+, there exists a hint for netlink requests to not
+    trigger the ipv6 stats gathering mechanism, which greatly reduces
+    the amount of time that ovs-vswitchd is on CPU.
+    
+    Testing and Results:
+    Tested booting 320 VM's and measuring OVS utilization with perf
+    record, then visualized into a flamegraph using a patched version
+    of ovs 2.14.2. Calls under bridge_run() seem to get hit the worst
+    by this issue.
+    
+    Before bridge_run() == 11.3% of samples
+    After bridge_run() == 3.4% of samples
+    
+    Note that there are at least two observed netlink calls under
+    bridge_run that are still kernel stats heavy after this patch:
+    
+    Call 1:
+      bridge_run -> netdev_run -> route_table_run -> route_table_reset ->
+        ovs_router_insert -> ovs_router_insert__ -> get_src_addr ->
+          netdev_ger_addr_list -> netdev_linux_get_addr_list -> getifaddrs
+    
+    Since the actual netlink call is coming from getifaddrs() in glibc,
+    fixing would likely involve either duplicating glibc code in ovs
+    source or patch glibc.
+    
+    Call 2:
+      bridge_run -> iface_refresh_stats -> netdev_get_stats ->
+        netdev_linux_get_stats -> get_stats_via_netlink
+    
+    This does use netlink based stats; however, it isn't immediately
+    clear if just dropping the stats from inet6_fill_link_af would
+    impact anything or not. Given this call is more intermittent, its
+    of lesser concern.
+    
+    Acked-by: Greg Smith <gasmith@nutanix.com>
+    Signed-off-by: Jon Kohler <jon@nutanix.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2118848
+
+
 * Tue Oct 04 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-102
 - redhat: get the NVR from spec file directly [RH git: fe9ce6cd83]
     Fixes: 339efe77c4c7 ("pkgtool: keep %{?dist} before added bz string")

@@ -83779,10 +83779,25 @@ index 45a96b9be2..738fb44b3c 100644
          return;
      }
 diff --git a/lib/netdev-linux.c b/lib/netdev-linux.c
-index 60dd138914..911f55fe74 100644
+index 60dd138914..c94cfc2ab7 100644
 --- a/lib/netdev-linux.c
 +++ b/lib/netdev-linux.c
-@@ -627,6 +627,7 @@ netdev_linux_notify_sock(void)
+@@ -247,6 +247,14 @@ enum {
+     VALID_NUMA_ID           = 1 << 8,
+ };
+ 
++/* Linux 4.4 introduced the ability to skip the internal stats gathering
++ * that netlink does via an external filter mask that can be passed into
++ * a netlink request.
++ */
++#ifndef RTEXT_FILTER_SKIP_STATS
++#define RTEXT_FILTER_SKIP_STATS (1 << 3)
++#endif
++
+ /* Use one for the packet buffer and another for the aux buffer to receive
+  * TSO packets. */
+ #define IOV_STD_SIZE 1
+@@ -627,6 +635,7 @@ netdev_linux_notify_sock(void)
          if (!error) {
              size_t i;
  
@@ -83790,7 +83805,7 @@ index 60dd138914..911f55fe74 100644
              for (i = 0; i < ARRAY_SIZE(mcgroups); i++) {
                  error = nl_sock_join_mcgroup(sock, mcgroups[i]);
                  if (error) {
-@@ -636,7 +637,6 @@ netdev_linux_notify_sock(void)
+@@ -636,7 +645,6 @@ netdev_linux_notify_sock(void)
                  }
              }
          }
@@ -83798,7 +83813,7 @@ index 60dd138914..911f55fe74 100644
          ovsthread_once_done(&once);
      }
  
-@@ -682,7 +682,10 @@ netdev_linux_update_lag(struct rtnetlink_change *change)
+@@ -682,7 +690,10 @@ netdev_linux_update_lag(struct rtnetlink_change *change)
                  return;
              }
  
@@ -83810,7 +83825,7 @@ index 60dd138914..911f55fe74 100644
                  block_id = netdev_get_block_id(master_netdev);
                  if (!block_id) {
                      netdev_close(master_netdev);
-@@ -2623,7 +2626,7 @@ static void
+@@ -2623,7 +2634,7 @@ static void
  nl_msg_act_police_end_nest(struct ofpbuf *request, size_t offset,
                             size_t act_offset)
  {
@@ -83819,7 +83834,7 @@ index 60dd138914..911f55fe74 100644
      nl_msg_end_nested(request, offset);
      nl_msg_end_nested(request, act_offset);
  }
-@@ -6285,7 +6288,14 @@ get_stats_via_netlink(const struct netdev *netdev_, struct netdev_stats *stats)
+@@ -6285,7 +6296,14 @@ get_stats_via_netlink(const struct netdev *netdev_, struct netdev_stats *stats)
      if (ofpbuf_try_pull(reply, NLMSG_HDRLEN + sizeof(struct ifinfomsg))) {
          const struct nlattr *a = nl_attr_find(reply, 0, IFLA_STATS64);
          if (a && nl_attr_get_size(a) >= sizeof(struct rtnl_link_stats64)) {
@@ -83835,6 +83850,16 @@ index 60dd138914..911f55fe74 100644
              error = 0;
          } else {
              a = nl_attr_find(reply, 0, IFLA_STATS);
+@@ -6401,6 +6419,9 @@ netdev_linux_update_via_netlink(struct netdev_linux *netdev)
+     if (netdev_linux_netnsid_is_remote(netdev)) {
+         nl_msg_put_u32(&request, IFLA_IF_NETNSID, netdev->netnsid);
+     }
++
++    nl_msg_put_u32(&request, IFLA_EXT_MASK, RTEXT_FILTER_SKIP_STATS);
++
+     error = nl_transact(NETLINK_ROUTE, &request, &reply);
+     ofpbuf_uninit(&request);
+     if (error) {
 diff --git a/lib/netdev-offload-tc.c b/lib/netdev-offload-tc.c
 index 9845e8d3fe..3bbada7ad6 100644
 --- a/lib/netdev-offload-tc.c
