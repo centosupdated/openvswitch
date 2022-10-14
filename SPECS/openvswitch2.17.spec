@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 58%{?dist}
+Release: 59%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -743,6 +743,14 @@ exit 0
 %endif
 
 %changelog
+* Thu Oct 13 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-59
+- Merging upstream branch-2.17 [RH git: ff2d81a848]
+    Commit list:
+    5e26f88b4f github: Update versions of action dependencies.
+    afce3662f7 ovs-tcpdump: Fix bond port unable to capture jumbo frames.
+    602a41bb3b json: Fix deep copy of objects and arrays.
+
+
 * Sat Oct 08 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-58
 - Merging upstream branch-2.17 [RH git: 52fc530642]
     Commit list:
