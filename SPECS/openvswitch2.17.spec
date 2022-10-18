@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 50%{?dist}
+Release: 51%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -748,6 +748,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Oct 18 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-51
+- Merging upstream branch-2.17 [RH git: 8ffcf35d65]
+    Commit list:
+    35615cd37a cmap: Add thread fence for slot update.
+    5f8ba216a4 ofproto-dpif-xlate: Do not use zero-weight buckets in select groups.
+
+
 * Thu Oct 13 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-50
 - Merging upstream branch-2.17 [RH git: de74ee2fd8]
     Commit list:
