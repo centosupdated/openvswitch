@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 51%{?dist}
+Release: 52%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -748,6 +748,14 @@ exit 0
 %endif
 
 %changelog
+* Wed Oct 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-52
+- Merging upstream branch-2.17 [RH git: 2e56cd8bfd]
+    Commit list:
+    d0276481a1 unaligned: Correct the stats of packet_count and byte_count on Windows.
+    71401199ff tests: Fix filtering of whole-second durations.
+    3c1c034e58 netdev-offload: Set 'miss_api_supported' to be under netdev.
+
+
 * Tue Oct 18 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-51
 - Merging upstream branch-2.17 [RH git: 8ffcf35d65]
     Commit list:
