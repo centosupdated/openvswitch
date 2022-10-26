@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 206%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 207%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Oct 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-207
+- Merging upstream branch-2.13 [RH git: 791c333503]
+    Commit list:
+    8163066d40 unaligned: Correct the stats of packet_count and byte_count on Windows.
+    cd35f38cca tests: Fix filtering of whole-second durations.
+
+
 * Thu Oct 13 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-206
 - Merging upstream branch-2.13 [RH git: 1634691a83]
     Commit list:
