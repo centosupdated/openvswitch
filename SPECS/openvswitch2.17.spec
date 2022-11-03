@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 59%{?dist}
+Release: 61%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -743,6 +743,30 @@ exit 0
 %endif
 
 %changelog
+* Wed Nov 02 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-61
+- Merging upstream branch-2.17 [RH git: bf6774bd2c]
+    Commit list:
+    fa95bf9621 ovs-tcpdump: Cleanup mirror port on SIGHUP/SIGTERM.
+    7ebef81f91 netdev-linux: Fix inability to apply QoS on ports with custom qdiscs. (#2138339)
+    037ef6301b tc: Fix misaligned writes while parsing pedit.
+    869e2e1ba0 odp-util: Add missing separator in format_odp_conntrack_action().
+    0aa55709fc vswitch.xml: Fix the name of rstp-path-cost option.
+    af459fa370 mac-learning: Fix learned fdb entries not age out issue.
+    c4336a1f12 ofproto-dpif-xlate: Update tunnel neighbor when receive gratuitous ARP.
+    683508cd4e bond: Fix crash while logging not yet enabled member.
+    41b178d525 netdev-dpdk: Fix tx_dropped counters value.
+
+
+* Wed Oct 26 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-60
+- Merging upstream branch-2.17 [RH git: 4ad2c662f3]
+    Commit list:
+    d0276481a1 unaligned: Correct the stats of packet_count and byte_count on Windows.
+    71401199ff tests: Fix filtering of whole-second durations.
+    3c1c034e58 netdev-offload: Set 'miss_api_supported' to be under netdev.
+    35615cd37a cmap: Add thread fence for slot update.
+    5f8ba216a4 ofproto-dpif-xlate: Do not use zero-weight buckets in select groups.
+
+
 * Thu Oct 13 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-59
 - Merging upstream branch-2.17 [RH git: ff2d81a848]
     Commit list:
