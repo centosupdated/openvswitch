@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 103%{?dist}
+Release: 105%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -699,6 +699,27 @@ exit 0
 %endif
 
 %changelog
+* Wed Nov 02 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-105
+- Merging upstream branch-2.16 [RH git: f0d9ff1c0c]
+    Commit list:
+    d28eff1755 netdev-linux: Fix inability to apply QoS on ports with custom qdiscs. (#2138339)
+    89e1a2c934 vswitch.xml: Fix the name of rstp-path-cost option.
+    df90768de3 bond: Fix crash while logging not yet enabled member.
+
+
+* Sun Oct 30 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-104
+- Merging upstream branch-2.16 [RH git: 02276d0fef]
+    Commit list:
+    91932ecfc1 unaligned: Correct the stats of packet_count and byte_count on Windows.
+    f9a04f7e6b tests: Fix filtering of whole-second durations.
+    68fc14a3fd github: Update versions of action dependencies.
+    3d38056adf Prepare for 2.16.6.
+    2b931cd850 Set release date for 2.16.5.
+    faeb53076c daemon-unix: Fix file descriptor leak when monitor restarts child.
+    fd59944808 vconn: Allow ECONNREFUSED in refuse connection test.
+    11cefbb5f6 dpdk: Use DPDK 20.11.6 release.
+
+
 * Tue Oct 11 2022 Aaron Conole <aconole@redhat.com> - 2.16.0-103
 - netdev-linux: Skip some internal kernel stats gathering. [RH git: ce553c99e2] (#2118848)
     For netdev_linux_update_via_netlink(), hint to the kernel that
