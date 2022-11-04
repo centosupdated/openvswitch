@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 61%{?dist}
+Release: 62%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -743,6 +743,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 04 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-62
+- Merging upstream branch-2.17 [RH git: 4f4ee43eb4]
+    Commit list:
+    0d1e425c7c ovsdb: transaction: Fix weak reference leak.
+    ceab1ca1ec ovsdb: transaction: Refactor assess_weak_refs.
+
+
 * Wed Nov 02 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-61
 - Merging upstream branch-2.17 [RH git: bf6774bd2c]
     Commit list:
