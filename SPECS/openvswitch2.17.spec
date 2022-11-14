@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 63%{?dist}
+Release: 64%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -743,6 +743,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Nov 14 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-64
+- Merging upstream branch-2.17 [RH git: 6214c5363d]
+    Commit list:
+    ee0e1d0a51 netdev-offload-dpdk: Enhance the support of tunnel pop action
+
+
 * Sat Nov 05 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-63
 - Merging upstream branch-2.17 [RH git: 209d631f40]
     Commit list:
