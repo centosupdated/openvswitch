@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 208%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 209%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,13 @@ exit 0
 %endif
 
 %changelog
+* Thu Nov 24 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-209
+- Merging upstream branch-2.13 [RH git: 1f57897476]
+    Commit list:
+    d169aab341 rculist: Fix iteration macros.
+    4de22044bb learn: Fix parsing immediate value for a field match.
+
+
 * Wed Nov 02 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-208
 - Merging upstream branch-2.13 [RH git: 3825d327a7]
     Commit list:
