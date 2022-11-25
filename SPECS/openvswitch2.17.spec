@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 64%{?dist}
+Release: 65%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -743,6 +743,15 @@ exit 0
 %endif
 
 %changelog
+* Thu Nov 24 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-65
+- Merging upstream branch-2.17 [RH git: 63d511698e]
+    Commit list:
+    118e4349db rculist: Fix iteration macros.
+    c9f10ae334 vswitchd: Publish per iface received multicast packets.
+    4e3f9951fb learn: Fix parsing immediate value for a field match.
+    282ba24d99 datapath-windows: Check the condition to reset pseudo header checksum on Rx side
+
+
 * Mon Nov 14 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-64
 - Merging upstream branch-2.17 [RH git: 6214c5363d]
     Commit list:
