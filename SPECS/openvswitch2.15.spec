@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 129%{?dist}
+Release: 131%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,36 @@ exit 0
 %endif
 
 %changelog
+* Tue Jan 03 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-131
+- Merging upstream branch-2.15 [RH git: a985627824]
+    Commit list:
+    46b3a2c68d ci: Fix overriding OPTS provided from the yml.
+    055a2a0f9d Prepare for 2.15.8.
+    3f93cdff2b Set release date for 2.15.7.
+    d61cbd9330 hash: Fix compilation error on Fedora 34 with GCC 11 and -O0.
+    f24527c9b4 lldp: Fix bugs when parsing malformed AutoAttach.
+    981ca96a55 rculist: Use rculist_back_protected to access prev.
+
+
+* Tue Dec 06 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.15.0-130
+- net/i40e: fix jumbo frame Rx with X722 [RH git: 1ec94aac1a]
+    For NIC I40E_10G-10G_BASE_T_X722, when the port is configured with
+    link speed, it cannot receive jumbo frame packets.
+    
+    Because it set maximum frame size failed when starts the port that
+    the port link status is still down.
+    
+    This patch fix the error that starts the port will force set maximum
+    frame size.
+    
+    Fixes: 2184f7cdeeaa ("net/i40e: fix max frame size config at port level")
+    Cc: stable@dpdk.org
+    
+    Signed-off-by: Jie Wang <jie1x.wang@intel.com>
+    Tested-by: Dukai Yuan <dukaix.yuan@intel.com>
+    (cherry picked from commit 719469f13b11dbdc921b74258f2d10bd1c5328d4)
+
+
 * Thu Nov 24 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-129
 - Merging upstream branch-2.15 [RH git: 31a84993c7]
     Commit list:
