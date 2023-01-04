@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 57%{?dist}
+Release: 59%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -748,6 +748,41 @@ exit 0
 %endif
 
 %changelog
+* Wed Jan 04 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-59
+- Merging upstream branch-2.17 [RH git: 7151f74734]
+    Commit list:
+    8d055809b8 ci: Fix overriding OPTS provided from the yml.
+    0eb2aa46be Prepare for 2.17.6.
+    08971e4b93 Set release date for 2.17.5.
+    ecaacb01a9 lldp: Fix bugs when parsing malformed AutoAttach.
+    ee002b3514 dpif-netdev: Use unmasked key when adding datapath flows.
+    18dcfda673 ovsdb-cs: Consider default conditions implicitly acked.
+    793709a856 rculist: Use rculist_back_protected to access prev.
+    abb9d3482e Prepare for 2.17.5.
+    b6c3788fe2 Set release date for 2.17.4.
+    b50f4e3d21 odp-util: Fix reporting unknown keys as keys with bad length.
+    44012fccdc ovs-dpctl-top: Fix ovs-dpctl-top via pipe.
+
+
+* Tue Dec 06 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-58
+- net/i40e: fix jumbo frame Rx with X722 [RH git: 768e70d2a5]
+    [ upstream commit 719469f13b11dbdc921b74258f2d10bd1c5328d4 ]
+    
+    For NIC I40E_10G-10G_BASE_T_X722, when the port is configured with
+    link speed, it cannot receive jumbo frame packets.
+    
+    Because it set maximum frame size failed when starts the port that
+    the port link status is still down.
+    
+    This patch fix the error that starts the port will force set maximum
+    frame size.
+    
+    Fixes: 2184f7cdeeaa ("net/i40e: fix max frame size config at port level")
+    
+    Signed-off-by: Jie Wang <jie1x.wang@intel.com>
+    Tested-by: Dukai Yuan <dukaix.yuan@intel.com>
+
+
 * Thu Nov 24 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-57
 - Merging upstream branch-2.17 [RH git: 73470e2571]
     Commit list:
