@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 65%{?dist}
+Release: 68%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -743,6 +743,55 @@ exit 0
 %endif
 
 %changelog
+* Wed Jan 04 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-68
+- Merging upstream branch-2.17 [RH git: ba8ea0794a]
+    Commit list:
+    8d055809b8 ci: Fix overriding OPTS provided from the yml.
+    0eb2aa46be Prepare for 2.17.6.
+    08971e4b93 Set release date for 2.17.5.
+    ecaacb01a9 lldp: Fix bugs when parsing malformed AutoAttach.
+    ee002b3514 dpif-netdev: Use unmasked key when adding datapath flows.
+    18dcfda673 ovsdb-cs: Consider default conditions implicitly acked.
+    793709a856 rculist: Use rculist_back_protected to access prev.
+    abb9d3482e Prepare for 2.17.5.
+    b6c3788fe2 Set release date for 2.17.4.
+    b50f4e3d21 odp-util: Fix reporting unknown keys as keys with bad length.
+    44012fccdc ovs-dpctl-top: Fix ovs-dpctl-top via pipe.
+
+
+* Tue Dec 06 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-67
+- net/i40e: fix jumbo frame Rx with X722 [RH git: c34d3981fc]
+    [ upstream commit 719469f13b11dbdc921b74258f2d10bd1c5328d4 ]
+    
+    For NIC I40E_10G-10G_BASE_T_X722, when the port is configured with
+    link speed, it cannot receive jumbo frame packets.
+    
+    Because it set maximum frame size failed when starts the port that
+    the port link status is still down.
+    
+    This patch fix the error that starts the port will force set maximum
+    frame size.
+    
+    Fixes: 2184f7cdeeaa ("net/i40e: fix max frame size config at port level")
+    
+    Signed-off-by: Jie Wang <jie1x.wang@intel.com>
+    Tested-by: Dukai Yuan <dukaix.yuan@intel.com>
+
+
+* Fri Nov 25 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-66
+- vhost: fix virtqueue use after free on NUMA reallocation [RH git: f4948cf20a]
+    [ upstream commit 0b2a2ca35037d6a5168f0832c11d9858b8ae946a ]
+    
+    translate_ring_addresses (via numa_realloc) may change a virtio device and
+    virtio queue.
+    The virtqueue object must be refreshed before accessing the lock.
+    
+    Fixes: 04c27cb673b9 ("vhost: fix unsafe vring addresses modifications")
+    
+    Signed-off-by: David Marchand <david.marchand@redhat.com>
+    Reviewed-by: Maxime Coquelin <maxime.coquelin@redhat.com>
+
+
 * Thu Nov 24 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-65
 - Merging upstream branch-2.17 [RH git: 63d511698e]
     Commit list:
