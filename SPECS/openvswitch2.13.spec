@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 209%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 210%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,17 @@ exit 0
 %endif
 
 %changelog
+* Wed Jan 04 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-210
+- Merging upstream branch-2.13 [RH git: 3202b9a8cf]
+    Commit list:
+    57c76329ef ci: Fix overriding OPTS provided from the yml.
+    27987cf63e Prepare for 2.13.11.
+    00d74c0ff0 Set release date for 2.13.10.
+    9075265056 hash: Fix compilation error on Fedora 34 with GCC 11 and -O0.
+    919ac948ec lldp: Fix bugs when parsing malformed AutoAttach.
+    23b2d94433 rculist: Use rculist_back_protected to access prev.
+
+
 * Thu Nov 24 2022 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-209
 - Merging upstream branch-2.13 [RH git: 1f57897476]
     Commit list:
