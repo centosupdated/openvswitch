@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.15.0
-Release: 131%{?dist}
+Release: 132%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -702,6 +702,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Jan 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-132
+- Merging upstream branch-2.15 [RH git: 5840d96507]
+    Commit list:
+    1687321b19 dpif: Fix tunnel key set for IPv6 tunnels with SLOW_ACTION.
+
+
 * Tue Jan 03 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.15.0-131
 - Merging upstream branch-2.15 [RH git: a985627824]
     Commit list:
