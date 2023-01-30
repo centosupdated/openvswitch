@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 62%{?dist}
+Release: 63%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -748,6 +748,14 @@ exit 0
 %endif
 
 %changelog
+* Mon Jan 30 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-63
+- Merging upstream branch-2.17 [RH git: 64bd43b450]
+    Commit list:
+    32853c0844 tc: Add TCA_KIND flower to delete and get operation to avoid rtnl_lock().
+    037131229b netdev-offload-tc: Fix misaligned access to ct label.
+    206409bb79 ovsdb: Fix database statistics during the database replacement.
+
+
 * Mon Jan 09 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-62
 - Merging upstream branch-2.17 [RH git: 19293654b8]
     Commit list:
