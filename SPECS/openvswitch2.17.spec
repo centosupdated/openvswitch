@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 63%{?dist}
+Release: 65%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -748,6 +748,52 @@ exit 0
 %endif
 
 %changelog
+* Mon Feb 13 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-65
+- Merging upstream branch-2.17 [RH git: 2011158f64]
+    Commit list:
+    6626562c53 sparse: Fix build with DPDK and GCC 12.
+    82dc71f808 ovsdb-server: Fix handling of DNS name for listener configuration.
+    9b341844e7 netdev-offload-tc: If the flow has not been used, report it as such.
+    adac28dcdf netdev-offload-tc: Conntrack ALGs are not supported with tc.
+    a1c2abba78 netdev-offload-tc: Fix tc conntrack force commit support.
+    68a2818b09 ofproto-dpif-upcall: New ukey needs to take the old ukey's dump seq.
+    2eb7a60668 netdev-offload-tc: Preserve tc statistics when flow gets modified.
+    4f51407698 sparse: Fix numa.h for libnuma >= 2.0.13.
+
+
+* Tue Feb 07 2023 Eelco Chaudron <echaudro@redhat.com> - 2.17.0-64
+- ofproto-dpif-xlate: Optimize datapath action set by removing last clone action. [RH git: 684b6e8ad9]
+    Manual backport of the below commit. In addition to the upstream fix,
+    we also had to bring in the nl_msg_reset_size() function. We also had
+    to fix-up nine test cases as they where showing incorrect results.
+    
+    Bugzilla       : https://bugzilla.redhat.com/2110018
+    Upstream commit: 4f5decf4ab3f ("ofproto-dpif-xlate: Optimize datapath action set by removing last clone action.")
+    
+      When OFPROTO non-reversible actions are translated to data plane
+      actions, the only thing looked at is if there are more actions
+      pending. If this is the case, the action is encapsulated in a
+      clone().
+    
+      This could lead to unnecessary clones if no meaningful data
+      plane actions are added. For example, the register pop in the
+      included test case.
+    
+      The best solution would probably be to build the full action
+      path and determine if the clone is needed. However, this would
+      be a huge change in the existing design, so for now, we just try
+      to optimize the generated datapath flow. We can revisit this
+      later, as some of the pending CT issues might need this rework.
+    
+      Fixes: feee58b9587f ("ofproto-dpif-xlate: Keep track of the last action")
+      Fixes: dadd8357f224 ("ofproto-dpif: Fix issue with non-reversible actions on a patch ports.")
+      Acked-by: Ales Musil <amusil@redhat.com>
+      Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+      Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    
+    Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+
+
 * Mon Jan 30 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-63
 - Merging upstream branch-2.17 [RH git: 64bd43b450]
     Commit list:
