@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 78%{?dist}
+Release: 79%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,18 @@ exit 0
 %endif
 
 %changelog
+* Thu Mar 02 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-79
+- Merging upstream branch-2.17 [RH git: 3da76b1dd5]
+    Commit list:
+    132fa24b65 classifier: Fix missing masks on a final stage with ports trie.
+    8661abd4c4 ofproto: Fix re-creation of tunnel backing interfaces on restart.
+    638441e981 ovs-actions: Correct typo in ovs-actions man page.
+    3c4bd63bca ofproto-ipfix: Use per-domain template timeouts.
+    d2583ccb74 ofproto-dpif-upcall: Use last known stats ukey stats on revalidate missed dp flows.
+    705190d88e conntrack: Properly unNAT inner header of related traffic. (#2137754)
+    d87b6180ec dpctl: Fix memory leak in flush conntrack.
+
+
 * Tue Feb 21 2023 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-78
 - redhat: add a workaround for meson [RH git: 39c6e2a48b]
     Currently, fast-datapath-rhel-8 is aligned to RHEL 8.0, with an
