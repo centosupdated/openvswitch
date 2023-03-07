@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 112%{?dist}
+Release: 113%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -705,6 +705,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Mar 07 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-113
+- Merging upstream branch-2.16 [RH git: 8acae91fa1]
+    Commit list:
+    515a7f0ed1 netdev-windows: Add checking when creating netdev with system type on Windows
+    fd7825f571 classifier: Fix missing masks on a final stage with ports trie.
+
+
 * Wed Mar 01 2023 Timothy Redaelli <tredaelli@redhat.com> - 2.16.0-112
 - redhat: add a workaround for meson [RH git: 371885ec0f]
     Currently, fast-datapath-rhel-8 is aligned to RHEL 8.0, with an
