@@ -66,7 +66,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.11.3
-Release: 94%{?dist}
+Release: 95%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -747,6 +747,12 @@ exit 0
 
 
 %changelog
+* Tue Mar 07 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.11.3-95
+- Merging upstream branch-2.11 [RH gerrit: de655ff389]
+    Commit list:
+    7432750761 netdev-windows: Add checking when creating netdev with system type on Windows
+
+
 * Thu Apr 21 2022 Timothy Redaelli <tredaelli@redhat.com> - 2.11.3-94
 - redhat: use hugetlbfs group for /var/log/openvswitch when dpdk is enabled [RH git: 132f9642d3] (#2024728)
     Resolves: #2024728
