@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 79%{?dist}
+Release: 80%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,14 @@ exit 0
 %endif
 
 %changelog
+* Tue Mar 07 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-80
+- Merging upstream branch-2.17 [RH git: b12915ee23]
+    Commit list:
+    7aa314c9c2 netdev-windows: Add checking when creating netdev with system type on Windows
+    215278bded ofproto-dpif-upcall: Include hardware offloaded flows in total flows.
+    4a3f8845e9 ofproto-dpif-upcall: Reset ukey's last stats value if the datapath changed.
+
+
 * Thu Mar 02 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-79
 - Merging upstream branch-2.17 [RH git: 3da76b1dd5]
     Commit list:
