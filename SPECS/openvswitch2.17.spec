@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 84%{?dist}
+Release: 85%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,23 @@ exit 0
 %endif
 
 %changelog
+* Tue Mar 28 2023 David Marchand <david.marchand@redhat.com> - 2.17.0-85
+- net/i40e: revert link status check on device start [RH git: d11a4a4642] (#2151365)
+    [ upstream commit a8ca8edf8c076c765c6d142ab4664a1f61414233 ]
+    
+    The mentioned changes broke existing applications when the link status
+    of i40e ports is down at the time the port is started.
+    Revert those changes, the original issue will need a different fix.
+    
+    Fixes: a4ba77367923 ("net/i40e: enable maximum frame size at port level")
+    Fixes: 2184f7cdeeaa ("net/i40e: fix max frame size config at port level")
+    Fixes: 719469f13b11 ("net/i40e: fix jumbo frame Rx with X722")
+    
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2151365
+    Signed-off-by: David Marchand <david.marchand@redhat.com>
+    Acked-by: Simei Su <simei.su@intel.com>
+
+
 * Mon Mar 27 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-84
 - Merging upstream branch-2.17 [RH git: 2ae164f82b]
     Commit list:
