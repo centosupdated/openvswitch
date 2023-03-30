@@ -54217,7 +54217,7 @@ index 94dc6a9b74..303b99daf4 100644
              .queue = rss_data->queue,
              .key_len = 0,
 diff --git a/lib/netdev-offload-tc.c b/lib/netdev-offload-tc.c
-index 9845e8d3fe..19eae7bd20 100644
+index 9845e8d3fe..efb92d5dd7 100644
 --- a/lib/netdev-offload-tc.c
 +++ b/lib/netdev-offload-tc.c
 @@ -44,6 +44,7 @@
@@ -54539,7 +54539,7 @@ index 9845e8d3fe..19eae7bd20 100644
                  }
  
                  if (action->ct.nat_type) {
-@@ -1048,14 +1137,15 @@ netdev_tc_flow_dump_next(struct netdev_flow_dump *dump,
+@@ -1048,23 +1137,28 @@ netdev_tc_flow_dump_next(struct netdev_flow_dump *dump,
                          get_tc_qdisc_hook(netdev));
  
      while (nl_dump_next(dump->nl_dump, &nl_flow, rbuffer)) {
@@ -54557,7 +54557,11 @@ index 9845e8d3fe..19eae7bd20 100644
              continue;
          }
  
-@@ -1065,6 +1155,10 @@ netdev_tc_flow_dump_next(struct netdev_flow_dump *dump,
+-        if (flower.act_cookie.len) {
+-            *ufid = *((ovs_u128 *) flower.act_cookie.data);
++        if (flower.act_cookie.len >= sizeof *ufid) {
++            *ufid = get_32aligned_u128(flower.act_cookie.data);
+         } else if (!find_ufid(netdev, &id, ufid)) {
              continue;
          }
  
