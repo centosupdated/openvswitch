@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.13.0
-Release: 213%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
+Release: 214%{?commit0:.%{date}git%{shortcommit0}}%{?commit1:dpdk%{shortcommit1}}%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -715,6 +715,31 @@ exit 0
 %endif
 
 %changelog
+* Tue Apr 04 2023 Timothy Redaelli <tredaelli@redhat.com> - 2.13.0-214
+- ofproto-dpif-xlate: Always mask ip proto field. [RH git: 00ef67676c] (#2134873)
+    The ofproto layer currently treats nw_proto field as overloaded to mean
+    both that a proper nw layer exists, as well as the value contained in
+    the header for the nw proto.  However, this is incorrect behavior as
+    relevant standards permit that any value, including '0' should be treated
+    as a valid value.
+    
+    Because of this overload, when the ofproto layer builds action list for
+    a packet with nw_proto of 0, it won't build the complete action list that
+    we expect to be built for the packet.  That will cause a bad behavior
+    where all packets passing the datapath will fall into an incomplete
+    action set.
+    
+    The fix here is to unwildcard nw_proto, allowing us to preserve setting
+    actions for protocols which we know have support for the actions we
+    program.  This means that a traffic which contains nw_proto == 0 cannot
+    cause connectivity breakage with other traffic on the link.
+    
+    Reported-by: David Marchand <dmarchand@redhat.com>
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2134873
+    Acked-by: Ilya Maximets <i.maximets@ovn.org>
+    Signed-off-by: Aaron Conole <aconole@redhat.com>
+
+
 * Tue Feb 28 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.13.0-213
 - Merging upstream branch-2.13 [RH git: 368a929412]
     Commit list:
