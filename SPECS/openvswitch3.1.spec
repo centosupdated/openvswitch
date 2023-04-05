@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 2%{?dist}
+Release: 18%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,129 @@ exit 0
 %endif
 
 %changelog
+* Wed Apr 05 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-18
+- Merging upstream branch-3.1 [RH git: 3607c5dbe6]
+    Commit list:
+    8019b5896e conntrack-tp: Fix clang warning.
+
+
+* Tue Apr 04 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-17
+- ofproto-dpif-xlate: Always mask ip proto field. [RH git: 4868ac0e85] (#2134873)
+    The ofproto layer currently treats nw_proto field as overloaded to mean
+    both that a proper nw layer exists, as well as the value contained in
+    the header for the nw proto.  However, this is incorrect behavior as
+    relevant standards permit that any value, including '0' should be treated
+    as a valid value.
+    
+    Because of this overload, when the ofproto layer builds action list for
+    a packet with nw_proto of 0, it won't build the complete action list that
+    we expect to be built for the packet.  That will cause a bad behavior
+    where all packets passing the datapath will fall into an incomplete
+    action set.
+    
+    The fix here is to unwildcard nw_proto, allowing us to preserve setting
+    actions for protocols which we know have support for the actions we
+    program.  This means that a traffic which contains nw_proto == 0 cannot
+    cause connectivity breakage with other traffic on the link.
+    
+    Reported-by: David Marchand <dmarchand@redhat.com>
+    Reported-at: https://bugzilla.redhat.com/show_bug.cgi?id=2134873
+    Acked-by: Ilya Maximets <i.maximets@ovn.org>
+    Signed-off-by: Aaron Conole <aconole@redhat.com>
+
+
+* Mon Apr 03 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-16
+- Merging upstream branch-3.1 [RH git: a911cf94ce]
+    Commit list:
+    b184a68a20 netdev-offload-tc: Del ufid mapping if device not exist.
+
+
+* Thu Mar 30 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-15
+- Merging upstream branch-3.1 [RH git: e6b73e0565]
+    Commit list:
+    037e2d916 db-ctl-base: Partially revert b8bf410a5.
+
+
+* Wed Mar 29 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-14
+- Merging upstream branch-3.1 [RH git: 407a020d7a]
+    Commit list:
+    fee5ea720 netdev-tc-offloads: Fix misaligned 8 byte read.
+
+
+* Wed Mar 29 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-13
+- Merging dpdk submodule [RH git: 541c8eefbd]
+    Commit list:
+    3812e23f6b net/i40e: revert link status check on device start (#2173794)
+
+
+* Mon Mar 27 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-12
+- Merging upstream branch-3.1 [RH git: fbc56ee622]
+    Commit list:
+    fff04b838 ovs-thread: Fix cpus not read for the first 10s.
+    b2b467b3a dpif-netlink: Always create at least 1 handler.
+
+
+* Wed Mar 22 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-11
+- Merging upstream branch-3.1 [RH git: 28d55c3fb3]
+    Commit list:
+    0f30961e0 netdev-offload-tc: Fix parse_tc_flower_to_actions() reporting errors.
+
+
+* Wed Mar 15 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-10
+- Merging upstream branch-3.1 [RH git: a9561af3dc]
+    Commit list:
+    3f50354a9 vswitch: Add missing documentation for "ct_flush" capability.
+    504f8c859 dpctl: Fix flush-conntrack with datapath as argument.
+    24b47072f ofproto-dpif-upcall: Wait for valid hw flow stats before applying min-revalidate-pps.
+
+
+* Tue Mar 14 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-9
+- Merging upstream branch-3.1 [RH git: 398009fd5f]
+    Commit list:
+    9f9b4de38 system-traffic: Fix conntrack test cases which are failing with af_xdp.
+
+
+* Tue Mar 07 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-8
+- Merging upstream branch-3.1 [RH git: d17880bde7]
+    Commit list:
+    dcdff1f42 netdev-windows: Add checking when creating netdev with system type on Windows
+    39a7a18c3 ofproto-dpif-upcall: Include hardware offloaded flows in total flows.
+    f7378bc7f ofproto-dpif-upcall: Reset ukey's last stats value if the datapath changed.
+
+
+* Tue Feb 28 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-7
+- Merging upstream branch-3.1 [RH git: 54a2eb1fda]
+    Commit list:
+    694c7b4e0 classifier: Fix missing masks on a final stage with ports trie.
+
+
+* Mon Feb 27 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-6
+- Merging upstream branch-3.1 [RH git: 29cb42e1cd]
+    Commit list:
+    87249e136 ofproto: Fix re-creation of tunnel backing interfaces on restart.
+
+
+* Thu Feb 23 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-5
+- redhat: use git rev-parse instead of git name-rev [RH git: 1b47f9b3ae]
+    Currenty, git name-rev --name-only HEAD is used in order to get the
+    current branch, but it doesn't work correctly if a tag is created so use
+    git rev-parse --symbolic-full-name --abbrev-ref instead.
+
+
+* Tue Feb 21 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-4
+- Merging upstream branch-3.1 [RH git: 7992626cb1]
+    Commit list:
+    cb4eecd01 conntrack: Fix conntrack_clean may access the same exp_list each time.
+    372e1a835 ovs-actions: Correct typo in ovs-actions man page.
+
+
+* Tue Feb 21 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-3
+- Merging upstream branch-3.1 [RH git: 1cdfcbc3be]
+    Commit list:
+    9c34fc2f6 ofproto-ipfix: Use per-domain template timeouts.
+    b72a7f925 Prepare for 3.1.1.
+
+
 * Mon Feb 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-2
 - redhat: add a workaround for meson [RH git: 4b77c5096a]
     Currently, fast-datapath-rhel-8 is aligned to RHEL 8.0, with an
