@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 14%{?dist}
+Release: 17%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,26 @@ exit 0
 %endif
 
 %changelog
+* Tue Apr 11 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-17
+- Merging upstream branch-3.1 [RH git: 6064fd8c48]
+    Commit list:
+    771c989a9a ovs-tcpdump: Stdout is shutdown before ovs-tcpdump exit.
+
+
+* Thu Apr 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-16
+- Merging upstream branch-3.1 [RH git: 00ae3eef99]
+    Commit list:
+    8ac6375cac Prepare for 3.1.2.
+    0187eadfce Set release date for 3.1.1.
+
+
+* Thu Apr 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-15
+- Merging upstream branch-3.1 [RH git: 153731ce46]
+    Commit list:
+    61b39d8c47 ofproto-dpif-xlate: Always mask ip proto field. (#2134873)
+    8019b5896e conntrack-tp: Fix clang warning.
+
+
 * Tue Apr 04 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-14
 - ofproto-dpif-xlate: Always mask ip proto field. [RH git: 492e7e5f38] (#2134873)
     The ofproto layer currently treats nw_proto field as overloaded to mean
