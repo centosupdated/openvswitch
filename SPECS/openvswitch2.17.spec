@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 88%{?dist}
+Release: 93%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,39 @@ exit 0
 %endif
 
 %changelog
+* Mon Apr 24 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-93
+- Merging upstream branch-2.17 [RH git: 69327ba475]
+    Commit list:
+    b082241945 ovsdb: Allow conversion records with no data in a clustered storage.
+    efcdf6c0de ovsdb: Check for ephemeral columns before writing a new schema.
+    bf39ea3c79 ovsdb-tool: Fix cluster-to-standalone for DB conversion records.
+
+
+* Thu Apr 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-92
+- Merging upstream branch-2.17 [RH git: a38178fbab]
+    Commit list:
+    4f82f89039 ovs-tcpdump: Stdout is shutdown before ovs-tcpdump exit.
+
+
+* Thu Apr 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-91
+- Merging upstream branch-2.17 [RH git: 9821d43aca]
+    Commit list:
+    77116d9903 Prepare for 2.17.7.
+    a08bb41e3c Set release date for 2.17.6.
+
+
+* Thu Apr 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-90
+- Merging upstream branch-2.17 [RH git: 6ab66699b3]
+    Commit list:
+    27fb5db7f7 ofproto-dpif-xlate: Always mask ip proto field. (#2134873)
+
+
+* Tue Apr 04 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-89
+- Merging upstream branch-2.17 [RH git: 547a986519]
+    Commit list:
+    c3684a0604 conntrack-tp: Fix clang warning.
+
+
 * Tue Apr 04 2023 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-88
 - ofproto-dpif-xlate: Always mask ip proto field. [RH git: e9e2498d09] (#2134873)
     The ofproto layer currently treats nw_proto field as overloaded to mean
