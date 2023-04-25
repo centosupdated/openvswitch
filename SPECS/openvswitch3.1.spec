@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 17%{?dist}
+Release: 18%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,14 @@ exit 0
 %endif
 
 %changelog
+* Mon Apr 24 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-18
+- Merging upstream branch-3.1 [RH git: 131742fa49]
+    Commit list:
+    9529e9aa96 ovsdb: Allow conversion records with no data in a clustered storage.
+    7006bb112b ovsdb: Check for ephemeral columns before writing a new schema.
+    27678b3a19 ovsdb-tool: Fix cluster-to-standalone for DB conversion records.
+
+
 * Tue Apr 11 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-17
 - Merging upstream branch-3.1 [RH git: 6064fd8c48]
     Commit list:
