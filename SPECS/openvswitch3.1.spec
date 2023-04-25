@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 18%{?dist}
+Release: 22%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,33 @@ exit 0
 %endif
 
 %changelog
+* Mon Apr 24 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-22
+- Merging upstream branch-3.1 [RH git: 7629025902]
+    Commit list:
+    9529e9aa96 ovsdb: Allow conversion records with no data in a clustered storage.
+    7006bb112b ovsdb: Check for ephemeral columns before writing a new schema.
+    27678b3a19 ovsdb-tool: Fix cluster-to-standalone for DB conversion records.
+
+
+* Fri Apr 07 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-21
+- Merging upstream branch-3.1 [RH git: 4890f6931a]
+    Commit list:
+    771c989a9a ovs-tcpdump: Stdout is shutdown before ovs-tcpdump exit.
+
+
+* Thu Apr 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-20
+- Merging upstream branch-3.1 [RH git: 56a5f0d564]
+    Commit list:
+    8ac6375cac Prepare for 3.1.2.
+    0187eadfce Set release date for 3.1.1.
+
+
+* Thu Apr 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-19
+- Merging upstream branch-3.1 [RH git: 3069c68dd9]
+    Commit list:
+    61b39d8c47 ofproto-dpif-xlate: Always mask ip proto field. (#2134873)
+
+
 * Wed Apr 05 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-18
 - Merging upstream branch-3.1 [RH git: 3607c5dbe6]
     Commit list:
