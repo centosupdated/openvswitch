@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 18%{?dist}
+Release: 19%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,14 @@ exit 0
 %endif
 
 %changelog
+* Tue Apr 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-19
+- Merging upstream branch-3.1 [RH git: 50f8f99edc]
+    Commit list:
+    615548e532 dpif-netlink: Fix memory leak dpif_netlink_open().
+    42edc9a1d5 ofp-parse: Check ranges on string to uint32_t conversion.
+    d3a479c4b4 learning-switch: Fix coredump of OpenFlow15 learning-switch.
+
+
 * Mon Apr 24 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-18
 - Merging upstream branch-3.1 [RH git: 131742fa49]
     Commit list:
