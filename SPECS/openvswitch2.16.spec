@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 114%{?dist}
+Release: 116%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -705,6 +705,20 @@ exit 0
 %endif
 
 %changelog
+* Tue Apr 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-116
+- Merging upstream branch-2.16 [RH git: a2bfddc4f9]
+    Commit list:
+    a71889cde7 dpif-netlink: Fix memory leak dpif_netlink_open().
+
+
+* Thu Apr 13 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-115
+- Merging upstream branch-2.16 [RH git: 12e2b6af6f]
+    Commit list:
+    3cbd493cd3 Prepare for 2.16.8.
+    c9016d49d4 Set release date for 2.16.7.
+    42f2b4b9b9 ofproto-dpif-xlate: Always mask ip proto field. (#2134873)
+
+
 * Mon Mar 27 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-114
 - Merging upstream branch-2.16 [RH git: 2c9ea01b3b]
     Commit list:
