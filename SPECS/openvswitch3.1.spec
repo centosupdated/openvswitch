@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 22%{?dist}
+Release: 24%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,20 @@ exit 0
 %endif
 
 %changelog
+* Thu Apr 27 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-24
+- Merging upstream branch-3.1 [RH git: a9adae047c]
+    Commit list:
+    29c61a4024 python-stream: Handle SSL error in do_handshake.
+
+
+* Tue Apr 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-23
+- Merging upstream branch-3.1 [RH git: 9f3dc364af]
+    Commit list:
+    615548e532 dpif-netlink: Fix memory leak dpif_netlink_open().
+    42edc9a1d5 ofp-parse: Check ranges on string to uint32_t conversion.
+    d3a479c4b4 learning-switch: Fix coredump of OpenFlow15 learning-switch.
+
+
 * Mon Apr 24 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-22
 - Merging upstream branch-3.1 [RH git: 7629025902]
     Commit list:
