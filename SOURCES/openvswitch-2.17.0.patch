@@ -63047,6 +63047,20 @@ index 651012bf06..7b41dc44bf 100644
  
                  # (Here's where we end up if it didn't.)
                  # XXX rate-limit
+diff --git a/python/ovs/stream.py b/python/ovs/stream.py
+index ac5b0fd0c6..b32341076c 100644
+--- a/python/ovs/stream.py
++++ b/python/ovs/stream.py
+@@ -824,7 +824,8 @@ class SSLStream(Stream):
+             self.socket.do_handshake()
+         except ssl.SSLWantReadError:
+             return errno.EAGAIN
+-        except ssl.SSLSyscallError as e:
++        except (ssl.SSLSyscallError, ssl.SSLZeroReturnError,
++                ssl.SSLEOFError, OSError) as e:
+             return ovs.socket_util.get_exception_errno(e)
+ 
+         return 0
 diff --git a/python/setup.py b/python/setup.py
 index cfe01763f3..36ced65089 100644
 --- a/python/setup.py
