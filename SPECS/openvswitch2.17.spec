@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 96%{?dist}
+Release: 97%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,13 @@ exit 0
 %endif
 
 %changelog
+* Wed May 10 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-97
+- Merging upstream branch-2.17 [RH git: 2fe36c053b]
+    Commit list:
+    80b15d1428 netdev-offload: Fix deadlock/recursive use of the netdev_hmap_rwlock rwlock. (#2182541)
+    0d3c27e909 ofproto-dpif-xlate: Fix use-after-free when xlate_actions().
+
+
 * Fri Apr 28 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-96
 - Merging upstream branch-2.17 [RH git: 9de5592f0a]
     Commit list:
