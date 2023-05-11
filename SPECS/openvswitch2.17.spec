@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 97%{?dist}
+Release: 98%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,12 @@ exit 0
 %endif
 
 %changelog
+* Thu May 11 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-98
+- Merging upstream branch-2.17 [RH git: f55726ca97]
+    Commit list:
+    51d804aa4f dpctl: Fix dereferencing null pointer in parse_ct_limit_zones().
+
+
 * Wed May 10 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-97
 - Merging upstream branch-2.17 [RH git: 2fe36c053b]
     Commit list:
