@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.16.0
-Release: 116%{?dist}
+Release: 117%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -705,6 +705,12 @@ exit 0
 %endif
 
 %changelog
+* Wed May 10 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-117
+- Merging upstream branch-2.16 [RH git: 7d001a92de]
+    Commit list:
+    2a0dbd5a59 ofproto-dpif-xlate: Fix use-after-free when xlate_actions().
+
+
 * Tue Apr 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.16.0-116
 - Merging upstream branch-2.16 [RH git: a2bfddc4f9]
     Commit list:
