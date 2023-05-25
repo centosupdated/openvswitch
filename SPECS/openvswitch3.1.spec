@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 30%{?dist}
+Release: 31%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,14 @@ exit 0
 %endif
 
 %changelog
+* Thu May 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-31
+- Merging upstream branch-3.1 [RH git: 03d17c9746]
+    Commit list:
+    23d77ba105 netdev-vport: RCU-fy tunnel config.
+    0f303e4a7f smap: Make argument of smap_add_ipv6 constant.
+    467b891f73 netdev-vport: Fix unsafe handling of GRE sequence number.
+
+
 * Fri May 19 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-30
 - Merging upstream branch-3.1 [RH git: 5999e438cc]
     Commit list:
