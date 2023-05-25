@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 99%{?dist}
+Release: 100%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,13 @@ exit 0
 %endif
 
 %changelog
+* Thu May 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-100
+- Merging upstream branch-2.17 [RH git: 0e97bfc734]
+    Commit list:
+    fe99e6b971 tests: layer3-tunnels: Skip bareudp tests if not supported by kernel.
+    a375055f2e ovs-fields: Modify the width of tpa and spa.
+
+
 * Thu May 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-99
 - Merging upstream branch-2.17 [RH git: ef455a33f3]
     Commit list:
