@@ -58181,7 +58181,7 @@ index 1c71df1a12..ec567603b1 100644
          shash_delete(&stopwatches, node);
          free(sw);
 diff --git a/lib/stream-ssl.c b/lib/stream-ssl.c
-index f4fe3432e7..62da9febb6 100644
+index f4fe3432e7..86747e58ba 100644
 --- a/lib/stream-ssl.c
 +++ b/lib/stream-ssl.c
 @@ -193,7 +193,9 @@ static void ssl_clear_txbuf(struct ssl_stream *);
@@ -58206,10 +58206,18 @@ index f4fe3432e7..62da9febb6 100644
      if (!peer_cert) {
          return NULL;
      }
-@@ -1070,7 +1076,11 @@ do_ssl_init(void)
+@@ -1069,8 +1075,18 @@ do_ssl_init(void)
+         VLOG_ERR("SSL_CTX_new: %s", ERR_error_string(ERR_get_error(), NULL));
          return ENOPROTOOPT;
      }
-     SSL_CTX_set_options(ctx, SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3);
+-    SSL_CTX_set_options(ctx, SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3);
++
++    long options = SSL_OP_NO_SSLv2 | SSL_OP_NO_SSLv3;
++#ifdef SSL_OP_IGNORE_UNEXPECTED_EOF
++    options |= SSL_OP_IGNORE_UNEXPECTED_EOF;
++#endif
++    SSL_CTX_set_options(ctx, options);
++
 +#if OPENSSL_VERSION_NUMBER < 0x3000000fL
      SSL_CTX_set_tmp_dh_callback(ctx, tmp_dh_callback);
 +#else
@@ -58218,7 +58226,7 @@ index f4fe3432e7..62da9febb6 100644
      SSL_CTX_set_mode(ctx, SSL_MODE_ENABLE_PARTIAL_WRITE);
      SSL_CTX_set_mode(ctx, SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER);
      SSL_CTX_set_verify(ctx, SSL_VERIFY_PEER | SSL_VERIFY_FAIL_IF_NO_PEER_CERT,
-@@ -1081,6 +1091,7 @@ do_ssl_init(void)
+@@ -1081,6 +1097,7 @@ do_ssl_init(void)
      return 0;
  }
  
@@ -58226,7 +58234,7 @@ index f4fe3432e7..62da9febb6 100644
  static DH *
  tmp_dh_callback(SSL *ssl OVS_UNUSED, int is_export OVS_UNUSED, int keylength)
  {
-@@ -1112,6 +1123,7 @@ tmp_dh_callback(SSL *ssl OVS_UNUSED, int is_export OVS_UNUSED, int keylength)
+@@ -1112,6 +1129,7 @@ tmp_dh_callback(SSL *ssl OVS_UNUSED, int is_export OVS_UNUSED, int keylength)
                  keylength);
      return NULL;
  }

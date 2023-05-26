@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 100%{?dist}
+Release: 101%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,12 @@ exit 0
 %endif
 
 %changelog
+* Fri May 26 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-101
+- Merging upstream branch-2.17 [RH git: 8a8882d1cb]
+    Commit list:
+    4937a53410 stream-ssl: Disable alerts on unexpected EOF.
+
+
 * Thu May 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-100
 - Merging upstream branch-2.17 [RH git: 0e97bfc734]
     Commit list:
