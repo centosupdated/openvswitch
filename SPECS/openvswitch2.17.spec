@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 87%{?dist}
+Release: 88%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -748,6 +748,19 @@ exit 0
 %endif
 
 %changelog
+* Mon May 29 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-88
+- Merging upstream branch-2.17 [RH git: c24e4da8ec]
+    Commit list:
+    5285dad182 utilities/bashcomp: Fix PS1 generation on new bash. (#2170344)
+    ebe7bd7b68 netdev-offload-dpdk: Fix crash in debug log.
+    4937a53410 stream-ssl: Disable alerts on unexpected EOF.
+    fe99e6b971 tests: layer3-tunnels: Skip bareudp tests if not supported by kernel.
+    a375055f2e ovs-fields: Modify the width of tpa and spa.
+    749769be30 netdev-vport: RCU-fy tunnel config.
+    c423fa5f6e smap: Make argument of smap_add_ipv6 constant.
+    2db06ee6f5 netdev-vport: Fix unsafe handling of GRE sequence number.
+
+
 * Thu May 11 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-87
 - Merging upstream branch-2.17 [RH git: 5ff67cbb44]
     Commit list:
