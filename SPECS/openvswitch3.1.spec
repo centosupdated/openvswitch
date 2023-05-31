@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 24%{?dist}
+Release: 27%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -80,6 +80,8 @@ Source: https://github.com/openvswitch/ovs/archive/%{commit}.tar.gz#/openvswitch
 %else
 Source: https://github.com/openvswitch/ovs/archive/v%{version}.tar.gz#/openvswitch-%{version}.tar.gz
 %endif
+Source2: openvswitch.sysusers
+Source3: openvswitch-hugetlbfs.sysusers
 Source10: https://fast.dpdk.org/rel/dpdk-%{dpdkver}.tar.xz
 
 %define docutilsver 0.12
@@ -133,7 +135,7 @@ BuildRequires: python-nose
 
 BuildRequires: gcc gcc-c++ make
 BuildRequires: autoconf automake libtool
-BuildRequires: systemd-units openssl openssl-devel
+BuildRequires: systemd-units systemd-rpm-macros openssl openssl-devel
 BuildRequires: python3-devel python3-setuptools
 BuildRequires: desktop-file-utils
 BuildRequires: groff-base graphviz
@@ -171,10 +173,8 @@ Requires: openssl iproute module-init-tools
 #Requires: kernel >= 3.15.0-0
 Requires: openvswitch-selinux-extra-policy
 
-Requires(pre): shadow-utils
+%{?sysusers_requires_compat}
 Requires(post): /bin/sed
-Requires(post): /usr/sbin/usermod
-Requires(post): /usr/sbin/groupadd
 Requires(post): systemd-units
 Requires(preun): systemd-units
 Requires(postun): systemd-units
@@ -446,6 +446,11 @@ install -d -m 0755 $RPM_BUILD_ROOT%{_rundir}/openvswitch
 install -d -m 0750 $RPM_BUILD_ROOT%{_localstatedir}/log/openvswitch
 install -d -m 0755 $RPM_BUILD_ROOT%{_sysconfdir}/openvswitch
 
+install -p -D -m 0644 %{SOURCE2} $RPM_BUILD_ROOT%{_sysusersdir}/openvswitch.conf
+%ifarch %{dpdkarches}
+install -p -D -m 0644 %{SOURCE3} $RPM_BUILD_ROOT%{_sysusersdir}/openvswitch-hugetlbfs.conf
+%endif
+
 install -p -D -m 0644 rhel/usr_lib_udev_rules.d_91-vfio.rules \
         $RPM_BUILD_ROOT%{_udevrulesdir}/91-vfio.rules
 
@@ -578,16 +583,10 @@ rm -rf $RPM_BUILD_ROOT
 %endif
 
 %pre
-getent group openvswitch >/dev/null || groupadd -r openvswitch
-getent passwd openvswitch >/dev/null || \
-    useradd -r -g openvswitch -d / -s /sbin/nologin \
-    -c "Open vSwitch Daemons" openvswitch
-
+%sysusers_create_compat %{SOURCE2}
 %ifarch %{dpdkarches}
-    getent group hugetlbfs >/dev/null || groupadd hugetlbfs
-    usermod -a -G hugetlbfs openvswitch
+%sysusers_create_compat %{SOURCE3}
 %endif
-exit 0
 
 %post
 if [ $1 -eq 1 ]; then
@@ -743,6 +742,10 @@ exit 0
 %{_sysconfdir}/sysconfig/network-scripts/ifup-ovs
 %{_sysconfdir}/sysconfig/network-scripts/ifdown-ovs
 %endif
+%{_sysusersdir}/openvswitch.conf
+%ifarch %{dpdkarches}
+%{_sysusersdir}/openvswitch-hugetlbfs.conf
+%endif
 
 %if %{with ipsec}
 %files ipsec
@@ -751,6 +754,31 @@ exit 0
 %endif
 
 %changelog
+* Wed May 31 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-27
+- Be sure SYSUSERSFILES are copied to dist-git [RH git: 59999cf89f]
+
+
+* Tue May 30 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-26
+- Merging upstream branch-3.1 [RH git: 65b407d97b]
+    Commit list:
+    faddfa21df utilities/bashcomp: Fix PS1 generation on new bash. (#2170344)
+    33db42a34b netdev-offload-dpdk: Fix crash in debug log.
+    55535451bb stream-ssl: Disable alerts on unexpected EOF.
+    e3b84fd4ab tests: layer3-tunnels: Skip bareudp tests if not supported by kernel.
+    e913394054 ovs-fields: Modify the width of tpa and spa.
+    23d77ba105 netdev-vport: RCU-fy tunnel config.
+    0f303e4a7f smap: Make argument of smap_add_ipv6 constant.
+    467b891f73 netdev-vport: Fix unsafe handling of GRE sequence number.
+    ea20146882 tests: dpdk: Pass `--no-pci` to tests that do not use physical ports.
+
+
+* Fri May 26 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-25
+- redhat: Use sysusers instead of useradd/groupadd directly [RH git: 4772a9b0e3] (#2193168)
+    Reported-at: https://bugzilla.redhat.com/2193168
+    Reported-by: Dan Williams <dcbw@redhat.com>
+    Signed-off-by: Timothy Redaelli <tredaelli@redhat.com>
+
+
 * Tue May 16 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-24
 - Merging upstream branch-3.1 [RH git: 63d9d4a1d7]
     Commit list:
