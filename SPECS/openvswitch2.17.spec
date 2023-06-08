@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 103%{?dist}
+Release: 104%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Jun 07 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-104
+- Merging upstream branch-2.17 [RH git: 262456bdbd]
+    Commit list:
+    e01ea8e7ef cpu: Fix cpuid check for some AMD processors. (#2211747)
+    111c7be319 tc: Fix crash on malformed reply from kernel.
+
+
 * Fri Jun 02 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-103
 - Merging upstream branch-2.17 [RH git: 9a6c8fa9be]
     Commit list:
