@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 37%{?dist}
+Release: 38%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Jun 09 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-38
+- Merging upstream branch-3.1 [RH git: 1b7d3d3a1f]
+    Commit list:
+    5fe322e169 fatal-signal: Don't share signal fds/handles with forked process.
+
+
 * Wed Jun 07 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-37
 - Merging upstream branch-3.1 [RH git: 31e7facba9]
     Commit list:
