@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 96%{?dist}
+Release: 97%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,18 @@ exit 0
 %endif
 
 %changelog
+* Thu Aug 03 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-97
+- Merging upstream branch-2.17 [RH git: 22854be7fc]
+    Commit list:
+    fe98b0c1f9 ovsdb-tool: Fix json leak while showing clustered log.
+    44722bbda3 ovsdb-server: Fix excessive memory usage on DB open. (#2228464)
+    9db221fcd8 tests: Add ovsdb execution cases for set size constraints.
+    3cfe388cb8 ovsdb: relay: Fix handling of XOR updates with size constraints.
+    f4d15497f8 ovsdb: file: Fix diff application to a default column value.
+    7864ed557e ovsdb: file: Fix inability to read diffs that violate type size.
+    97d91ad2d6 ovs-tcpdump: Clear auto-assigned ipv6 address of mirror port.
+
+
 * Wed Aug 02 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-96
 - Merging upstream branch-2.17 [RH git: 507c546250]
     Commit list:
