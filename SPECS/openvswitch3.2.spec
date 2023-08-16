@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 0.5%{?dist}
+Release: 0.6%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,12 @@ exit 0
 %endif
 
 %changelog
+* Tue Aug 15 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-6
+- Merging upstream branch-3.2 [RH git: a3aae4414e]
+    Commit list:
+    958278aa29 connmgr: Count unsent async messages.
+
+
 * Tue Aug 15 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-5
 - Merging upstream branch-3.2 [RH git: c4e60da16f]
     Commit list:
