@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 115%{?dist}
+Release: 116%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,12 @@ exit 0
 %endif
 
 %changelog
+* Thu Aug 17 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-116
+- Merging upstream branch-2.17 [RH git: c9b4175537]
+    Commit list:
+    a45b3afbf8 ovs.tmac: Fix troff warning in versions above groff-1.23.
+
+
 * Tue Aug 15 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-115
 - Merging upstream branch-2.17 [RH git: 365eb6caeb]
     Commit list:
