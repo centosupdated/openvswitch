@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 116%{?dist}
+Release: 117%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,18 @@ exit 0
 %endif
 
 %changelog
+* Wed Aug 23 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-117
+- Merging upstream branch-2.17 [RH git: 80b6f5d177]
+    Commit list:
+    93412e00e7 docs: Run tbl preprocessor in manpage-check rule.
+    6929485d31 docs: Add `nowarn` region option to tables.
+    08b6b83a36 tests: Add clang-analyzer-results to gitignore.
+    c252b1f8a7 ci: Add jobs to test -std=c99 builds.
+    242bb2624c tests: Fix order of includes in barrier/id-fpool/mpsc-queue tests.
+    292eca58c6 sflow: Always enable _BSD_SOURCE.
+    82aa3fb019 compiler.h: Don't use asm and typeof with non-GNU compilers.
+
+
 * Thu Aug 17 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-116
 - Merging upstream branch-2.17 [RH git: c9b4175537]
     Commit list:
