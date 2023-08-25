@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 53%{?dist}
+Release: 54%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Aug 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-54
+- Merging upstream branch-3.1 [RH git: 806922d22e]
+    Commit list:
+    7b4eec7f1a docs: Fix rendering of VLAN Comparison Chart.
+
+
 * Wed Aug 23 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-53
 - Merging upstream branch-3.1 [RH git: d65648625d]
     Commit list:
