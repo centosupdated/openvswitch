@@ -13,7 +13,7 @@
 
 %define pkgname openvswitch3.2
 
-%global commit 1e9c40137dabca249ea8c3060b4fb27bb951f779
+
 %if 0%{?commit:1}
 %global shortcommit %(c=%{commit}; echo ${c:0:7})
 %endif
@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 0.7%{?dist}
+Release: 2%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,52 +761,21 @@ exit 0
 %endif
 
 %changelog
-* Thu Aug 17 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-7
-- Merging upstream branch-3.2 [RH git: 28ea9e11e5]
+* Fri Aug 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-2
+- Merging upstream branch-3.2 [RH git: 62c8b67317]
     Commit list:
+    9448098338 docs: Run tbl preprocessor in manpage-check rule.
+    e2163f2ed4 docs: Add `nowarn` region option to tables.
+    4e6bc7674e tests: Add clang-analyzer-results to gitignore.
+    55d01136a7 ci: Add jobs to test -std=c99 builds.
+    6af08f4201 tests: Fix order of includes in barrier/id-fpool/mpsc-queue tests.
+    4e475523c6 sflow: Always enable _BSD_SOURCE.
+    b40af61940 compiler.h: Don't use asm and typeof with non-GNU compilers.
     e99e98655b Prepare for 3.2.1.
-    f8d24583ed Set release date for 3.2.0.
-    cb7c6775c5 ovs.tmac: Fix troff warning in versions above groff-1.23.
 
 
-* Tue Aug 15 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-6
-- Merging upstream branch-3.2 [RH git: a3aae4414e]
-    Commit list:
-    958278aa29 connmgr: Count unsent async messages.
-
-
-* Tue Aug 15 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-5
-- Merging upstream branch-3.2 [RH git: c4e60da16f]
-    Commit list:
-    68ff50a9b6 system-traffic.at: Avoid names veth0/veth1 in SRv6 tests.
-
-
-* Mon Aug 14 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-4
-- Merging upstream branch-3.2 [RH git: 683430acb9]
-    Commit list:
-    150b0fb009 dpif-netdev: Fix dpif_netdev_flow_put.
-
-
-* Tue Aug 08 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-3
-- Merging upstream branch-3.2 [RH git: 6292f813b8]
-    Commit list:
-    06c08b9426 cirrus: Update to FreeBSD 13.2.
-    900a680708 ci: Fix OPTS not being passed to OSX builds.
-    2fe6a72a70 ovsdb-tool: Fix json leak while showing clustered log.
-    303dd0130e ovsdb-server: Fix excessive memory usage on DB open. (#2228464)
-    b9f6da3027 tests: Add ovsdb execution cases for set size constraints.
-    23569e3370 ovsdb: relay: Fix handling of XOR updates with size constraints.
-    cfd3c5c695 ovsdb: file: Fix diff application to a default column value.
-    322f59f1d9 ovsdb: file: Fix inability to read diffs that violate type size.
-    cdd5a0a65a ovs-tcpdump: Clear auto-assigned ipv6 address of mirror port.
-    903a281ae0 ofproto-dpif: Fix removal of renamed datapath ports.
-
-
-* Tue Aug 01 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-2
-- redhat: don't try to apply empty patches [RH git: daf7a0eeb9]
-
-
-* Tue Jul 25 2023 Michael Santana <msantana@redhat.com> - 3.2.0-1
-- redhat: Imported Red Hat build files. [RH git: 3cbb10fd27]
+* Fri Aug 25 2023 Flavio Leitner <fbl@redhat.com> - 3.2.0-1
+- redhat: Use official 3.2.0 tarball. [RH git: 14fbd4e97b]
+    Signed-off-by: Flavio Leitner <fbl@redhat.com>
 
 
