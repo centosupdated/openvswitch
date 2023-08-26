@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 103%{?dist}
+Release: 104%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,24 @@ exit 0
 %endif
 
 %changelog
+* Fri Aug 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-104
+- Merging upstream branch-2.17 [RH git: 46e94d6a61]
+    Commit list:
+    123b7aaa7c python: Use build to generate PEP517 compatible archives.
+    41d2e7e9a8 python: Use twine to upload sdist package to pypi.org.
+    66d5562e30 python: Rename build related code to ovs_build_helpers.
+    c880faea8e dpif-netdev: Fix length calculation of netdet_flow_key.
+    8c7aa5f589 doc: Fix description of max_len for controller action.
+    34ff03c3cb docs: Fix rendering of VLAN Comparison Chart.
+    93412e00e7 docs: Run tbl preprocessor in manpage-check rule.
+    6929485d31 docs: Add `nowarn` region option to tables.
+    08b6b83a36 tests: Add clang-analyzer-results to gitignore.
+    c252b1f8a7 ci: Add jobs to test -std=c99 builds.
+    242bb2624c tests: Fix order of includes in barrier/id-fpool/mpsc-queue tests.
+    292eca58c6 sflow: Always enable _BSD_SOURCE.
+    82aa3fb019 compiler.h: Don't use asm and typeof with non-GNU compilers.
+
+
 * Thu Aug 17 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-103
 - Merging upstream branch-2.17 [RH git: 04750e9ad1]
     Commit list:
