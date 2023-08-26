@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 118%{?dist}
+Release: 119%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,16 @@ exit 0
 %endif
 
 %changelog
+* Fri Aug 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-119
+- Merging upstream branch-2.17 [RH git: 8a264107bd]
+    Commit list:
+    123b7aaa7c python: Use build to generate PEP517 compatible archives.
+    41d2e7e9a8 python: Use twine to upload sdist package to pypi.org.
+    66d5562e30 python: Rename build related code to ovs_build_helpers.
+    c880faea8e dpif-netdev: Fix length calculation of netdet_flow_key.
+    8c7aa5f589 doc: Fix description of max_len for controller action.
+
+
 * Fri Aug 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-118
 - Merging upstream branch-2.17 [RH git: 302a65abef]
     Commit list:
