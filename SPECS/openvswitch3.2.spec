@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 3%{?dist}
+Release: 4%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Aug 28 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-4
+- Merging upstream branch-3.2 [RH git: df4af3fd41]
+    Commit list:
+    0df9f974dc netdev-dpdk: Clear IP packet type when no offload is requested. (#2231081)
+
+
 * Fri Aug 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-3
 - Merging upstream branch-3.2 [RH git: 6e99e930b6]
     Commit list:
