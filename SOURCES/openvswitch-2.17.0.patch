@@ -70396,7 +70396,7 @@ index 054dcc9ccf..d63528e69e 100644
  
  ovs-appctl time/warp 1000
 diff --git a/tests/pmd.at b/tests/pmd.at
-index a2f9d34a2a..287a5df15c 100644
+index a2f9d34a2a..d336609a7e 100644
 --- a/tests/pmd.at
 +++ b/tests/pmd.at
 @@ -199,7 +199,7 @@ pmd thread numa_id <cleared> core_id <cleared>:
@@ -70589,7 +70589,7 @@ index a2f9d34a2a..287a5df15c 100644
  
  AT_CHECK([ovs-appctl dpif-netdev/subtable-lookup-prio-set autovalidator 3], [0], [dnl
  Lookup priority change affected 0 dpcls ports and 0 subtables.
-@@ -1162,3 +1193,50 @@ ovs-appctl: ovs-vswitchd: server returned an error
+@@ -1162,3 +1193,54 @@ ovs-appctl: ovs-vswitchd: server returned an error
  
  OVS_VSWITCHD_STOP
  AT_CLEANUP
@@ -70617,17 +70617,21 @@ index a2f9d34a2a..287a5df15c 100644
 +          ovs-ofctl --bundle replace-flows br0 -])
 +AT_CHECK([ovs-appctl revalidator/wait])
 +
++dnl Prevent flows from expiring.
++AT_CHECK([ovs-appctl time/stop])
++
 +AT_CHECK([ovs-appctl netdev-dummy/receive p1 'ipv4(src=10.0.0.1,dst=10.1.0.2,proto=6),tcp(src=1,dst=2)'])
 +OVS_WAIT_UNTIL_EQUAL([ovs-appctl dpctl/dump-flows | sed 's/.*core: [[0-9]]*//' | strip_xout_keep_actions], [
 +recirc_id(0),in_port(1),packet_type(ns=0,id=0),eth_type(0x0800),ipv4(dst=10.1.0.2/255.255.0.0,frag=no), packets:0, bytes:0, used:never, actions:ct(commit)
 +recirc_id(0),in_port(1),packet_type(ns=0,id=0),eth_type(0x0800),ipv4(dst=10.1.2.2/255.255.255.0,frag=no), packets:0, bytes:0, used:0.0s, actions:ct(commit)])
 +
-+dnl Hold the prefix 10.1.2.2/24 by another 10s.
-+AT_CHECK([ovs-appctl netdev-dummy/receive p1 'ipv4(src=10.0.0.1,dst=10.1.2.2,proto=6),tcp(src=1,dst=2)'])
 +dnl Send more 10.1.0.2 to make 10.1.0.0/16 tuple prepend 10.1.2.0/24 tuple in the pvector of subtables.
 +for i in $(seq 0 256); do
 +  AT_CHECK([ovs-appctl netdev-dummy/receive p1 'ipv4(src=10.0.0.1,dst=10.1.0.2,proto=6),tcp(src=1,dst=2)'])
 +done
++
++dnl Warp time enough to trigger subtable optimization.
++AT_CHECK([ovs-appctl time/warp 500 2000], [0], [ignore])
 +
 +AT_CHECK([echo 'table=0,in_port=p1,ip,nw_dst=10.1.0.0/16 actions=p2' | dnl
 +          ovs-ofctl --bundle replace-flows br0 -])
