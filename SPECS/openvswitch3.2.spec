@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 5%{?dist}
+Release: 6%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,14 @@ exit 0
 %endif
 
 %changelog
+* Wed Aug 30 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-6
+- Merging upstream branch-3.2 [RH git: 086d5be77e]
+    Commit list:
+    1d78a3f316 netdev-dpdk: Disable net/tap Tx L4 checksum offloads.
+    8612f8cced tests/mfex: Don't require python cryptography.
+    cf537b2c43 configure: Avoid deprecated AC_PROG_CC_C99 if possible.
+
+
 * Mon Aug 28 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-5
 - Merging upstream branch-3.2 [RH git: a7e43327ab]
     Commit list:
