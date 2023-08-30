@@ -597,7 +597,7 @@ index ee5553f45..3e937910b 100755
          sys.exit(1)
      for line in s.splitlines():
 diff --git a/configure.ac b/configure.ac
-index 9bf896c01..48169c8fd 100644
+index 9bf896c01..f4fb551ae 100644
 --- a/configure.ac
 +++ b/configure.ac
 @@ -13,7 +13,7 @@
@@ -609,6 +609,19 @@ index 9bf896c01..48169c8fd 100644
  AC_CONFIG_SRCDIR([vswitchd/ovs-vswitchd.c])
  AC_CONFIG_MACRO_DIR([m4])
  AC_CONFIG_AUX_DIR([build-aux])
+@@ -21,7 +21,11 @@ AC_CONFIG_HEADERS([config.h])
+ AC_CONFIG_TESTDIR([tests])
+ AM_INIT_AUTOMAKE([tar-pax])
+ 
+-AC_PROG_CC_C99
++# AC_PROG_CC doesn't try enabling C99 in autoconf 2.69 and below, but
++# AC_PROG_CC_C99 is deprecated in newer ones.  In autoconf 2.70+ both
++# will try enabling features up to C11.
++m4_version_prereq([2.70], [AC_PROG_CC], [AC_PROG_CC_C99])
++
+ AM_PROG_CC_C_O
+ AC_PROG_CXX
+ AC_PROG_CPP
 diff --git a/debian/changelog b/debian/changelog
 index a5ad222c4..b2f60255c 100644
 --- a/debian/changelog
