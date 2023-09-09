@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 8%{?dist}
+Release: 10%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,17 @@ exit 0
 %endif
 
 %changelog
+* Sat Sep 09 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-10
+- Merging upstream branch-3.2 [RH git: b964fa5bf0]
+    Commit list:
+    b5c08719e6 netlink-conntrack: Fix partial match of entries with SCTP. (#2228037)
+
+
+* Fri Sep 08 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-9
+- redhat: fix merge script [RH git: 96dd34e20a]
+    Update the script to work with ovs as a subtree and dpdk a submodule
+
+
 * Wed Sep 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-8
 - Merging upstream branch-3.2 [RH git: 2dce31703e]
     Commit list:
