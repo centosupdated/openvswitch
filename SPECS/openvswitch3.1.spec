@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 53%{?dist}
+Release: 54%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -754,6 +754,12 @@ exit 0
 %endif
 
 %changelog
+* Sat Sep 09 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-54
+- Merging upstream branch-3.1 [RH git: 31ed7bcbea]
+    Commit list:
+    8e8131eff7 netlink-conntrack: Fix partial match of entries with SCTP. (#2228037)
+
+
 * Wed Sep 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-53
 - Merging upstream branch-3.1 [RH git: bb3687599b]
     Commit list:
