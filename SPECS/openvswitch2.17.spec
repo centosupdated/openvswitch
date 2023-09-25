@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 121%{?dist}
+Release: 124%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,24 @@ exit 0
 %endif
 
 %changelog
+* Mon Sep 18 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-124
+- Merging upstream branch-2.17 [RH git: 3993da3fa4]
+    Commit list:
+    3c39cfe031 python: idl: Fix last-id update from a monitor reply.
+
+
+* Wed Sep 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-123
+- Merging upstream branch-2.17 [RH git: aeefcc3167]
+    Commit list:
+    a6207b2bce ofproto-dpif-xlate: Fix recirculation with patch port and controller. (#2170920)
+
+
+* Wed Sep 06 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-122
+- Merging upstream branch-2.17 [RH git: ca3687e513]
+    Commit list:
+    a141b62c2f ofproto-dpif-xlate: Don't reinstall removed XC_LEARN rule. (#2213892)
+
+
 * Wed Aug 30 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-121
 - Merging upstream branch-2.17 [RH git: f9dc5dbd23]
     Commit list:
