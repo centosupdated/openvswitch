@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 10%{?dist}
+Release: 17%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -93,7 +93,7 @@ Source101: https://pypi.io/packages/source/P/Pygments/Pygments-%{pygmentsver}.ta
 Source102: https://pypi.io/packages/source/S/Sphinx/Sphinx-%{sphinxver}.tar.gz
 Source103: https://pypi.io/packages/source/p/pyelftools/pyelftools-%{pyelftoolsver}.tar.gz
 
-%define apply_patch %(test -s openvswitch-%{version}.patch && echo 1 || echo 0)
+%define apply_patch %(test -s %{_sourcedir}/openvswitch-%{version}.patch && echo 1 || echo 0)
 
 %if %{apply_patch}
 Patch0:    openvswitch-%{version}.patch
@@ -761,6 +761,46 @@ exit 0
 %endif
 
 %changelog
+* Wed Oct 11 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-17
+- redhat: use rhpkg push instead of git push [RH git: 5bcbc4c7bc]
+
+
+* Wed Oct 11 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-16
+- redhat: fix applying patches [RH git: 78c86345d1]
+
+
+* Tue Oct 10 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-15
+- Merging upstream branch-3.2 [RH git: a8e307cc01]
+    Commit list:
+    0f7907a761 netdev-dpdk: Document rx-steering status options.
+    99fa50391e netdev-dpdk: Update docs for interface info.
+    af98a39f0b netdev-dpdk: Document status options for VF MAC address.
+
+
+* Mon Oct 09 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-14
+- Merging upstream branch-3.2 [RH git: c3521203af]
+    Commit list:
+    6cab4c6f92 netdev-offload-dpdk: Fix flushing of a physdev.
+
+
+* Thu Oct 05 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-13
+- Merging upstream branch-3.2 [RH git: da3d5bd50b]
+    Commit list:
+    a2c01c797b connmgr: Fix ofconn configuration on vswitchd startup.
+
+
+* Mon Sep 25 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-12
+- Merging upstream branch-3.2 [RH git: 0798b67699]
+    Commit list:
+    0d0e95cd2a ovsdb: Fix potential leak when making diff of conditions.
+
+
+* Mon Sep 18 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-11
+- Merging upstream branch-3.2 [RH git: c2edb93a92]
+    Commit list:
+    25f11d058a python: idl: Fix last-id update from a monitor reply.
+
+
 * Sat Sep 09 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-10
 - Merging upstream branch-3.2 [RH git: b964fa5bf0]
     Commit list:
