@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 55%{?dist}
+Release: 58%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -754,6 +754,28 @@ exit 0
 %endif
 
 %changelog
+* Thu Oct 12 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-58
+- redhat: use rhpkg push instead of git push [RH git: 60672fd20d]
+
+
+* Thu Oct 12 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-57
+- treewide: Add `ovs_assert` to check for null pointers. [RH git: aaa7f51420]
+    This patch adds an assortment of `ovs_assert` statements to check for
+    null pointers. We use assertions since it should be impossible for any
+    of these pointers to be NULL.
+    
+    Reviewed-by: Simon Horman <simon.horman@corigine.com>
+    Acked-by: Eelco Chaudron <echaudro@redhat.com>
+    Signed-off-by: James Raphael Tiovalen <jamestiotio@gmail.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+
+
+* Mon Oct 09 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-56
+- Merging upstream branch-3.1 [RH git: 7f4f4b85d5]
+    Commit list:
+    aa130966d1 connmgr: Fix ofconn configuration on vswitchd startup.
+
+
 * Mon Sep 18 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-55
 - Merging upstream branch-3.1 [RH git: e7379c38f3]
     Commit list:
