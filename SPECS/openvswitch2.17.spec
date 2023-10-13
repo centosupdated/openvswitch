@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 112%{?dist}
+Release: 113%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Oct 13 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-113
+- Merging upstream branch-2.17 [RH git: aa85ffacfd]
+    Commit list:
+    be1a8f7ecb conntrack: Remove nat_conn introducing key directionality.
+    f179c7c07f conntrack: simplify cleanup path
+
+
 * Thu Oct 12 2023 Timothy Redaelli <tredaelli@redhat.com> - 2.17.0-112
 - redhat: use rhpkg push instead of git push [RH git: 7b22bbc0dd]
 
