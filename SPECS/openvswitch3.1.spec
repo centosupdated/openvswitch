@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 58%{?dist}
+Release: 59%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -754,6 +754,16 @@ exit 0
 %endif
 
 %changelog
+* Tue Oct 17 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-59
+- Merging upstream branch-3.1 [RH git: 577f88c045]
+    Commit list:
+    086b269551 Prepare for 3.1.4.
+    e8f9125c96 Set release date for 3.1.3.
+    69a0c4010e netdev-dpdk: Update docs for interface info.
+    4fded929a6 netdev-dpdk: Document status options for VF MAC address.
+    3e6f7af3dc netdev-offload-dpdk: Fix flushing of a physdev.
+
+
 * Thu Oct 12 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-58
 - redhat: use rhpkg push instead of git push [RH git: 60672fd20d]
 
