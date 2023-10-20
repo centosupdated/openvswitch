@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 18%{?dist}
+Release: 25%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,38 @@ exit 0
 %endif
 
 %changelog
+* Fri Oct 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-25
+- README.rst: add git submodule update --init [RH git: 17107fb661]
+
+
+* Fri Oct 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-24
+- redhat: fix workaround by using the correct commit on ovs and dpdk [RH git: 4fa319d6fd]
+
+
+* Fri Oct 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-23
+- README.rst add --recurse-submodules to documentation [RH git: 1899b228fd]
+
+
+* Fri Oct 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-22
+- redhat: don't use tag, but commit directly in workaround [RH git: 53927e8262]
+    This is needed since the tag is not accessible in jenkins
+
+
+* Fri Oct 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-21
+- Move redhat/README.rst to root and add a symlink into redhat [RH git: 81c9958b81]
+
+
+* Fri Oct 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-20
+- redhat: add a workaround to be sure the dpdk patch is correctly applied [RH git: 0a4f323ccc]
+    This is needed since dpdk submodule was created on top of dpdk branch
+    22.11 and not on top of v22.11.1.
+    This commit can be reverted on the next ovs packages.
+
+
+* Fri Oct 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-19
+- Convert README.txt to rst [RH git: bb31afa02a]
+
+
 * Tue Oct 17 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-18
 - Merging upstream branch-3.2 [RH git: 40527bedef]
     Commit list:
