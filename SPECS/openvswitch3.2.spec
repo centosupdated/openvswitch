@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 25%{?dist}
+Release: 26%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,14 @@ exit 0
 %endif
 
 %changelog
+* Fri Oct 20 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-26
+- Merging upstream branch-3.2 [RH git: 7ed9e7e0ff]
+    Commit list:
+    f344aa0b52 tc: Improve logging of mismatched actions.
+    159e214c3e ofproto-dpif-upcall: Pause revalidators when purging.
+    40b55d2e90 db-ctl-base: Fix memory leak of db commands.
+
+
 * Fri Oct 20 2023 Timothy Redaelli <tredaelli@redhat.com> - 3.2.0-25
 - README.rst: add git submodule update --init [RH git: 17107fb661]
 
