@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 30%{?dist}
+Release: 31%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,15 @@ exit 0
 %endif
 
 %changelog
+* Tue Oct 31 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-31
+- Merging upstream branch-3.2 [RH git: d76eaaa84f]
+    Commit list:
+    1b0c75320d netdev-offload: Fix Clang's static analyzer 'Division by zero' warnings.
+    3919e61a74 ofp-table: Fix count_common_prefix_run() function.
+    07e3598da4 vswitch.xml: Add entry for dpdkvhostuser userspace-tso.
+    afc9bad24f vswitch.xml: Add dpdkvhostuser group status.
+
+
 * Fri Oct 27 2023 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-30
 - Merging upstream branch-3.2 [RH git: 26d7eed996]
     Commit list:
