@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 135%{?dist}
+Release: 136%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,18 @@ exit 0
 %endif
 
 %changelog
+* Wed Nov 01 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-136
+- Merging upstream branch-2.17 [RH git: 83fa49d2bf]
+    Commit list:
+    8313ebbb33 flake8: Fix E721 check failures.
+    f73208151a build-aux: Enable flake8 checks for python extraction scripts.
+    8b6a8fcb0a build-aux/extract-ofp-msgs: Fix flake8 and syntax errors.
+    80e922644f build-aux/extract-ofp-fields: Fix flake8 and syntax errors.
+    1508e7abce build-aux/extract-ofp-errors: Fix flake8 and syntax errors.
+    98fc48e4dc build-aux/extract-ofp-actions: Fix flake8 and syntax errors.
+    d52231171e automake: Move build-aux EXTRA_DIST updates to their own file.
+
+
 * Tue Oct 31 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-135
 - Merging upstream branch-2.17 [RH git: b6b48e1eb4]
     Commit list:
