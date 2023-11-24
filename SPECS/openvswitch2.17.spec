@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 136%{?dist}
+Release: 137%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 24 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-137
+- Merging upstream branch-2.17 [RH git: b3a98e2a19]
+    Commit list:
+    1d3609a489 mcast-snooping: Flush flood and report ports when deleting interfaces.
+    df101fe1ea mcast-snooping: Test per port explicit flooding.
+
+
 * Wed Nov 01 2023 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-136
 - Merging upstream branch-2.17 [RH git: 83fa49d2bf]
     Commit list:
