@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 2%{?dist}
+Release: 14%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -767,6 +767,96 @@ exit 0
 %endif
 
 %changelog
+* Mon Apr 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-14
+- Merging upstream branch-3.3 [RH git: fd340e5b9e]
+    Commit list:
+    a6c3b5202c netdev-dpdk: Fix possible memory leak configuring VF MAC address.
+
+
+* Tue Apr 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-13
+- Merging upstream branch-3.3 [RH git: 2914158441]
+    Commit list:
+    42e685916e ovsdb: raft: Fix probe intervals after install snapshot request.
+    1c44cb5963 ovsdb: raft: Fix inability to join a cluster with a large database.
+    5966c22b85 rhel/systemd: Set ovsdb-server timeout to 5 minutes.
+
+
+* Thu Apr 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-12
+- Merging upstream branch-3.3 [RH git: 9b5e829705]
+    Commit list:
+    f19448b861 github: Update python to 3.12.
+    b705fb8dd2 ovsdb-dot: Fix flake8 issues.
+    1ac823cb03 ovsdb-doc: Fix syntax warning with Python 3.12 and flake8 issues.
+
+
+* Wed Apr 10 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-11
+- Merging upstream branch-3.3 [RH git: 7956e878a6]
+    Commit list:
+    7e99dbd8a0 python: Remove hacking dependency and use recent flake8.
+    41055da769 cirrus: Update to FreeBSD 13.3.
+    6448c1b697 vlog: Log stack trace on vlog_abort.
+
+
+* Tue Apr 09 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-10
+- Merging upstream branch-3.3 [RH git: 41fe6a6437]
+    Commit list:
+    a6852319b4 tests: Fix compatibility issue with Python 3.13 in vlog.at.
+
+
+* Fri Apr 05 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-9
+- Merging upstream branch-3.3 [RH git: 3b2958ef7b]
+    Commit list:
+    775507fe91 ofproto-dpif-upcall: Fix ukey installation failure logs and counters.
+
+
+* Wed Apr 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-8
+- Merging upstream branch-3.3 [RH git: 69817f7024]
+    Commit list:
+    b26baf873e conntrack: Do not use icmp reverse helper for icmpv6.
+    b9f28c5862 conntrack: Fix SNAT with exhaustion system test.
+
+
+* Wed Mar 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-7
+- Merging upstream branch-3.3 [RH git: 1a2a88672e]
+    Commit list:
+    43db937876 ovsdb: raft: Fix inability to join after leadership change round trip.
+    2a2f162b57 ovsdb: raft: Fix assertion when 1-node cluster looses leadership.
+    a174a5ab8b ovsdb: raft: Fix permanent joining state on a cluster member.
+    5eac230f22 ovsdb: raft: Fix time intervals for multitasking while joining.
+    99fe661f04 ovsdb: raft: Avoid transferring leadership to unavailable servers.
+
+
+* Wed Mar 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-6
+- Merging upstream branch-3.3 [RH git: 918ba37710]
+    Commit list:
+    c560f6ca32 ofproto-dpif-xlate: Fix continuations with associated metering.
+
+
+* Fri Mar 22 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-5
+- Merging upstream branch-3.3 [RH git: 53f3f1b833]
+    Commit list:
+    1c1f173ce8 dpif-netdev: Fix crash due to tunnel offloading on recirculation.
+    feb0fefd8d netdev-dpdk: Disable outer UDP checksum offload for ice/i40e driver.
+    3280d95c42 ovs-monitor-ipsec: LibreSwan autodetect paths. (#1975039)
+    4fedcae6ee route-table: Avoid routes from non-standard routing tables.
+    9f39cd4a11 ovs-tcpdump: Fix cleanup mirror failed with twice fatal signals.
+
+
+* Tue Mar 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-4
+- Merging upstream branch-3.3 [RH git: e9ada703c5]
+    Commit list:
+    7fa40643e7 ofproto-dpif: Fix tunnel with different name del/add failure.
+    04dc9d117a ofpbuf: Prevent undefined behavior in ofpbuf_clone.
+
+
+* Sat Mar 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-3
+- Merging upstream branch-3.3 [RH git: 742462843f]
+    Commit list:
+    667c9eb2b0 netdev-dpdk: Fix tunnel type check during Tx offload preparation.
+    332300c360 netdev-dpdk: Fix TCP check during Tx offload preparation.
+    e7778b3716 netdev-dpdk: Clear inner packet marks if no inner offloads requested.
+
+
 * Wed Mar 13 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-2
 - Merging upstream branch-3.3 [RH git: ed97fb253e]
     Commit list:
