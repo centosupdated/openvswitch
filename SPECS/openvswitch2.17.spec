@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 147%{?dist}
+Release: 148%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,14 @@ exit 0
 %endif
 
 %changelog
+* Tue Apr 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-148
+- Merging upstream branch-2.17 [RH git: 30aa1c5a97]
+    Commit list:
+    755b66f68e sparse: Add immintrin.h header.
+    c029de2482 tc: Fix -Wgnu-variable-sized-type-not-at-end warning with Clang 18.
+    0efdca5d34 tests: Fix build failure with Clang 18 due to -Wformat-truncation.
+
+
 * Wed Apr 24 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-147
 - Merging upstream branch-2.17 [RH git: 82345a570a]
     Commit list:
