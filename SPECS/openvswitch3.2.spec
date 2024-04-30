@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 63%{?dist}
+Release: 74%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,82 @@ exit 0
 %endif
 
 %changelog
+* Mon Apr 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-74
+- Merging upstream branch-3.2 [RH git: f695da9bb6]
+    Commit list:
+    4e4463ca55 netdev-dpdk: Fix possible memory leak configuring VF MAC address.
+
+
+* Tue Apr 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-73
+- Merging upstream branch-3.2 [RH git: b8c1fee0b4]
+    Commit list:
+    f0ccdfc0b3 ovsdb: raft: Fix probe intervals after install snapshot request.
+    f34dba2f50 ovsdb: raft: Fix inability to join a cluster with a large database.
+    8d638257c7 rhel/systemd: Set ovsdb-server timeout to 5 minutes.
+
+
+* Thu Apr 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-72
+- Merging upstream branch-3.2 [RH git: b99645bc10]
+    Commit list:
+    c88a35fc29 github: Update python to 3.12.
+    d41d6c16d5 ovsdb-dot: Fix flake8 issues.
+    c494d7c3f0 ovsdb-doc: Fix syntax warning with Python 3.12 and flake8 issues.
+
+
+* Wed Apr 10 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-71
+- Merging upstream branch-3.2 [RH git: 58bf710200]
+    Commit list:
+    bddcf4b123 python: Remove hacking dependency and use recent flake8.
+    a23eb15ab9 cirrus: Update to FreeBSD 13.3.
+
+
+* Tue Apr 09 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-70
+- Merging upstream branch-3.2 [RH git: 2dd9378db9]
+    Commit list:
+    fdc450427c tests: Fix compatibility issue with Python 3.13 in vlog.at.
+
+
+* Fri Apr 05 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-69
+- Merging upstream branch-3.2 [RH git: 32791e9658]
+    Commit list:
+    72ee47fd73 ofproto-dpif-upcall: Fix ukey installation failure logs and counters.
+
+
+* Wed Apr 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-68
+- Merging upstream branch-3.2 [RH git: 7d6abcedc9]
+    Commit list:
+    247ad83e57 conntrack: Do not use icmp reverse helper for icmpv6.
+    97a3e47d7b conntrack: Fix SNAT with exhaustion system test.
+
+
+* Wed Mar 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-67
+- Merging upstream branch-3.2 [RH git: 5943abcb94]
+    Commit list:
+    780b62535f ovsdb: raft: Fix inability to join after leadership change round trip.
+    406d24c199 ovsdb: raft: Fix permanent joining state on a cluster member.
+    cd562af3cc ovsdb: raft: Avoid transferring leadership to unavailable servers.
+
+
+* Wed Mar 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-66
+- Merging upstream branch-3.2 [RH git: 2ef6f5cf5b]
+    Commit list:
+    9719f64a34 ofproto-dpif-xlate: Fix continuations with associated metering.
+
+
+* Fri Mar 22 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-65
+- Merging upstream branch-3.2 [RH git: 33d7b0a2ea]
+    Commit list:
+    03d732cc2e ovs-monitor-ipsec: LibreSwan autodetect paths. (#1975039)
+    dcaae4808f route-table: Avoid routes from non-standard routing tables.
+
+
+* Tue Mar 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-64
+- Merging upstream branch-3.2 [RH git: 4999e2c949]
+    Commit list:
+    2ecb466f86 ofproto-dpif: Fix tunnel with different name del/add failure.
+    f64f9a7cc9 ofpbuf: Prevent undefined behavior in ofpbuf_clone.
+
+
 * Tue Mar 12 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-63
 - Merging upstream branch-3.2 [RH git: 31cd5f6845]
     Commit list:
