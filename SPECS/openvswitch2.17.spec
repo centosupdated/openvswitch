@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 163%{?dist}
+Release: 165%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,20 @@ exit 0
 %endif
 
 %changelog
+* Wed Apr 24 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-165
+- Merging upstream branch-2.17 [RH git: 838851db38]
+    Commit list:
+    b2e1911039 netdev-dpdk: Fix possible memory leak configuring VF MAC address.
+
+
+* Tue Apr 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-164
+- Merging upstream branch-2.17 [RH git: f12e5b0242]
+    Commit list:
+    091961542a ovsdb: raft: Fix probe intervals after install snapshot request.
+    15720a3e24 ovsdb: raft: Fix inability to join a cluster with a large database.
+    856cf68bca rhel/systemd: Set ovsdb-server timeout to 5 minutes.
+
+
 * Thu Apr 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-163
 - Merging upstream branch-2.17 [RH git: 8ddde31ed4]
     Commit list:
