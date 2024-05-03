@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 75%{?dist}
+Release: 76%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,14 @@ exit 0
 %endif
 
 %changelog
+* Fri May 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-76
+- Merging upstream branch-3.2 [RH git: 242679aa6d]
+    Commit list:
+    a38ff0a233 ofproto-dpif-trace: Fix access to an out-of-scope stack memory.
+    34b4675aa6 hash, jhash: Fix unaligned access to the hash remainder.
+    389a8df2fa sparse: Add additional define for sparse on GCC >= 14.
+
+
 * Tue Apr 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-75
 - Merging upstream branch-3.2 [RH git: d38df1262f]
     Commit list:
