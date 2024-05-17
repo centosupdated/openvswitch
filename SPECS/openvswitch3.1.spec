@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 117%{?dist}
+Release: 118%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,14 @@ exit 0
 %endif
 
 %changelog
+* Fri May 17 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-118
+- Merging upstream branch-3.1 [RH git: 25f77949cb]
+    Commit list:
+    7694dfacb8 compiler: Fix errors in Clang 17 ubsan checks.
+    490b5fa359 table: Fix freeing global variable.
+    faf1751557 vlog: Destroy async_append first then close log_fd.
+
+
 * Tue May 14 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-117
 - Merging upstream branch-3.1 [RH git: 0738b9f80e]
     Commit list:
