@@ -10419,6 +10419,15 @@ diff --git a/python/build/soutil.py b/python/ovs_build_helpers/soutil.py
 similarity index 100%
 rename from python/build/soutil.py
 rename to python/ovs_build_helpers/soutil.py
+diff --git a/python/test_requirements.txt b/python/test_requirements.txt
+index 6aaee13e3f..6e96ce50b3 100644
+--- a/python/test_requirements.txt
++++ b/python/test_requirements.txt
+@@ -1,3 +1,4 @@
++packaging
+ pytest
+ netaddr
+ pyparsing
 diff --git a/rhel/usr_lib_systemd_system_ovsdb-server.service b/rhel/usr_lib_systemd_system_ovsdb-server.service
 index 49dc06e38c..558632320c 100644
 --- a/rhel/usr_lib_systemd_system_ovsdb-server.service
@@ -10440,6 +10449,53 @@ index 83b1cb3b48..3a8c459756 100644
  /idltest.c
  /idltest.h
  /idltest.ovsidl
+diff --git a/tests/atlocal.in b/tests/atlocal.in
+index e02248f6f8..c35c394eda 100644
+--- a/tests/atlocal.in
++++ b/tests/atlocal.in
+@@ -243,18 +243,35 @@ export UBSAN_OPTIONS
+ REQUIREMENT_PATH=$abs_top_srcdir/python/test_requirements.txt $PYTHON3 -c '
+ import os
+ import pathlib
+-import pkg_resources
+ import sys
+ 
++PACKAGING = True
++try:
++    from packaging import requirements
++    from importlib import metadata
++except ModuleNotFoundError:
++    PACKAGING = False
++    import pkg_resources
++
+ with pathlib.Path(os.path.join(os.getenv("REQUIREMENT_PATH"))).open() as reqs:
+-    for req in pkg_resources.parse_requirements(reqs):
+-        try:
+-            pkg_resources.require(str(req))
+-        except pkg_resources.DistributionNotFound:
+-            sys.exit(2)
++    if PACKAGING:
++        for req in reqs.readlines():
++            try:
++                r = requirements.Requirement(req.strip())
++                if metadata.version(r.name) not in r.specifier:
++                    raise metadata.PackageNotFoundError
++            except metadata.PackageNotFoundError:
++                sys.exit(2)
++    else:
++        for req in pkg_resources.parse_requirements(reqs):
++            try:
++                pkg_resources.require(str(req))
++            except pkg_resources.DistributionNotFound:
++                sys.exit(2)
+ '
+ case $? in
+     0) HAVE_PYTEST=yes ;;
+     2) HAVE_PYTEST=no ;;
+-    *) echo "$0: unexpected error probing Python unit test requirements" >&2 ;;
++    *) HAVE_PYTEST=no
++       echo "$0: unexpected error probing Python unit test requirements" >&2 ;;
+ esac
 diff --git a/tests/automake.mk b/tests/automake.mk
 index c8de3fe28d..e39453cd14 100644
 --- a/tests/automake.mk
