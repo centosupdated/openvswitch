@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 111%{?dist}
+Release: 112%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -754,6 +754,13 @@ exit 0
 %endif
 
 %changelog
+* Tue May 28 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-112
+- Merging upstream branch-3.1 [RH git: 5a2eb3a41e]
+    Commit list:
+    6767ac6c6c socket: Fix uninitialized values in inet_parse_ functions.
+    0ab3811f6a dpctl: Fix uninitialized value when deleting flows.
+
+
 * Thu May 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-111
 - Merging upstream branch-3.1 [RH git: 8dcf26eb16]
     Commit list:
