@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 80%{?dist}
+Release: 81%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,15 @@ exit 0
 %endif
 
 %changelog
+* Tue May 28 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-81
+- Merging upstream branch-3.2 [RH git: 11e849f164]
+    Commit list:
+    6f955620fa netdev-linux: Initialize link speed in error conditions.
+    1bdf7628d6 socket: Fix uninitialized values in inet_parse_ functions.
+    1c793d6ce4 dpctl: Fix uninitialized value when deleting flows.
+    ba14f51e3c netdev-native-tnl: Fix use of uninitialized offset on SRv6 header pop.
+
+
 * Thu May 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-80
 - Merging upstream branch-3.2 [RH git: 5da09bcf5e]
     Commit list:
