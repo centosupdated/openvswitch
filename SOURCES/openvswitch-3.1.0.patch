@@ -3140,7 +3140,7 @@ index 134496ef3f..3a8068b12c 100644
      invalidate_cache(ctx);
  }
 diff --git a/lib/dpctl.c b/lib/dpctl.c
-index d12d9b8a5e..41b23d8aeb 100644
+index d12d9b8a5e..e9110462d2 100644
 --- a/lib/dpctl.c
 +++ b/lib/dpctl.c
 @@ -673,7 +673,7 @@ show_dpif(struct dpif *dpif, struct dpctl_params *dpctl_p)
@@ -3152,7 +3152,32 @@ index d12d9b8a5e..41b23d8aeb 100644
              continue;
          }
  
-@@ -1713,10 +1713,16 @@ dpctl_flush_conntrack(int argc, const char *argv[],
+@@ -1343,19 +1343,17 @@ static int
+ dpctl_del_flow_dpif(struct dpif *dpif, const char *key_s,
+                     struct dpctl_params *dpctl_p)
+ {
++    struct dpif_port_dump port_dump;
+     struct dpif_flow_stats stats;
++    bool ufid_generated = false;
+     struct dpif_port dpif_port;
+-    struct dpif_port_dump port_dump;
+-    struct ofpbuf key;
++    bool ufid_present = false;
++    struct simap port_names;
+     struct ofpbuf mask; /* To be ignored. */
+-
++    struct ofpbuf key;
+     ovs_u128 ufid;
+-    bool ufid_generated;
+-    bool ufid_present;
+-    struct simap port_names;
+     int n, error;
+ 
+-    ufid_present = false;
+     n = odp_ufid_from_string(key_s, &ufid);
+     if (n < 0) {
+         dpctl_error(dpctl_p, -n, "parsing flow ufid");
+@@ -1713,10 +1711,16 @@ dpctl_flush_conntrack(int argc, const char *argv[],
      uint16_t zone, *pzone = NULL;
      int error;
      int args = argc - 1;
@@ -3171,7 +3196,7 @@ index d12d9b8a5e..41b23d8aeb 100644
              ds_put_cstr(&ds, "failed to parse zone");
              error = EINVAL;
              goto error;
-@@ -1744,7 +1750,7 @@ dpctl_flush_conntrack(int argc, const char *argv[],
+@@ -1744,7 +1748,7 @@ dpctl_flush_conntrack(int argc, const char *argv[],
      }
  
      /* Report error if there is more than one unparsed argument. */
@@ -3180,7 +3205,7 @@ index d12d9b8a5e..41b23d8aeb 100644
          ds_put_cstr(&ds, "invalid arguments");
          error = EINVAL;
          goto error;
-@@ -2196,7 +2202,7 @@ parse_ct_limit_zones(const char *argv, struct ovs_list *zone_limits,
+@@ -2196,7 +2200,7 @@ parse_ct_limit_zones(const char *argv, struct ovs_list *zone_limits,
      argcopy = xstrdup(argv + 5);
      next_zone = strtok_r(argcopy, ",", &save_ptr);
  
@@ -3189,7 +3214,7 @@ index d12d9b8a5e..41b23d8aeb 100644
          if (ovs_scan(next_zone, "%"SCNu16, &zone)) {
              ct_dpif_push_zone_limit(zone_limits, zone, 0, 0);
          } else {
-@@ -2204,7 +2210,8 @@ parse_ct_limit_zones(const char *argv, struct ovs_list *zone_limits,
+@@ -2204,7 +2208,8 @@ parse_ct_limit_zones(const char *argv, struct ovs_list *zone_limits,
              free(argcopy);
              return EINVAL;
          }
@@ -6085,6 +6110,36 @@ index 2fe6c540a7..d1d2ae6f20 100644
  void smap_replace(struct smap *, const char *, const char *);
  void smap_replace_nocopy(struct smap *, const char *, char *);
  
+diff --git a/lib/socket-util.c b/lib/socket-util.c
+index 3eb3a3816b..b3f541b6db 100644
+--- a/lib/socket-util.c
++++ b/lib/socket-util.c
+@@ -546,9 +546,15 @@ inet_parse_active(const char *target_, int default_port,
+     if (!host) {
+         VLOG_ERR("%s: host must be specified", target_);
+         ok = false;
++        if (dns_failure) {
++            *dns_failure = false;
++        }
+     } else if (!port && default_port < 0) {
+         VLOG_ERR("%s: port must be specified", target_);
+         ok = false;
++        if (dns_failure) {
++            *dns_failure = false;
++        }
+     } else {
+         ok = parse_sockaddr_components(ss, host, port, default_port,
+                                        target_, resolve_host, dns_failure);
+@@ -671,6 +677,9 @@ inet_parse_passive(const char *target_, int default_port,
+     if (!port && default_port < 0) {
+         VLOG_ERR("%s: port must be specified", target_);
+         ok = false;
++        if (dns_failure) {
++            *dns_failure = false;
++        }
+     } else {
+         ok = parse_sockaddr_components(ss, host, port, default_port,
+                                        target_, resolve_host, dns_failure);
 diff --git a/lib/stream-ssl.c b/lib/stream-ssl.c
 index 62da9febb6..86747e58ba 100644
 --- a/lib/stream-ssl.c
