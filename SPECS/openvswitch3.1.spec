@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 121%{?dist}
+Release: 122%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,13 @@ exit 0
 %endif
 
 %changelog
+* Mon Jun 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-122
+- Merging upstream branch-3.1 [RH git: 37c97dd8d1]
+    Commit list:
+    456a1b19ac odp-execute: Fix AVX checksum calculation.
+    851e12f564 ovs-ofctl: Implement compose-packet --bare.
+
+
 * Thu May 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-121
 - Merging upstream branch-3.1 [RH git: 456d22059a]
     Commit list:
