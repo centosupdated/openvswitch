@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 84%{?dist}
+Release: 85%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -761,6 +761,16 @@ exit 0
 %endif
 
 %changelog
+* Wed Jun 05 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-85
+- Merging upstream branch-3.2 [RH git: 96ddb6c5de]
+    Commit list:
+    75cf68eabf nsh: Add support to compose-packet and use it in system tests.
+    b206321337 tests: Convert ND, MPLS and CT sendpkt tests to compose-packet.
+    588bc4092a tests: sendpkt: Allow different input formats.
+    371f9f725f ipf: Handle common case of ipf defragmentation.
+    b7699f0bdd ipf: Only add fragments to batch of same dl_type.
+
+
 * Mon Jun 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-84
 - Merging upstream branch-3.2 [RH git: 2b0f80027c]
     Commit list:
