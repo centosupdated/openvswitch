@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 174%{?dist}
+Release: 175%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Jun 07 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-175
+- Merging upstream branch-2.17 [RH git: de853f64c1]
+    Commit list:
+    f050ccc006 python: idl: Fix index not being updated on row modification.
+
+
 * Wed Jun 05 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-174
 - Merging upstream branch-2.17 [RH git: 3451661437]
     Commit list:
