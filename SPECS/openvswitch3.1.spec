@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 116%{?dist}
+Release: 117%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -754,6 +754,15 @@ exit 0
 %endif
 
 %changelog
+* Fri Jun 07 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-117
+- Merging upstream branch-3.1 [RH git: be9768a7ec]
+    Commit list:
+    a8cbe50c2b python: ovs: flow: Fix nested check_pkt_len acts.
+    b00be11dc1 python: idl: Fix index not being updated on row modification.
+    5527145791 python: ovsdb-idl: Convert new_uuid insert() arg to UUID.
+    9d7867bcba python: ovsdb-idl: Make IndexedRows mirror hmap.
+
+
 * Wed Jun 05 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-116
 - Merging upstream branch-3.1 [RH git: bc729227ad]
     Commit list:
