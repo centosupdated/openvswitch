@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 27%{?dist}
+Release: 28%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -767,6 +767,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Jun 07 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-28
+- Merging upstream branch-3.3 [RH git: e5ee6d743e]
+    Commit list:
+    479dd96e18 ci: Restore vhost-user unit tests in check-dpdk.
+    cc99622485 system-dpdk: Fix socket conflict when starting testpmd.
+
+
 * Thu Jun 06 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-27
 - Merging upstream branch-3.3 [RH git: 63995fdae6]
     Commit list:
