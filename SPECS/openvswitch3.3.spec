@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 26%{?dist}
+Release: 27%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -767,6 +767,17 @@ exit 0
 %endif
 
 %changelog
+* Thu Jun 06 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-27
+- Merging upstream branch-3.3 [RH git: 63995fdae6]
+    Commit list:
+    5bb95ad089 netdev-dpdk: Refactor tunnel checksum offloading.
+    a9248871af netdev-dpdk: Use guest TSO segmentation size hint.
+    55d2e6d3dc netdev-dpdk: Refactor TSO request code.
+    2fe3ab83ab netdev-dpdk: Fix inner checksum when outer is not supported.
+    537a6bcda7 netdev-dpdk: Disable outer UDP checksum for net/iavf.
+    2e03f5567c netdev-dpdk: Fallback to non tunnel checksum offloading.
+
+
 * Wed Jun 05 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-26
 - Merging upstream branch-3.3 [RH git: 00e3d428c5]
     Commit list:
