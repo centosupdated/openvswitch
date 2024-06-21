@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 31%{?dist}
+Release: 32%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -767,6 +767,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Jun 21 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-32
+- Merging upstream branch-3.3 [RH git: ecd756e0cf]
+    Commit list:
+    dd1aea7f8b ofp-prop: Fix unaligned 128 bit access.
+
+
 * Wed Jun 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-31
 - Merging upstream branch-3.3 [RH git: 92e783ebee]
     Commit list:
