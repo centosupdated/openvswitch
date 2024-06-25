@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 32%{?dist}
+Release: 33%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -767,6 +767,13 @@ exit 0
 %endif
 
 %changelog
+* Tue Jun 25 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-33
+- Merging upstream branch-3.3 [RH git: 3ecc0a5b13]
+    Commit list:
+    2393305d96 odp-execute: Check IPv4 checksum offload flag in AVX.
+    0aec0c2cc0 odp-execute: Set IPv6 traffic class in AVX implementation.
+
+
 * Fri Jun 21 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-32
 - Merging upstream branch-3.3 [RH git: ecd756e0cf]
     Commit list:
