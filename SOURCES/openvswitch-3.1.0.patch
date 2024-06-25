@@ -5791,7 +5791,7 @@ index 80da20d9f0..5cb1fc89ae 100644
      if (retval < 0) {
          retval = -retval;
 diff --git a/lib/odp-execute-avx512.c b/lib/odp-execute-avx512.c
-index c28461ec1a..0bf8cdf259 100644
+index c28461ec1a..d367130fdb 100644
 --- a/lib/odp-execute-avx512.c
 +++ b/lib/odp-execute-avx512.c
 @@ -357,6 +357,8 @@ avx512_get_delta(__m256i old_header, __m256i new_header)
@@ -5813,6 +5813,21 @@ index c28461ec1a..0bf8cdf259 100644
      v_delta = _mm256_hadd_epi32(v_delta, v_zeros);
      v_delta = _mm256_hadd_epi16(v_delta, v_zeros);
  
+@@ -699,6 +704,14 @@ action_avx512_set_ipv6(struct dp_packet_batch *batch, const struct nlattr *a)
+         }
+         /* Write back the modified IPv6 addresses. */
+         _mm512_mask_storeu_epi64((void *) nh, 0x1F, v_new_hdr);
++
++        /* Scalar method for setting IPv6 tclass field. */
++        if (key->ipv6_tclass) {
++            uint8_t old_tc = ntohl(get_16aligned_be32(&nh->ip6_flow)) >> 20;
++            uint8_t key_tc = key->ipv6_tclass | (old_tc & ~mask->ipv6_tclass);
++
++            packet_set_ipv6_tc(&nh->ip6_flow, key_tc);
++        }
+     }
+ }
+ #endif /* HAVE_AVX512VBMI */
 diff --git a/lib/odp-util.c b/lib/odp-util.c
 index 5fc312f8c0..fa353eab5c 100644
 --- a/lib/odp-util.c
@@ -6115,6 +6130,31 @@ index b9eb0928df..d2455fc977 100644
  #ifdef __cplusplus
  }
  #endif
+diff --git a/lib/packets.c b/lib/packets.c
+index 06f516cb1a..5640a2485c 100644
+--- a/lib/packets.c
++++ b/lib/packets.c
+@@ -1282,7 +1282,7 @@ packet_set_ipv6_flow_label(ovs_16aligned_be32 *flow_label, ovs_be32 flow_key)
+     put_16aligned_be32(flow_label, new_label);
+ }
+ 
+-static void
++void
+ packet_set_ipv6_tc(ovs_16aligned_be32 *flow_label, uint8_t tc)
+ {
+     ovs_be32 old_label = get_16aligned_be32(flow_label);
+diff --git a/lib/packets.h b/lib/packets.h
+index 8626aac8d5..1fcc7b0920 100644
+--- a/lib/packets.h
++++ b/lib/packets.h
+@@ -1598,6 +1598,7 @@ void packet_set_ipv6_addr(struct dp_packet *packet, uint8_t proto,
+                           ovs_16aligned_be32 addr[4],
+                           const struct in6_addr *new_addr,
+                           bool recalculate_csum);
++void packet_set_ipv6_tc(ovs_16aligned_be32 *flow_label, uint8_t tc);
+ void packet_set_tcp_port(struct dp_packet *, ovs_be16 src, ovs_be16 dst);
+ void packet_set_udp_port(struct dp_packet *, ovs_be16 src, ovs_be16 dst);
+ void packet_set_sctp_port(struct dp_packet *, ovs_be16 src, ovs_be16 dst);
 diff --git a/lib/route-table.c b/lib/route-table.c
 index ac82cf262f..6df7237e10 100644
 --- a/lib/route-table.c
