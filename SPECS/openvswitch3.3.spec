@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 35%{?dist}
+Release: 36%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -767,6 +767,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Jul 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-36
+- Merging upstream branch-3.3 [RH git: eb0ad890f2]
+    Commit list:
+    a3722ab1f7 ovs-monitor-ipsec: LibreSwan v5 support.
+    bd18a13732 ovs-monitor-ipsec: LibreSwan autodetect version.
+
+
 * Tue Jul 02 2024 Michael Santana <msantana@redhat.com> - 3.3.0-35
 - netdev-offload-tc: Reserve lower tc prio for vlan ethertype. [RH git: c2202ea6e8]
     The cited commit reserved lower tc priorities for IP ethertypes in order
