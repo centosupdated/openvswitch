@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 34%{?dist}
+Release: 35%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -767,6 +767,21 @@ exit 0
 %endif
 
 %changelog
+* Tue Jul 02 2024 Michael Santana <msantana@redhat.com> - 3.3.0-35
+- netdev-offload-tc: Reserve lower tc prio for vlan ethertype. [RH git: c2202ea6e8]
+    The cited commit reserved lower tc priorities for IP ethertypes in order
+    to give IP traffic higher priority than other management traffic.
+    In case of of vlan encap traffic, IP traffic will still get lower
+    priority.
+    
+    Fix it by also reserving low priority tc prio for vlan.
+    
+    Fixes: c230c7579c14 ("netdev-offload-tc: Reserve lower tc prios for ip ethertypes")
+    Signed-off-by: Maor Dickman <maord@nvidia.com>
+    Acked-by: Roi Dayan <roid@nvidia.com>
+    Signed-off-by: Simon Horman <horms@ovn.org>
+
+
 * Tue Jul 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-34
 - Merging upstream branch-3.3 [RH git: c09d2d60bb]
     Commit list:

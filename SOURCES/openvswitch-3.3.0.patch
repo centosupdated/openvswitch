@@ -1535,6 +1535,19 @@ index dee9ab344e..0f9f07f44b 100644
      dp_packet_reset_packet(packet, hlen);
  
      return packet;
+diff --git a/lib/netdev-offload-tc.c b/lib/netdev-offload-tc.c
+index 921d523177..3be1c08d24 100644
+--- a/lib/netdev-offload-tc.c
++++ b/lib/netdev-offload-tc.c
+@@ -400,6 +400,8 @@ get_next_available_prio(ovs_be16 protocol)
+             return TC_RESERVED_PRIORITY_IPV4;
+         } else if (protocol == htons(ETH_P_IPV6)) {
+             return TC_RESERVED_PRIORITY_IPV6;
++        } else if (protocol == htons(ETH_P_8021Q)) {
++            return TC_RESERVED_PRIORITY_VLAN;
+         }
+     }
+ 
 diff --git a/lib/netlink-protocol.h b/lib/netlink-protocol.h
 index 6eaa7035a4..e4bb28ac9f 100644
 --- a/lib/netlink-protocol.h
@@ -2056,6 +2069,18 @@ index e9bcae4e4b..e55ba3b1bb 100644
                           flower->csum_update_flags ? TC_ACT_PIPE : action_pc);
  
      return 0;
+diff --git a/lib/tc.h b/lib/tc.h
+index fdbcf4b7cb..8442c8d8b8 100644
+--- a/lib/tc.h
++++ b/lib/tc.h
+@@ -51,6 +51,7 @@ enum tc_flower_reserved_prio {
+     TC_RESERVED_PRIORITY_POLICE,
+     TC_RESERVED_PRIORITY_IPV4,
+     TC_RESERVED_PRIORITY_IPV6,
++    TC_RESERVED_PRIORITY_VLAN,
+     __TC_RESERVED_PRIORITY_MAX
+ };
+ #define TC_RESERVED_PRIORITY_MAX (__TC_RESERVED_PRIORITY_MAX -1)
 diff --git a/lib/vlog.c b/lib/vlog.c
 index b2653142f3..59b524b097 100644
 --- a/lib/vlog.c
