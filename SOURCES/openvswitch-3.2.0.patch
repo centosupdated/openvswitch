@@ -2773,9 +2773,19 @@ index 5d2635946d..3a8068b12c 100644
          }
  
 diff --git a/lib/dpctl.c b/lib/dpctl.c
-index 79b82a1767..b0ee5734f4 100644
+index 79b82a1767..a63169b177 100644
 --- a/lib/dpctl.c
 +++ b/lib/dpctl.c
+@@ -726,8 +726,8 @@ show_dpif(struct dpif *dpif, struct dpctl_params *dpctl_p)
+                 continue;
+             }
+             error = netdev_get_stats(netdev, &s);
++            netdev_close(netdev);
+             if (!error) {
+-                netdev_close(netdev);
+                 print_stat(dpctl_p, "    RX packets:", s.rx_packets);
+                 print_stat(dpctl_p, " errors:", s.rx_errors);
+                 print_stat(dpctl_p, " dropped:", s.rx_dropped);
 @@ -1347,19 +1347,17 @@ static int
  dpctl_del_flow_dpif(struct dpif *dpif, const char *key_s,
                      struct dpctl_params *dpctl_p)
