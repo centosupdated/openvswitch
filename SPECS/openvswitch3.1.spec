@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 130%{?dist}
+Release: 132%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,20 @@ exit 0
 %endif
 
 %changelog
+* Wed Jul 17 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-132
+- Merging upstream branch-3.1 [RH git: 62cd6967dd]
+    Commit list:
+    d97c8a730a dpif-netlink-rtnl: Fix netdev leak in out-of-tree tunnels probe.
+    be77786854 dpctl: Fix netdev reference leak in "show" command.
+
+
+* Wed Jul 17 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-131
+- Merging upstream branch-3.1 [RH git: 8ac99ae311]
+    Commit list:
+    9587dcd906 tests/tunnel.at: Add geneve options mirror test.
+    b7d325714b ofproto-dpif-upcall: Fix redundant mirror on geneve tunnel options.
+
+
 * Wed Jul 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-130
 - Merging upstream branch-3.1 [RH git: a9e22d1501]
     Commit list:
