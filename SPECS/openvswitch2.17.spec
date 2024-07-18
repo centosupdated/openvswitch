@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 179%{?dist}
+Release: 180%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Jul 17 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-180
+- Merging upstream branch-2.17 [RH git: e29ea78333]
+    Commit list:
+    f3d5ce5fad dpif-netlink-rtnl: Fix netdev leak in out-of-tree tunnels probe.
+
+
 * Wed Jul 17 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-179
 - Merging upstream branch-2.17 [RH git: 7be512ae9b]
     Commit list:
