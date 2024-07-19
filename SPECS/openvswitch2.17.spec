@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 161%{?dist}
+Release: 162%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,16 @@ exit 0
 %endif
 
 %changelog
+* Fri Jul 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-162
+- Merging upstream branch-2.17 [RH git: 438cef1ebb]
+    Commit list:
+    a241f77650 Documentation: Update QEMU documentation URLs.
+    7b58b6f93d match: Fix false-positive snprintf size warning.
+    d548506ff1 util: Add non-NULL format assertion to xvasprintf.
+    49e28efb1e flow: Fix unaligned access to the ND target in miniflow_extract.
+    f3d5ce5fad dpif-netlink-rtnl: Fix netdev leak in out-of-tree tunnels probe.
+
+
 * Wed Jul 17 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-161
 - Merging upstream branch-2.17 [RH git: 5a72905640]
     Commit list:
