@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 181%{?dist}
+Release: 182%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Jul 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-182
+- Merging upstream branch-2.17 [RH git: 3c9d9f6c10]
+    Commit list:
+    a241f77650 Documentation: Update QEMU documentation URLs.
+
+
 * Thu Jul 18 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-181
 - Merging upstream branch-2.17 [RH git: 9446036a68]
     Commit list:
