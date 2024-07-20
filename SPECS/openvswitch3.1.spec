@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 134%{?dist}
+Release: 135%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -757,6 +757,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Jul 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-135
+- Merging upstream branch-3.1 [RH git: e19fcfab16]
+    Commit list:
+    21948c2283 netlink-notifier: Silence the UBsan's function pointer mismatch error.
+
+
 * Fri Jul 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-134
 - Merging upstream branch-3.1 [RH git: 2a5554263f]
     Commit list:
