@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 37%{?dist}
+Release: 40%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -421,7 +421,8 @@ ln -s ../configure
         --enable-ssl \
         --with-pkidir=%{_sharedstatedir}/openvswitch/pki \
         --enable-usdt-probes \
-        --disable-afxdp
+        --disable-afxdp \
+        --with-version-suffix=-%{release}
 make %{?_smp_mflags}
 popd
 pushd build-static
@@ -441,7 +442,8 @@ PKG_CONFIG_PATH=%{_builddir}/dpdk-build/%{_lib}/pkgconfig \
 %endif
         --with-pkidir=%{_sharedstatedir}/openvswitch/pki \
         --enable-usdt-probes \
-        --disable-afxdp
+        --disable-afxdp \
+        --with-version-suffix=-%{release}
 make %{?_smp_mflags}
 popd
 
@@ -767,6 +769,42 @@ exit 0
 %endif
 
 %changelog
+* Mon Jul 22 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-40
+- Merging upstream branch-3.3 [RH git: 62b757012a]
+    Commit list:
+    59d80787ad netlink-notifier: Silence the UBsan's function pointer mismatch error.
+    bd133fcf6b Documentation: Update QEMU documentation URLs.
+    6738b680ec match: Fix false-positive snprintf size warning.
+    5bf4c0f09e util: Add non-NULL format assertion to xvasprintf.
+    9cbd8804dd docs: Define Read the Docs configuration for Sphinx HTML parameters.
+    6eca4d13c8 flow: Fix unaligned access to the ND target in miniflow_extract.
+    d2119feb01 dpif-netlink-rtnl: Fix netdev leak in out-of-tree tunnels probe.
+    9c439c23e6 dpctl: Fix netdev reference leak in "show" command.
+
+
+* Wed Jul 17 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-39
+- Use --with-version-suffix [RH git: 03cc07cae1]
+
+
+* Wed Jul 17 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-38
+- rhel: Make the version, displayed to the user, customizable. [RH git: 470b5520a5]
+    Since on CentOS/RHEL the builds are based on stable branches and not on
+    tags for debugging purpose it's better to have the downstream version as
+    version so it's easier to know which commits are included in a build.
+    
+    This commit adds --with-version-suffix as ./configure option in
+    order to set an OVS version suffix that should be shown to the user via
+    ovs-vsctl -V and, so, also on database, on ovs-vsctl show and the other
+    utilities.
+    
+    --with-version-suffix is used in Fedora/CentOS/RHEL spec file in order to have
+    the version be aligned with the downstream one.
+    
+    Signed-off-by: Timothy Redaelli <tredaelli@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    (cherry picked from commit 9e6d43ef32152527f7887d7f316a191adb5f338c)
+
+
 * Wed Jul 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-37
 - Merging upstream branch-3.3 [RH git: 59364717e8]
     Commit list:
