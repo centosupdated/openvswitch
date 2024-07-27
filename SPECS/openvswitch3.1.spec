@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 125%{?dist}
+Release: 127%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -408,7 +408,8 @@ ln -s ../configure
         --enable-ssl \
         --with-pkidir=%{_sharedstatedir}/openvswitch/pki \
         --enable-usdt-probes \
-        --disable-afxdp
+        --disable-afxdp \
+        --with-version-suffix=-%{release}
 make %{?_smp_mflags}
 popd
 pushd build-static
@@ -428,7 +429,8 @@ PKG_CONFIG_PATH=%{_builddir}/dpdk-build/%{_lib}/pkgconfig \
 %endif
         --with-pkidir=%{_sharedstatedir}/openvswitch/pki \
         --enable-usdt-probes \
-        --disable-afxdp
+        --disable-afxdp \
+        --with-version-suffix=-%{release}
 make %{?_smp_mflags}
 popd
 
@@ -754,6 +756,29 @@ exit 0
 %endif
 
 %changelog
+* Fri Jul 26 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-127
+- Use --with-version-suffix [RH git: 9e8d2ddcd8]
+
+
+* Fri Jul 26 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-126
+- rhel: Make the version, displayed to the user, customizable. [RH git: 32ba2da86b]
+    Since on CentOS/RHEL the builds are based on stable branches and not on
+    tags for debugging purpose it's better to have the downstream version as
+    version so it's easier to know which commits are included in a build.
+    
+    This commit adds --with-version-suffix as ./configure option in
+    order to set an OVS version suffix that should be shown to the user via
+    ovs-vsctl -V and, so, also on database, on ovs-vsctl show and the other
+    utilities.
+    
+    --with-version-suffix is used in Fedora/CentOS/RHEL spec file in order to have
+    the version be aligned with the downstream one.
+    
+    Signed-off-by: Timothy Redaelli <tredaelli@redhat.com>
+    Signed-off-by: Ilya Maximets <i.maximets@ovn.org>
+    (cherry picked from commit 9e6d43ef32152527f7887d7f316a191adb5f338c)
+
+
 * Fri Jul 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-125
 - Merging upstream branch-3.1 [RH git: e16c1783f6]
     Commit list:
