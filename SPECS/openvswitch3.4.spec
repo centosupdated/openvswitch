@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.0
-Release: 0.2%{?dist}
+Release: 0.3%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -770,6 +770,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Aug 09 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-3
+- Merging upstream branch-3.4 [RH git: e6170caeec]
+    Commit list:
+    1532c15a51 netdev-dpdk: Fix race condition in mempool information dump.
+    6743a83e16 ovsdb: transaction: Remove incorrect transaction abort in pre-commit.
+
+
 * Thu Aug 08 2024 Michael Santana <msantana@redhat.com> - 3.4.0-2
 - Empty commit to allow CI to proceed [RH git: 055d8b6cc5]
     Signed-off-by: Michael Santana <msantana@redhat.com>
