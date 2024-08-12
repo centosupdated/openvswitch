@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 41%{?dist}
+Release: 42%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,13 @@ exit 0
 %endif
 
 %changelog
+* Mon Aug 12 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-42
+- Merging upstream branch-3.3 [RH git: 7188a23809]
+    Commit list:
+    73c563efc7 tunnel, tests: Add test for mirroring over tunnels.
+    81e64f47d7 ofproto-dpif-xlate: Add a recursion limit to tunnel address lookup.
+
+
 * Thu Aug 08 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-41
 - Merging upstream branch-3.3 [RH git: 65b2f8cd44]
     Commit list:
