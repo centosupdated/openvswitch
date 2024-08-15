@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 138%{?dist}
+Release: 139%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -759,6 +759,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Aug 14 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-139
+- Merging upstream branch-3.1 [RH git: 2a69a988c3]
+    Commit list:
+    120050c26f netdev-linux: Fix unaligned access to rpl_rtnl_link_stats64.
+    a480602cdf route-table: Fix another UBsan warning about pointer type.
+
+
 * Thu Aug 08 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-138
 - Merging upstream branch-3.1 [RH git: 728b1d834e]
     Commit list:
