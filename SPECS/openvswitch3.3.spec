@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 44%{?dist}
+Release: 45%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,12 @@ exit 0
 %endif
 
 %changelog
+* Thu Aug 15 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-45
+- Merging upstream branch-3.3 [RH git: 7db7165705]
+    Commit list:
+    1e6c691699 dp-packet: Correct IPv4 checksum calculation. ()
+
+
 * Wed Aug 14 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-44
 - Merging upstream branch-3.3 [RH git: 3cc89bc2a3]
     Commit list:
