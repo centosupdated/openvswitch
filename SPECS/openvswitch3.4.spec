@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.0
-Release: 1%{?dist}
+Release: 2%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -770,6 +770,10 @@ exit 0
 %endif
 
 %changelog
+* Mon Aug 19 2024 Michael Santana <msantana@redhat.com> - 3.4.0-2
+- Update patch file as it was not updated by CI
+    Signed-off-by: Michael Santana <msantana@redhat.com>
+
 * Thu Aug 15 2024 Michael Santana <msantana@redhat.com> - 3.4.0-1
 - redhat: Use official 3.4.0 tarball [RH git: fc198c51c1]
     Signed-off-by: Michael Santana <msantana@redhat.com>
