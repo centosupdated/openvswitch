@@ -770,9 +770,11 @@ exit 0
 %endif
 
 %changelog
-* Mon Aug 19 2024 Michael Santana <msantana@redhat.com> - 3.4.0-2
-- Update patch file as it was not updated by CI
-    Signed-off-by: Michael Santana <msantana@redhat.com>
+* Tue Aug 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-2
+- Merging upstream branch-3.4 [RH git: 0f5878ad5e]
+    Commit list:
+    32ff65ac6f docs: Fix argument formatting in ovs-appctl(8) man page.
+
 
 * Thu Aug 15 2024 Michael Santana <msantana@redhat.com> - 3.4.0-1
 - redhat: Use official 3.4.0 tarball [RH git: fc198c51c1]
