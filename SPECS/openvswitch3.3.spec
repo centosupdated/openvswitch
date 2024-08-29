@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 47%{?dist}
+Release: 48%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,12 @@ exit 0
 %endif
 
 %changelog
+* Thu Aug 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-48
+- Merging upstream branch-3.3 [RH git: f9a26721d9]
+    Commit list:
+    a6b49a6a28 userspace: Correctly set ip offload flag in native tunneling.
+
+
 * Tue Aug 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-47
 - Merging upstream branch-3.3 [RH git: 41711102ee]
     Commit list:

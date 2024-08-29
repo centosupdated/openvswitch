@@ -2030,10 +2030,10 @@ index bf91ef462e..220825074b 100644
          /* The csum calculation is offloaded. */
          if (dp_packet_hwol_l4_is_tcp(b)) {
 diff --git a/lib/netdev-native-tnl.c b/lib/netdev-native-tnl.c
-index dee9ab344e..0f9f07f44b 100644
+index dee9ab344e..74e89ba09e 100644
 --- a/lib/netdev-native-tnl.c
 +++ b/lib/netdev-native-tnl.c
-@@ -240,35 +240,15 @@ udp_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
+@@ -240,71 +240,31 @@ udp_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
      return udp + 1;
  }
  
@@ -2069,7 +2069,11 @@ index dee9ab344e..0f9f07f44b 100644
          if (data->tnl_type == OVS_VPORT_TYPE_GENEVE ||
              data->tnl_type == OVS_VPORT_TYPE_VXLAN) {
  
-@@ -279,32 +259,12 @@ dp_packet_tnl_ol_process(struct dp_packet *packet,
+             if (IP_VER(ip->ip_ihl_ver) == 4) {
+                 dp_packet_hwol_set_tx_ipv4(packet);
+-                dp_packet_hwol_tx_ip_csum(packet);
++                dp_packet_hwol_set_tx_ip_csum(packet);
+             } else if (IP_VER(ip->ip_ihl_ver) == 6) {
                  dp_packet_hwol_set_tx_ipv6(packet);
              }
          }
