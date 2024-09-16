@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 186%{?dist}
+Release: 187%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,16 @@ exit 0
 %endif
 
 %changelog
+* Mon Sep 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-187
+- Merging upstream branch-2.17 [RH git: ec192d09a3]
+    Commit list:
+    07889466b9 vconn: Always properly free flow stats reply.
+    f0676dbf46 mcast-snooping: Properly check group_get_lru return code.
+    c70944c770 ovsdb-idl: Fix IDL memory leak.
+    d7cbc67deb ofproto/bond: Preserve active bond member over restarts.
+    ce789d991f ofproto-dpif-upcall: Avoid stale ukeys leaks.
+
+
 * Tue Aug 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-186
 - Merging upstream branch-2.17 [RH git: ce1913f74c]
     Commit list:
