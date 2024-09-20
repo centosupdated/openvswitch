@@ -502,6 +502,23 @@ index 9070ea051a..74ccaccdd2 100644
  ]])
  
  OVSDB_CHECK_IDL_PY([partial-set idl],
+diff --git a/tests/system-traffic.at b/tests/system-traffic.at
+index 202ff04922..fe27e52448 100644
+--- a/tests/system-traffic.at
++++ b/tests/system-traffic.at
+@@ -6991,6 +6991,12 @@ dnl Checks the implementation of conntrack with FTP ALGs in combination with
+ dnl NAT, using the provided flow table.
+ m4_define([CHECK_FTP_NAT],
+    [AT_SETUP([conntrack - FTP $1])
++    m4_if(m4_index([$1], [orig tuple]), -1, [], [
++      dnl XXX: 6.8.0-1014-azure #16~22.04.1-Ubuntu kernel in GitHub Actions
++      dnl contains a known conntrack bug, but doesn't have a fix for it:
++      dnl   a23ac973f67f ("openvswitch: get related ct labels from its master
++      dnl                  if it is not confirmed")
++      OVS_CHECK_GITHUB_ACTION()])
+     AT_SKIP_IF([test $HAVE_FTP = no])
+     AT_SKIP_IF([test $HAVE_LFTP = no])
+     CHECK_CONNTRACK()
 diff --git a/tests/test-ovsdb.c b/tests/test-ovsdb.c
 index 41c1525f45..710341b655 100644
 --- a/tests/test-ovsdb.c
