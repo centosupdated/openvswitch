@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 167%{?dist}
+Release: 168%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -751,6 +751,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Sep 20 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-168
+- Merging upstream branch-2.17 [RH git: 683255f9ce]
+    Commit list:
+    72da322f89 ofproto-dpif-mirror: Always revalidate on mirror update. (FDP-788)
+
+
 * Mon Sep 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-167
 - Merging upstream branch-2.17 [RH git: 74a1b04bfd]
     Commit list:
