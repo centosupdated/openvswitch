@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 51%{?dist}
+Release: 52%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,13 @@ exit 0
 %endif
 
 %changelog
+* Mon Sep 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-52
+- Merging upstream branch-3.3 [RH git: 5833c32b1e]
+    Commit list:
+    c4a5a2f7ee AUTHORS: Add Jun Wang.
+    034145ea5e netdev-dpdk: Disable outer udp checksum offload for txgbe driver.
+
+
 * Fri Sep 20 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-51
 - Merging upstream branch-3.3 [RH git: 5ab2df5d8f]
     Commit list:
