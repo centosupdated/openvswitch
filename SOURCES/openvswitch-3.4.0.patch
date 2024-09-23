@@ -226,6 +226,26 @@ index dc5164b41c..bf25e6f20a 100644
              mcast_snooping_flush_group(ms, grp);
          }
  
+diff --git a/lib/netdev-dpdk.c b/lib/netdev-dpdk.c
+index 7cced0f226..d3cd66f18a 100644
+--- a/lib/netdev-dpdk.c
++++ b/lib/netdev-dpdk.c
+@@ -1355,12 +1355,13 @@ dpdk_eth_dev_init(struct netdev_dpdk *dev)
+ 
+     if (!strcmp(info.driver_name, "net_ice")
+         || !strcmp(info.driver_name, "net_i40e")
+-        || !strcmp(info.driver_name, "net_iavf")) {
++        || !strcmp(info.driver_name, "net_iavf")
++        || !strcmp(info.driver_name, "net_txgbe")) {
+         /* FIXME: Driver advertises the capability but doesn't seem
+          * to actually support it correctly.  Can remove this once
+          * the driver is fixed on DPDK side. */
+         VLOG_INFO("%s: disabled Tx outer udp checksum offloads for a "
+-                  "net/ice, net/i40e or net/iavf port.",
++                  "net/ice, net/i40e, net/iavf or net/txgbe port.",
+                   netdev_get_name(&dev->up));
+         info.tx_offload_capa &= ~RTE_ETH_TX_OFFLOAD_OUTER_UDP_CKSUM;
+         info.tx_offload_capa &= ~RTE_ETH_TX_OFFLOAD_VXLAN_TNL_TSO;
 diff --git a/lib/netdev-native-tnl.c b/lib/netdev-native-tnl.c
 index 16c56608d8..529d64fe1d 100644
 --- a/lib/netdev-native-tnl.c
