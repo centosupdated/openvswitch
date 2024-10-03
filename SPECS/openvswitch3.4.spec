@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.0
-Release: 7%{?dist}
+Release: 8%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -770,6 +770,13 @@ exit 0
 %endif
 
 %changelog
+* Thu Oct 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-8
+- Merging upstream branch-3.4 [RH git: af82ab5cba]
+    Commit list:
+    f6329c4280 Revert "ci: Use sarif-tools v3.0.1 due to issues in earlier versions."
+    b7a277b732 ci: Use sarif-tools v3.0.1 due to issues in earlier versions.
+
+
 * Mon Sep 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-7
 - Merging upstream branch-3.4 [RH git: d05a073041]
     Commit list:
