@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.0
-Release: 10%{?dist}
+Release: 11%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -770,6 +770,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Oct 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-11
+- Merging upstream branch-3.4 [RH git: c1a17e3dc6]
+    Commit list:
+    7e0f702fd3 dpdk: Use DPDK 23.11.2 release for OVS 3.4.
+
+
 * Wed Oct 23 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.4.0-10
 - Add OVS_SHA_REF to correctly point to v3.4.0 commit [RH git: 69a101f196]
     This is needed since the current starting commit includes also
