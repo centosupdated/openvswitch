@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 56%{?dist}
+Release: 57%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,16 @@ exit 0
 %endif
 
 %changelog
+* Wed Oct 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-57
+- Merging upstream branch-3.3 [RH git: 7e02cc5483]
+    Commit list:
+    f1b70cb48d meta-flow: Fix nw_frag mask while parsing from string.
+    1fbb050141 ci: Remove dependency on libpcap.
+    a9db0f3177 github: Remove ASLR entropy workaround.
+    4f7c8c2592 bond: Always revalidate unbalanced bonds when active member changes. (FDP-845)
+    a9e40e3227 ofproto-dpif-upcall: Fix redundant mirror on metadata modification. (FDP-699)
+
+
 * Thu Oct 24 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-56
 - Merging dpdk subtree [RH git: 61607569a5]
     Commit list:
