@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.0
-Release: 13%{?dist}
+Release: 14%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -770,6 +770,21 @@ exit 0
 %endif
 
 %changelog
+* Mon Nov 04 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-14
+- Merging upstream branch-3.4 [RH git: d3616fbd62]
+    Commit list:
+    c6fc230a5d ipsec: libreswan: Reduce chances for crossing streams.
+    e9f9e1eff5 tests: ipsec: Check that nodes can ping each other in the NxN test.
+    94aeab7de2 tests: ipsec: Add NxN + reconciliation test.
+    992e09e4d1 system-tests: Verbose cleanup of ports and namespaces.
+    a5b5fce084 ipsec: Make command timeout configurable.
+    49b066b5c4 ipsec: libreswan: Avoid monitor hanging on stuck ipsec commands. (FDP-846)
+    729b4813c4 ipsec: libreswan: Try to bring non-active connections up.
+    cb981fdb3e ipsec: libreswan: Reconcile missing connections periodically.
+    f95b566dba ipsec: libreswan: Fix regexp for connections waiting on child SA.
+    f1fcf08b37 ipsec: Add a helper function to run commands from the monitor.
+
+
 * Wed Oct 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-13
 - Merging upstream branch-3.4 [RH git: 41fa65f465]
     Commit list:
