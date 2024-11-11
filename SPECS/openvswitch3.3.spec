@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 58%{?dist}
+Release: 59%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,13 @@ exit 0
 %endif
 
 %changelog
+* Mon Nov 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-59
+- Merging upstream branch-3.3 [RH git: 4bd7df7dc6]
+    Commit list:
+    c51063b552 ci: Update GitHub actions runner from Ubuntu 22.04 to 24.04.
+    9944e864ea dpdk: Fix dpdk logs being split over multiple lines.
+
+
 * Mon Nov 04 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-58
 - Merging upstream branch-3.3 [RH git: a7940d36e8]
     Commit list:
