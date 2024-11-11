@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 146%{?dist}
+Release: 148%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -759,6 +759,28 @@ exit 0
 %endif
 
 %changelog
+* Mon Nov 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-148
+- Merging upstream branch-3.1 [RH git: 3e30ce53f8]
+    Commit list:
+    ea6a6817dd ci: Update GitHub actions runner from Ubuntu 22.04 to 24.04.
+    54643f6119 dpdk: Fix dpdk logs being split over multiple lines.
+
+
+* Sun Nov 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-147
+- Merging upstream branch-3.1 [RH git: d560498384]
+    Commit list:
+    a3a06aa899 ipsec: libreswan: Reduce chances for crossing streams.
+    da623a2920 tests: ipsec: Check that nodes can ping each other in the NxN test.
+    3b0d6d297a tests: ipsec: Add NxN + reconciliation test.
+    4a71059e7b system-tests: Verbose cleanup of ports and namespaces.
+    074e927450 ipsec: Make command timeout configurable.
+    21de66aea1 ipsec: libreswan: Avoid monitor hanging on stuck ipsec commands. (FDP-846)
+    149639f676 ipsec: libreswan: Try to bring non-active connections up.
+    f527e1b32a ipsec: libreswan: Reconcile missing connections periodically.
+    aa912aed87 ipsec: libreswan: Fix regexp for connections waiting on child SA.
+    1eebafeb50 ipsec: Add a helper function to run commands from the monitor.
+
+
 * Wed Oct 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-146
 - Merging upstream branch-3.1 [RH git: 1c47444f1b]
     Commit list:
