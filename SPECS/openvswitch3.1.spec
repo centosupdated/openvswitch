@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 138%{?dist}
+Release: 139%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -756,6 +756,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 15 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-139
+- Merging upstream branch-3.1 [RH git: 4c67768003]
+    Commit list:
+    d3087648ff tests: Fix transient failure in ping6 header modify. ()
+
+
 * Mon Nov 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-138
 - Merging upstream branch-3.1 [RH git: 60d7cf7845]
     Commit list:
