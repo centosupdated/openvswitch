@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.0
-Release: 16%{?dist}
+Release: 17%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -770,6 +770,13 @@ exit 0
 %endif
 
 %changelog
+* Sat Nov 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-17
+- Merging upstream branch-3.4 [RH git: 4def588584]
+    Commit list:
+    c25085f3d7 Prepare for 3.4.2.
+    22a6b1110a Set release date for 3.4.1.
+
+
 * Fri Nov 15 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-16
 - Merging upstream branch-3.4 [RH git: ee85c64e6a]
     Commit list:
