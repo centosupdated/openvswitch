@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 61%{?dist}
+Release: 62%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Nov 18 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-62
+- Merging dpdk subtree [RH git: 83eeb68c1c]
+    Commit list:
+    78610a5530 net/iavf: delay VF reset command (FDP-957)
+
+
 * Sat Nov 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-61
 - Merging upstream branch-3.3 [RH git: 1eaae9c5fa]
     Commit list:
