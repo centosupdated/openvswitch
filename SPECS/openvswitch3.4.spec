@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.0
-Release: 18%{?dist}
+Release: 19%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -770,6 +770,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Nov 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-19
+- Merging upstream branch-3.4 [RH git: f70b3859b4]
+    Commit list:
+    87efb3c94b classifier: Increase the maximum number of prefixes (tries).
+    5338f3ebeb Revert "github: Skip FTP SNAT orig tuple tests due to broken Ubuntu kernel."
+
+
 * Mon Nov 18 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-18
 - Merging dpdk subtree [RH git: 8d84b5400c]
     Commit list:
