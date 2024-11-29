@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 63%{?dist}
+Release: 64%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-64
+- Merging upstream branch-3.3 [RH git: be4306018c]
+    Commit list:
+    8155bbd1d3 system-traffic: Standardize by replacing all wget instances with curl.
+    c41e9f5ec5 system-traffic: Replace wget with curl for negative and ftp tests.
+
+
 * Wed Nov 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-63
 - Merging upstream branch-3.3 [RH git: ef645a9b7c]
     Commit list:
