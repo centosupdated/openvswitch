@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 17%{?dist}
+Release: 18%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,19 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-18
+- Merging upstream branch-3.3 [RH git: 39fe512e30]
+    Commit list:
+    bb01225094 ovsdb-idl: Fix use of uninitialized datum for graph consistency check.
+    0a8cce4cf8 db-ctl-base: Fix uninitialized datum fields while checking conditions.
+    ddf40869b7 ovsdb-types: Fix use of uninitialized reference type.
+    c078d89c22 ofproto-dpif-upcall: Fix use of uninitialized missed dumps counter.
+    e8a835dfdb ovs-vsctl, vtep-ctl: Silence memory sanitizer warning for longindex.
+    9e35252f7d tests: multipath: Fix use of uninitialized wildcards.
+    ef73816480 stream: replay: Fix potential NULL dereference on write failure.
+    98cace4471 ofp-actions: Fix use of uninitialized padding in set-field.
+
+
 * Fri Nov 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-17
 - Merging upstream branch-3.3 [RH git: 87a57cfed4]
     Commit list:
