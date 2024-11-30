@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 2.17.0
-Release: 192%{?dist}
+Release: 193%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -749,6 +749,16 @@ exit 0
 %endif
 
 %changelog
+* Fri Nov 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-193
+- Merging upstream branch-2.17 [RH git: 59a95d2f66]
+    Commit list:
+    61d4bb8083 ovsdb-idl: Fix use of uninitialized datum for graph consistency check.
+    bc82c01d0b ofproto-dpif-upcall: Fix use of uninitialized missed dumps counter.
+    9fde9e7dea ovs-vsctl, vtep-ctl: Silence memory sanitizer warning for longindex.
+    3813a32264 tests: multipath: Fix use of uninitialized wildcards.
+    e0c18c6bde stream: replay: Fix potential NULL dereference on write failure.
+
+
 * Wed Oct 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 2.17.0-192
 - Merging upstream branch-2.17 [RH git: 661f1ae580]
     Commit list:
