@@ -2186,7 +2186,7 @@ index 9070ea051a..74ccaccdd2 100644
  
  OVSDB_CHECK_IDL_PY([partial-set idl],
 diff --git a/tests/system-common-macros.at b/tests/system-common-macros.at
-index e9be021f3f..371357f7be 100644
+index e9be021f3f..de4ed8d4d2 100644
 --- a/tests/system-common-macros.at
 +++ b/tests/system-common-macros.at
 @@ -2,10 +2,7 @@
@@ -2210,7 +2210,7 @@ index e9be021f3f..371357f7be 100644
        CONFIGURE_VETH_OFFLOADS([$1])
        AT_CHECK([ip link set $1 netns $2])
        AT_CHECK([ip link set dev ovs-$1 up])
-@@ -269,6 +266,33 @@ m4_define([NETNS_DAEMONIZE],
+@@ -269,6 +266,32 @@ m4_define([NETNS_DAEMONIZE],
     ]
  )
  
@@ -2227,8 +2227,8 @@ index e9be021f3f..371357f7be 100644
 +# Do a passive FTP get; we are currently using the curl command.
 +#
 +m4_define([OVS_GET_FTP],
-+    [curl ftp://$1 --retry 3 --max-time 1 --retry-connrefused --disable-epsv
-+         -v $2]
++    [curl ftp://$1 --retry 3 --max-time 1 --retry-connrefused \
++        --disable-eps -v $2]
 +)
 +
 +# OVS_GET_FTP_ACTIVE([url], [optional_curl_arguments])
@@ -2237,8 +2237,7 @@ index e9be021f3f..371357f7be 100644
 +#
 +m4_define([OVS_GET_FTP_ACTIVE],
 +    [curl ftp://$1 --retry 3 --max-time 1 --retry-connrefused -v \
-+        --ftp-port - --disable-eprt $2
-+    ]
++        --ftp-port - --disable-eprt $2]
 +)
 +
  # OVS_CHECK_FIREWALL()
@@ -2508,7 +2507,7 @@ index 3d84a53182..03ec01270f 100644
  OVS_TRAFFIC_VSWITCHD_STOP(["/.*ethtool command ETHTOOL_G.*/d"])
  
 diff --git a/tests/system-traffic.at b/tests/system-traffic.at
-index 202ff04922..063280bfb0 100644
+index 202ff04922..74233c6769 100644
 --- a/tests/system-traffic.at
 +++ b/tests/system-traffic.at
 @@ -38,7 +38,7 @@ NS_CHECK_EXEC([at_ns0], [ping -q -c 3 -i 0.3 -W 2 10.1.1.2 | FORMAT_PING], [0],
@@ -2770,7 +2769,7 @@ index 202ff04922..063280bfb0 100644
  
  dnl HTTP requests from ns0->ns1 should work fine.
 -NS_CHECK_EXEC([at_ns0], [wget http://[[fc00::2]] -t 3 -T 1 --retry-connrefused -v -o wget0.log])
-+NS_CHECK_EXEC([at_ns0], OVS_GET_HTTP([http://[[fc00::2]]]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_HTTP([[http://[[fc00::2]]]]), [0], [ignore], [ignore])
  
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::2)], [0], [dnl
  tcp,orig=(src=fc00::1,dst=fc00::2,sport=<cleared>,dport=<cleared>),reply=(src=fc00::2,dst=fc00::1,sport=<cleared>,dport=<cleared>),protoinfo=(state=<cleared>)
@@ -2779,7 +2778,7 @@ index 202ff04922..063280bfb0 100644
  dnl HTTP requests from ns1->ns0 should fail due to network failure.
  dnl Try 3 times, in 1 second intervals.
 -NS_CHECK_EXEC([at_ns1], [wget http://[[fc00::1]] -t 3 -T 1 --retry-connrefused -v -o wget1.log], [4])
-+NS_CHECK_EXEC([at_ns1], OVS_GET_HTTP([http://[[fc00::1]]]), [28], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns1], OVS_GET_HTTP([[http://[[fc00::1]]]]), [28], [ignore], [ignore])
  
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
@@ -2843,7 +2842,7 @@ index 202ff04922..063280bfb0 100644
  
  dnl FTP requests from p0->p1 should work fine.
 -NS_CHECK_EXEC([at_ns0], [wget ftp://10.1.1.2 --no-passive-ftp -t 3 -T 1 --retry-connrefused -v -o wget0.log])
-+NS_CHECK_EXEC[at_ns0], (OVS_GET_FTP_ACTIVE([10.1.1.2]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_FTP_ACTIVE([10.1.1.2]), [0], [ignore], [ignore])
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2)], [0], [dnl
  tcp,orig=(src=10.1.1.1,dst=10.1.1.2,sport=<cleared>,dport=<cleared>),reply=(src=10.1.1.2,dst=10.1.1.1,sport=<cleared>,dport=<cleared>),protoinfo=(state=<cleared>),helper=ftp
  ])
@@ -2942,7 +2941,7 @@ index 202ff04922..063280bfb0 100644
  
  dnl FTP requests from p0->p1 should work fine.
 -NS_CHECK_EXEC([at_ns0], [wget ftp://[[fc00::2]] -6 --no-passive-ftp -t 3 -T 1 --retry-connrefused -v --server-response --no-remove-listing -o wget0.log -d])
-+NS_CHECK_EXEC([at_ns0], OVS_GET_FTP_ACTIVE([[[fc00::2]]], [--ipv6]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_FTP_ACTIVE([[[[fc00::2]]]], [--ipv6]), [0], [ignore], [ignore])
  
  dnl Discards CLOSE_WAIT and CLOSING
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::2)], [0], [dnl
@@ -2951,7 +2950,7 @@ index 202ff04922..063280bfb0 100644
  
  dnl FTP passive requests from p0->p1 should work fine.
 -NS_CHECK_EXEC([at_ns0], [wget ftp://[[fc00::2]] -6 -t 3 -T 1 --retry-connrefused -v --server-response --no-remove-listing -o wget0.log -d])
-+NS_CHECK_EXEC([at_ns0], OVS_GET_FTP([[[fc00::2]]]), [--ipv6]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_FTP([[[[fc00::2]]]], [--ipv6]), [0], [ignore], [ignore])
  
  dnl Discards CLOSE_WAIT and CLOSING
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::2)], [0], [dnl
@@ -3108,13 +3107,13 @@ index 202ff04922..063280bfb0 100644
  OVS_START_L7([at_ns1], [http6])
  
 -NS_CHECK_EXEC([at_ns0], [wget http://[[fc00::2]] -t 3 -T 1 --retry-connrefused -v -o wget0.log])
-+NS_CHECK_EXEC([at_ns0], OVS_GET_HTTP([http://[[fc00::2]]]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_HTTP([[http://[[fc00::2]]]]), [0], [ignore], [ignore])
  
  dnl HTTP requests from ns1->ns0 should fail due to network failure.
  dnl Try 3 times, in 1 second intervals.
  OVS_START_L7([at_ns0], [http6])
 -NS_CHECK_EXEC([at_ns1], [wget http://[[fc00::1]] -t 3 -T 1 -v -o wget1.log], [4])
-+NS_CHECK_EXEC([at_ns1], OVS_GET_HTTP([http://[[fc00::1]]]), [28], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns1], OVS_GET_HTTP([[http://[[fc00::1]]]]), [28], [ignore], [ignore])
  
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
@@ -3123,7 +3122,7 @@ index 202ff04922..063280bfb0 100644
  dnl Should work with the virtual IP address through NAT
  OVS_START_L7([at_ns1], [http6])
 -NS_CHECK_EXEC([at_ns0], [wget http://[[fc00::240]] -t 5 -T 1 --retry-connrefused -v -o wget0.log])
-+NS_CHECK_EXEC([at_ns0], OVS_GET_HTTP([http://[[fc00::240]]]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_HTTP([[http://[[fc00::240]]]]), [0], [ignore], [ignore])
  
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::1)], [0], [dnl
  icmpv6,orig=(src=fc00::1,dst=fc00::240,id=<cleared>,type=128,code=0),reply=(src=fc00::2,dst=fc00::1,id=<cleared>,type=129,code=0),zone=1
@@ -3132,7 +3131,7 @@ index 202ff04922..063280bfb0 100644
  
  dnl FTP requests from p0->p1 should work fine.
 -NS_CHECK_EXEC([at_ns0], [wget ftp://[[fc00::2]] -6 --no-passive-ftp -t 3 -T 1 --retry-connrefused -v --server-response --no-remove-listing -o wget0.log -d])
-+NS_CHECK_EXEC([at_ns0], OVS_GET_FTP_ACTIVE([[[fc00::2]]], [--ipv6]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_FTP_ACTIVE([[[[fc00::2]]]], [--ipv6]), [0], [ignore], [ignore])
  
  dnl Discards CLOSE_WAIT and CLOSING
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::2)], [0], [dnl
@@ -3141,7 +3140,7 @@ index 202ff04922..063280bfb0 100644
  
  dnl FTP requests from p0->p1 should work fine.
 -NS_CHECK_EXEC([at_ns0], [wget ftp://[[fc00::2]] -6 -t 3 -T 1 --retry-connrefused -v --server-response --no-remove-listing -o wget0.log -d])
-+NS_CHECK_EXEC([at_ns0], OVS_GET_FTP([[[fc00::2]]], [--ipv6]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_FTP([[[[fc00::2]]]], [--ipv6]), [0], [ignore], [ignore])
  
  dnl Discards CLOSE_WAIT and CLOSING
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::2)], [0], [dnl
@@ -3150,7 +3149,7 @@ index 202ff04922..063280bfb0 100644
  
  dnl FTP requests from p0->p1 should work fine.
 -NS_CHECK_EXEC([at_ns0], [wget ftp://[[fc00::2]] -6 --no-passive-ftp -t 3 -T 1 --retry-connrefused -v --server-response --no-remove-listing -o wget0.log -d])
-+NS_CHECK_EXEC([at_ns0], OVS_GET_FTP_ACTIVE([[[fc00::2]]], [--ipv6]), [0], [ignore], [ignore])
++NS_CHECK_EXEC([at_ns0], OVS_GET_FTP_ACTIVE([[[[fc00::2]]]], [--ipv6]), [0], [ignore], [ignore])
  
  dnl Discards CLOSE_WAIT and CLOSING
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::2)], [0], [dnl
