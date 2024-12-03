@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.0
-Release: 22%{?dist}
+Release: 23%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -770,6 +770,21 @@ exit 0
 %endif
 
 %changelog
+* Mon Dec 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-23
+- Merging upstream branch-3.4 [RH git: 222ad449f6]
+    Commit list:
+    a234629c33 netdev: Always clear struct ifreq before ioctl.
+    118b4f2076 netdev-native-tnl: Fix use of uninitialized RSS hash.
+    49d8d3066c tests: Use OVS_CHECK_XT6 for all applicable IPv6 tests.
+    8886c64c1f tests: Use OVS_CHECK_XT for all applicable IPv4 tests.
+    985f7ee313 classifier: Fix the fieldspec comment in the prefix tracking section.
+    07720bc3f6 tests: Handle marks using nft if available.
+    f3de3ab1b6 tests: Add nft support to ADD_EXTERNAL_CT.
+    5931c6feb7 tests: Add nft accept support.
+    e4d76aacd9 ovs-macros.at: Correctly delete iptables rule on_exit.
+    2cdd886fc0 system-traffic: Do not rely on conncount for already tracked packets. (FDP-708)
+
+
 * Mon Dec 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-22
 - Merging upstream branch-3.4 [RH git: 9f3c002b41]
     Commit list:
