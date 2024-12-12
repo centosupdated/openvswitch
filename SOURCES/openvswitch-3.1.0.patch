@@ -201,7 +201,7 @@ index 09df61826f..b81744ec9b 100755
  if [ "$CC" = "clang" ]; then
      make CFLAGS="$CFLAGS -Wno-error=unused-command-line-argument"
 diff --git a/.cirrus.yml b/.cirrus.yml
-index 952d964315..d73154a971 100644
+index 952d964315..fa3cc86b4e 100644
 --- a/.cirrus.yml
 +++ b/.cirrus.yml
 @@ -2,8 +2,8 @@ freebsd_build_task:
@@ -210,8 +210,8 @@ index 952d964315..d73154a971 100644
      matrix:
 -      image_family: freebsd-12-4-snap
 -      image_family: freebsd-13-1-snap
-+      image_family: freebsd-13-3-snap
-+      image_family: freebsd-14-1-snap
++      image_family: freebsd-13-4-snap
++      image_family: freebsd-14-2-snap
      cpu: 4
      memory: 4G
  
@@ -20172,7 +20172,7 @@ index 2f5ac1a262..98aaac0c30 100644
              struct ovsrec_port *port_cfg = br_cfg->ports[j];
              struct vsctl_port *port;
 diff --git a/vswitchd/bridge.c b/vswitchd/bridge.c
-index bfb2adef1d..087869ff8b 100644
+index bfb2adef1d..3b50aeca4d 100644
 --- a/vswitchd/bridge.c
 +++ b/vswitchd/bridge.c
 @@ -832,6 +832,9 @@ bridge_reconfigure(const struct ovsrec_open_vswitch *ovs_cfg)
@@ -20195,6 +20195,86 @@ index bfb2adef1d..087869ff8b 100644
          }
      }
  
+@@ -3973,6 +3977,8 @@ static void
+ bridge_configure_tables(struct bridge *br)
+ {
+     static struct vlog_rate_limit rl = VLOG_RATE_LIMIT_INIT(1, 5);
++    char *prev_prefixes = NULL;
++    int prev_start = 0;
+     int n_tables;
+     int i, j;
+ 
+@@ -4034,18 +4040,21 @@ bridge_configure_tables(struct bridge *br)
+                 }
+                 mf = mf_from_name(name);
+                 if (!mf) {
+-                    VLOG_WARN("bridge %s: 'prefixes' with unknown field: %s",
+-                              br->name, name);
++                    VLOG_WARN_RL(&rl, "bridge %s: "
++                                 "'prefixes' with unknown field: %s",
++                                 br->name, name);
+                     continue;
+                 }
+                 if (mf->flow_be32ofs < 0 || mf->n_bits % 32) {
+-                    VLOG_WARN("bridge %s: 'prefixes' with incompatible field: "
+-                              "%s", br->name, name);
++                    VLOG_WARN_RL(&rl, "bridge %s: "
++                                 "'prefixes' with incompatible field: %s",
++                                 br->name, name);
+                     continue;
+                 }
+                 if (s.n_prefix_fields >= ARRAY_SIZE(s.prefix_fields)) {
+-                    VLOG_WARN("bridge %s: 'prefixes' with too many fields, "
+-                              "field not used: %s", br->name, name);
++                    VLOG_WARN_RL(&rl, "bridge %s: "
++                                 "'prefixes' with too many fields, "
++                                 "field not used: %s", br->name, name);
+                     continue;
+                 }
+                 use_default_prefixes = false;
+@@ -4057,8 +4066,10 @@ bridge_configure_tables(struct bridge *br)
+             s.n_prefix_fields = ARRAY_SIZE(default_prefix_fields);
+             memcpy(s.prefix_fields, default_prefix_fields,
+                    sizeof default_prefix_fields);
+-        } else {
++        }
++        if (VLOG_IS_DBG_ENABLED()) {
+             struct ds ds = DS_EMPTY_INITIALIZER;
++
+             for (int k = 0; k < s.n_prefix_fields; k++) {
+                 if (k) {
+                     ds_put_char(&ds, ',');
+@@ -4068,8 +4079,16 @@ bridge_configure_tables(struct bridge *br)
+             if (s.n_prefix_fields == 0) {
+                 ds_put_cstr(&ds, "none");
+             }
+-            VLOG_INFO("bridge %s table %d: Prefix lookup with: %s.",
+-                      br->name, i, ds_cstr(&ds));
++            if (!prev_prefixes) {
++                prev_prefixes = ds_steal_cstr(&ds);
++                prev_start = i;
++            } else if (prev_prefixes && strcmp(prev_prefixes, ds_cstr(&ds))) {
++                VLOG_DBG("bridge %s tables %d-%d: Prefix lookup with: %s.",
++                         br->name, prev_start, i - 1, prev_prefixes);
++                free(prev_prefixes);
++                prev_prefixes = ds_steal_cstr(&ds);
++                prev_start = i;
++            }
+             ds_destroy(&ds);
+         }
+ 
+@@ -4077,6 +4096,11 @@ bridge_configure_tables(struct bridge *br)
+ 
+         free(s.groups);
+     }
++    if (prev_prefixes) {
++        VLOG_DBG("bridge %s tables %d-%d: Prefix lookup with: %s.",
++                 br->name, prev_start, n_tables - 1, prev_prefixes);
++        free(prev_prefixes);
++    }
+     for (; j < br->cfg->n_flow_tables; j++) {
+         VLOG_WARN_RL(&rl, "bridge %s: ignoring configuration for flow table "
+                      "%"PRId64" not supported by this datapath", br->name,
 diff --git a/vswitchd/ovs-vswitchd.c b/vswitchd/ovs-vswitchd.c
 index 407bfc60eb..2b2afb44ca 100644
 --- a/vswitchd/ovs-vswitchd.c
