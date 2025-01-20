@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 30%{?dist}
+Release: 31%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,12 @@ exit 0
 %endif
 
 %changelog
+* Mon Jan 20 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-31
+- Merging upstream branch-3.3 [RH git: 8ab2507b03]
+    Commit list:
+    a53eba2e95 ofp-ct: Add missing struct declaration.
+
+
 * Thu Jan 16 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-30
 - Merging upstream branch-3.3 [RH git: 5cd967a3a2]
     Commit list:
