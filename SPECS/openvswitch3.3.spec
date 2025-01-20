@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 71%{?dist}
+Release: 80%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -274,7 +274,7 @@ This package provides IPsec tunneling support for OVS tunnels.
 mv dpdk-*/ %{dpdkdir}/
 
 %if %{apply_patch}
-%patch0 -p1
+%patch -P0 -p1
 %endif
 
 %build
@@ -769,6 +769,62 @@ exit 0
 %endif
 
 %changelog
+* Mon Jan 20 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-80
+- Merging upstream branch-3.3 [RH git: 500e9b3fb7]
+    Commit list:
+    a53eba2e95 ofp-ct: Add missing struct declaration.
+
+
+* Fri Jan 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-79
+- Merging upstream branch-3.3 [RH git: 402352490d]
+    Commit list:
+    540b649150 docs: Add tunnel support to TSO GRE documentation.
+
+
+* Thu Jan 16 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-78
+- Merging upstream branch-3.3 [RH git: 957b7b9743]
+    Commit list:
+    77a63b5c51 rhel, debian: Add missing restart policy to ipsec service.
+    46af8a20ca rhel, debian: Fix systemd monitoring wrong pid for ovs-monitor-ipsec.
+
+
+* Wed Jan 15 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-77
+- Merging upstream branch-3.3 [RH git: ff7388c778]
+    Commit list:
+    73a775cd59 dpif-netdev: Modify code comments for function parse_tcp_flags.
+    8912017d1c ipf: Fix the over-sized reassembly.
+
+
+* Tue Jan 14 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-76
+- Merging upstream branch-3.3 [RH git: eaf96f068e]
+    Commit list:
+    43754f1d52 debian: Let *-ctl handle runtime directory.
+    3d5ed8b92f debian: Use PIDFile with systemd.
+    4dfa23ce7f debian: Add X-Python3-Version stanza.
+    a02a6b1aa4 debian: Drop shlibs:Depends macro for -ipsec.
+    2e7c4ab691 debian: Drop python3:Depends macro for -vtep.
+
+
+* Fri Jan 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-75
+- Merging upstream branch-3.3 [RH git: c86a784a47]
+    Commit list:
+    9c1ba8b76c ovsdb: Fix asan warning on ovsdb fatal errors.
+
+
+* Fri Jan 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-74
+- Merging upstream branch-3.3 [RH git: 2b575aa7bf]
+    Commit list:
+    64364f3a95 netdev-tc-offloads: Don't offload header modification on ip fragments. (FDP-545)
+
+
+* Thu Jan 09 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-73
+- pkgtool: escape %% in changelog [RH git: 8b67d58ff2]
+
+
+* Thu Jan 09 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-72
+- template: use %%patch -P0 instead of %%patch0 [RH git: f6c4dc7797]
+
+
 * Fri Dec 13 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-71
 - Merging upstream branch-3.3 [RH git: aa10cb14e7]
     Commit list:
