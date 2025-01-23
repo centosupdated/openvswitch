@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 31%{?dist}
+Release: 32%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,12 @@ exit 0
 %endif
 
 %changelog
+* Thu Jan 23 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-32
+- Merging upstream branch-3.3 [RH git: 717cfa2d7a]
+    Commit list:
+    f078a551f9 ofproto-macros.at: Fix hex matching in the strip_recird() macro.
+
+
 * Mon Jan 20 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-31
 - Merging upstream branch-3.3 [RH git: 8ab2507b03]
     Commit list:
