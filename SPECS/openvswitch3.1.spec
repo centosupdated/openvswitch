@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 142%{?dist}
+Release: 144%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -756,6 +756,19 @@ exit 0
 %endif
 
 %changelog
+* Fri Jan 24 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-144
+- Merging upstream branch-3.1 [RH git: 87b63de1e2]
+    Commit list:
+    c2f239e213 dpdk: Use DPDK 22.11.7 release for OVS 3.1.
+
+
+* Wed Jan 15 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-143
+- Merging upstream branch-3.1 [RH git: bcec8e9426]
+    Commit list:
+    a797d1aa52 dpif-netdev: Modify code comments for function parse_tcp_flags.
+    ab3088079a ipf: Fix the over-sized reassembly.
+
+
 * Wed Dec 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-142
 - Merging upstream branch-3.1 [RH git: 0228a8e8ec]
     Commit list:
