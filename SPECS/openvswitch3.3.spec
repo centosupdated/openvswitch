@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.0
-Release: 82%{?dist}
+Release: 83%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -769,6 +769,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Jan 29 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-83
+- Merging upstream branch-3.3 [RH git: ee89547080]
+    Commit list:
+    0ea53574aa netdev-offload-tc: Fix ignore of dl type mask when installing flows. (FDP-1114)
+
+
 * Fri Jan 24 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-82
 - Merging upstream branch-3.3 [RH git: d077af23e5]
     Commit list:
