@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 0.16%{?dist}
+Release: 0.17%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -773,6 +773,11 @@ exit 0
 %endif
 
 %changelog
+* Fri Jan 31 2025 Kevin Traynor <ktraynor@redhat.com> - 3.5.0-0.17
+- redhat: update ovsci Jenkins URL [RH git: 620501659b]
+    Signed-off-by: Kevin Traynor <ktraynor@redhat.com>
+
+
 * Thu Jan 30 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-0.16
 - Merging upstream branch-3.5 [RH git: bdadb926b5]
     Commit list:
