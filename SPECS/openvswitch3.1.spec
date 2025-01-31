@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 145%{?dist}
+Release: 146%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -265,7 +265,7 @@ This package provides IPsec tunneling support for OVS tunnels.
 
 mv dpdk-*/ %{dpdkdir}/
 
-%patch0 -p1
+%patch -P0 -p1
 
 %build
 %if 0%{?rhel} && 0%{?rhel} < 9
@@ -756,6 +756,10 @@ exit 0
 %endif
 
 %changelog
+* Fri Jan 31 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-146
+- template: use %patch -P0 instead of %patch0 [RH git: 19f585eb57]
+
+
 * Fri Jan 31 2025 Kevin Traynor <ktraynor@redhat.com> - 3.1.0-145
 - redhat: update ovsci Jenkins URL [RH git: 3d7c4e3e5b]
     Signed-off-by: Kevin Traynor <ktraynor@redhat.com>
