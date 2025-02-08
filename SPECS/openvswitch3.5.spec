@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 0.17%{?dist}
+Release: 0.19%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -93,11 +93,7 @@ Source101: https://pypi.io/packages/source/P/Pygments/Pygments-%{pygmentsver}.ta
 Source102: https://pypi.io/packages/source/S/Sphinx/Sphinx-%{sphinxver}.tar.gz
 Source103: https://pypi.io/packages/source/p/pyelftools/pyelftools-%{pyelftoolsver}.tar.gz
 
-%define apply_patch %(test -s %{_sourcedir}/openvswitch-%{version}.patch && echo 1 || echo 0)
-
-%if %{apply_patch}
 Patch0:    openvswitch-%{version}.patch
-%endif
 
 # The DPDK is designed to optimize througput of network traffic using, among
 # other techniques, carefully crafted assembly instructions.  As such it
@@ -275,7 +271,7 @@ This package provides IPsec tunneling support for OVS tunnels.
 
 mv dpdk-*/ %{dpdkdir}/
 
-%if %{apply_patch}
+%if 0%{?PATCH0:1}%{!?PATCH0:0}
 %patch -P0 -p1
 %endif
 
@@ -297,7 +293,7 @@ export PATH="$PATH:%{_builddir}/pytmp/bin"
 
 ./boot.sh
 
-%ifarch %{dpdkarches}    # build dpdk
+%ifarch %{dpdkarches}
 # Lets build DPDK first
 cd %{dpdkdir}
 
@@ -406,7 +402,7 @@ http://dpdk.org/doc/guides-%{dpdksver}/nics/index.html
 EOF
 
 cd -
-%endif    # build dpdk
+%endif
 
 # And now for OVS...
 mkdir build-shared build-static
@@ -584,9 +580,6 @@ rm -f $RPM_BUILD_ROOT%{_includedir}/ovn/*
     fi
     popd
 %endif
-
-%clean
-rm -rf $RPM_BUILD_ROOT
 
 %preun
 %if 0%{?systemd_preun:1}
@@ -773,6 +766,18 @@ exit 0
 %endif
 
 %changelog
+* Fri Feb 07 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-0.19
+- Merging upstream branch-3.5 [RH git: 4a1863fd84]
+    Commit list:
+    8ceccbb404 github: Update fedora image to 41.
+    eab4db54ae documentation: Fix Sphinx program directive.
+    1ccfc9882e documentation: Fix ovs-flowviz warnings on older Sphinx.
+
+
+* Fri Feb 07 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-0.18
+- Remove all warnings from spec file [RH git: da15903092]
+
+
 * Thu Feb 06 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-0.17
 - Merging upstream branch-3.5 [RH git: be7f8de80f]
     Commit list:
