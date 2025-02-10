@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 0.19%{?dist}
+Release: 0.20%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -773,6 +773,13 @@ exit 0
 %endif
 
 %changelog
+* Mon Feb 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-0.20
+- Merging upstream branch-3.5 [RH git: 737be846fb]
+    Commit list:
+    3392e43751 netdev-vport: Ignore ipsec_ tunnel option prefix for all tunnels. (FDP-797)
+    54c3a78ef1 ofproto-dpif-xlate: Fix memory leak in xlate_generic_encap_action().
+
+
 * Sat Feb 08 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-0.19
 - Merging upstream branch-3.5 [RH git: e5eef59658]
     Commit list:
