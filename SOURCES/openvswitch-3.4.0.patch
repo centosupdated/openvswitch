@@ -2172,6 +2172,20 @@ index 3be1c08d24..31f3726509 100644
          }
  
          if (key->nw_proto == IPPROTO_TCP) {
+diff --git a/lib/netdev-vport.c b/lib/netdev-vport.c
+index 234a4ebe12..2c07d34c04 100644
+--- a/lib/netdev-vport.c
++++ b/lib/netdev-vport.c
+@@ -840,7 +840,8 @@ set_tunnel_config(struct netdev *dev_, const struct smap *args, char **errp)
+             }
+         } else if (!strcmp(node->key, "remote_cert") ||
+                    !strcmp(node->key, "remote_name") ||
+-                   !strcmp(node->key, "psk")) {
++                   !strcmp(node->key, "psk") ||
++                   !strncmp(node->key, "ipsec_", strlen("ipsec_"))) {
+             /* When configuring OVS for IPsec, these keys may be set in the
+                tunnel port's 'options' column. 'ovs-vswitchd' does not directly
+                use them, but they are read by 'ovs-monitor-ipsec'. In order to
 diff --git a/lib/ofp-actions.c b/lib/ofp-actions.c
 index fe6a17b6da..8a05f7c9c8 100644
 --- a/lib/ofp-actions.c
@@ -2511,10 +2525,20 @@ index 4d39bc5a71..7577d14ec4 100644
          ovs_mutex_unlock(&ukey->mutex);
      }
 diff --git a/ofproto/ofproto-dpif-xlate.c b/ofproto/ofproto-dpif-xlate.c
-index 7506ab5371..4cc7001a5b 100644
+index 7506ab5371..e59ff17ade 100644
 --- a/ofproto/ofproto-dpif-xlate.c
 +++ b/ofproto/ofproto-dpif-xlate.c
-@@ -7278,7 +7278,7 @@ reset_mirror_ctx(struct xlate_ctx *ctx, const struct flow *flow,
+@@ -6938,7 +6938,8 @@ rewrite_flow_push_nsh(struct xlate_ctx *ctx,
+                                "supported for packet type (%d,0x%x)",
+                                pt_ns(packet_type), pt_ns_type(packet_type));
+             ctx->error = XLATE_UNSUPPORTED_PACKET_TYPE;
+-            return buf;
++            ofpbuf_delete(buf);
++            return NULL;
+     }
+     /* Note that we have matched on packet_type! */
+     wc->masks.packet_type = OVS_BE32_MAX;
+@@ -7278,7 +7279,7 @@ reset_mirror_ctx(struct xlate_ctx *ctx, const struct flow *flow,
  
          set_field = ofpact_get_SET_FIELD(a);
          mf = set_field->field;
