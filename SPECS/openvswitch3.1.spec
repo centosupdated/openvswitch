@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 146%{?dist}
+Release: 147%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -756,6 +756,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Feb 14 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-147
+- Merging upstream branch-3.1 [RH git: 6161735248]
+    Commit list:
+    c4615997f9 dpif-netdev: Fix Auto Load Balance debug log. (FDP-1145)
+
+
 * Fri Jan 31 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.1.0-146
 - template: use %patch -P0 instead of %patch0 [RH git: 19f585eb57]
 
