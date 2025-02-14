@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 0.21%{?dist}
+Release: 0.22%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -773,6 +773,13 @@ exit 0
 %endif
 
 %changelog
+* Thu Feb 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-0.22
+- Merging upstream branch-3.5 [RH git: 5f33ac20e0]
+    Commit list:
+    196145a4ab miniflow_extract: Push ct_tp_{src, dst} for later frags. (FDP-124)
+    d087675baa dpif-netdev: Preserve inner offloads on recirculation. (FDP-1144)
+
+
 * Wed Feb 12 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-0.21
 - Merging upstream branch-3.5 [RH git: 75d39efae4]
     Commit list:
