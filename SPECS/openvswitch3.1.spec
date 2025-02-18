@@ -63,7 +63,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.0
-Release: 157%{?dist}
+Release: 158%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -759,6 +759,181 @@ exit 0
 %endif
 
 %changelog
+* Tue Feb 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-158
+- Merging dpdk subtree [RH git: cabe16a002]
+    Commit list:
+    29498facc5 Merge tag 'v22.11.7' into 22.11
+    7ce7d3341d version: 22.11.7
+    1570aef08b net/virtio: fix Rx checksum calculation
+    92bac8b798 Revert "test/bonding: fix loop on members"
+    d752210315 power: fix log message when checking lcore ID
+    077a7044cc net/hns3: fix crash for NEON and SVE
+    09fb920298 version: 22.11.7-rc1
+    07d2440237 devtools: fix check of multiple commits fixed at once
+    fec1fb4800 doc: correct definition of stats per queue feature
+    8d8d069395 app/testpmd: remove redundant policy action condition
+    0cbed5e68f test/eal: fix lcore check
+    f7b5b45e72 test/eal: fix loop coverage for alignment macros
+    c6448283e3 test/event: avoid duplicate initialization
+    d82f1f8760 test/bonding: fix MAC address comparison
+    634cf74378 test/bonding: fix loop on members
+    65491527fa net/mlx5: fix miniCQEs number calculation
+    2e0f9b4eab app/testpmd: fix aged flow destroy
+    ad0890d82f member: fix choice of bucket for displacement
+    0b010067c3 app/procinfo: fix leak on exit
+    50b8a025c8 common/dpaax/caamflib: enable fallthrough warnings
+    e4545205cc net/i40e: check register read for outer VLAN
+    cc6ceb096e net/iavf: add segment-length check to Tx prep
+    cc3d964ab6 bus/dpaa: fix lock condition during error handling
+    d3789f7b2e net/mlx5: fix Rx queue reference count in flushing flows
+    318bb3c11d net/mlx5: fix default RSS flows creation order
+    102f2042b2 common/mlx5: fix misalignment
+    0e162f1a25 net/mlx5: fix counter query loop getting stuck
+    08bdeeee6b net/mlx5/hws: fix allocation of STCs
+    da5d3d9ce9 net/mlx5: fix shared queue port number in vector Rx
+    aabf15baa5 common/mlx5: fix error CQE handling for 128 bytes CQE
+    591f0841c6 net/dpaa2: remove unnecessary check for null before free
+    af71652ab7 eventdev: fix possible array underflow/overflow
+    a137ec4342 examples/l2fwd-event: fix spinlock handling
+    0bb02c5a2f net/cnxk: fix build on Ubuntu 24.04
+    fcd2d7fa43 common/cnxk: fix build on Ubuntu 24.04
+    e768697485 net/bnx2x: fix duplicate branch
+    0ff8ac46ba net/bnx2x: fix possible infinite loop at startup
+    3b501926d5 net/bnx2x: fix always true expression
+    17006eb028 net/bnx2x: remove dead conditional
+    a73ed9bb24 net/bnxt: fix bad action offset in Tx BD
+    3d5d7a20e0 net/bnxt: fix TCP and UDP checksum flags
+    881d93b709 net/bnxt: fix reading SFF-8436 SFP EEPROMs
+    768828f6a2 net/bnxt/tf_ulp: fix parent child DB counters
+    0c320c9667 net/bnxt/tf_core: fix Thor TF EM key size check
+    aa75cb3e6e net/mlx5: fix real time counter reading from PCI BAR
+    802f39367e crypto/qat: fix modexp/inv length
+    9c9057bd06 test/crypto: fix synchronous API calls
+    1811b05443 crypto/openssl: fix potential string overflow
+    6e9955ee17 baseband/acc: fix ring memory allocation
+    75ff38855b event/octeontx: fix possible integer overflow
+    78043bb867 net/hns3: fix fully use hardware flow director table
+    e3cf757040 net/hns3: fix error code for repeatedly create counter
+    dd372d9141 net/vmxnet3: support larger MTU with version 6
+    d19359e017 net/vmxnet3: fix potential out of bounds stats access
+    ded9039ea9 net/ngbe: restrict configuration of VLAN strip offload
+    8d3229e87a net/ngbe: fix interrupt lost in legacy or MSI mode
+    c9d9948b04 net/ngbe: reconfigure more MAC Rx registers
+    fb66eb3c8a net/ngbe: fix driver load bit to inform firmware
+    205cc63ef8 net/txgbe: fix driver load bit to inform firmware
+    ecf3bccd94 net/txgbe: remove outer UDP checksum capability
+    dfc18e3532 net/txgbe: fix VF-PF mbox interrupt
+    f6b5dc92b0 net/txgbe: fix SWFW mbox
+    88a272ed2c net/hns3: remove ROH devices
+    9af4afb790 net/vmxnet3: fix crash after configuration failure
+    b704e087ff net/netvsc: force Tx VLAN offload on 801.2Q packet
+    b4cf08fc16 examples/ntb: check info query return
+    9ce0bf0e89 test/bonding: remove redundant info query
+    c0989bd756 examples/l3fwd: fix read beyond boundaries
+    60135d1bde net/dpaa2: fix memory corruption in TM
+    96ae1b7103 bus/fslmc: fix Coverity warnings in QBMAN
+    95b15d5ff8 app/dumpcap: remove unused struct array
+    77ffd1395b net/mlx5: fix reported Rx/Tx descriptor limits
+    34e44ab00c net/mlx5: fix SWS meter state initialization
+    12f2bc90eb net/mlx5: fix SQ flow item size
+    505c7f3f0a net/mlx5: fix GRE flow item translation for root table
+    614c294ea5 net/mlx5: fix memory leak in metering
+    298a19d6d8 eal/unix: optimize thread creation
+    15f924f62f crypto/openssl: fix 3DES-CTR with big endian CPUs
+    7c2c50cb67 config/arm: fix warning for native build with meson >= 0.55
+    b6454df58c net/mvneta: fix possible out-of-bounds write
+    a4ee1170ef net/ixgbe: fix link status delay on FreeBSD
+    3dac25dc58 net/ice: detect stopping a flow director queue twice
+    b207e53f27 net/hns3: restrict tunnel flow rule to one header
+    44c959d8c3 net/netvsc: fix using Tx queue higher than Rx queues
+    8a4a31ed6e buildtools/chkincs: check driver specific headers
+    3ca6090a4f net/mlx5: fix flex item header length field translation
+    3db5656f1d net/mlx5: fix non full word sample fields in flex item
+    c837dececb net/mlx5: update flex parser arc types support
+    0fc5b4da10 pcapng: fix handling of chained mbufs
+    eaf081b5aa common/idpf: fix use after free in mailbox init
+    04984dc016 net/idpf: fix AVX-512 pointer copy on 32-bit
+    8c1ee8e80c net/ionic: fix build on Fedora Rawhide
+    a73f3a97ff power: fix mapped lcore ID
+    1e230f1ca2 net/gve/base: fix build with Fedora Rawhide
+    45655bbf59 dmadev: fix potential null pointer access
+    fec66c08d4 hash: fix thash LFSR initialization
+    70c3227ccd build: remove version check on compiler links function
+    9015591db9 net/mlx5: fix next protocol validation after flex item
+    a56fc269ef app/testpmd: remove flex item init command leftover
+    f12c8f789d net/mlx5: fix number of supported flex parsers
+    09fbaf6867 net/mlx5: workaround list management of Rx queue control
+    873da637bb net/iavf: preserve MAC address with i40e PF Linux driver
+    47a2900e1c net/ice/base: fix VLAN replay after reset
+    19bb1781fe net/ice/base: add bounds check
+    2012542358 net/pcap: fix blocking Rx
+    4e6b6c42ce net/nfp: fix link change return value
+    1cdad91ab4 net/hns3: verify reset type from firmware
+    856f4dd1d2 ethdev: verify queue ID in Tx done cleanup
+    1ef2a5f5f6 net/tap: restrict maximum number of MP FDs
+    270f15f3fd net/memif: fix buffer overflow in zero copy Rx
+    30d634d95f net/dpaa: fix reallocate mbuf handling
+    9bc6a69f0b bus/dpaa: fix the fman details status
+    6770a35bbf bus/dpaa: fix VSP for 1G fm1-mac9 and 10
+    b4daf0e0fd net/dpaa: fix typecasting channel ID
+    0c1fd86cee bus/dpaa: fix PFDRs leaks due to FQRNIs
+    a905d9d63e ethdev: fix overflow in descriptor count
+    9c49c19a4d net/hns3: fix dump counter of registers
+    849ffb29c6 net/hns3: remove some basic address dump
+    e7c27b6ffe net/ena: revert redefining memcpy
+    ead6f2f7f7 net/mana: support rdma-core via pkg-config
+    d3a78f0f8f net/pcap: set live interface as non-blocking
+    7b317b7db9 app/testpmd: remove unnecessary cast
+    8b8b03abd8 net/tap: avoid memcpy with null argument
+    b25fb707fa net/iavf: fix AVX-512 pointer copy on 32-bit
+    8c93fc7726 net/ice: fix AVX-512 pointer copy on 32-bit
+    0d727f9dd2 net/i40e: fix AVX-512 pointer copy on 32-bit
+    6c69f14358 net/i40e/base: fix loop bounds
+    75db5f0032 net/i40e/base: fix unchecked return value
+    92dd240303 net/i40e/base: fix repeated register dumps
+    e06d6a124e net/i40e/base: fix DDP loading with reserved track ID
+    a6d819d27a net/i40e/base: fix blinking X722 with X557 PHY
+    aea7ea7acb net/i40e/base: fix misleading debug logs and comments
+    b2571f3563 net/i40e/base: fix setting flags in init function
+    c2cd652d0f net/ixgbe/base: fix unchecked return value
+    822d0a9391 net/ice/base: fix iteration of TLVs in Preserved Fields Area
+    6970864b0c net/ice/base: fix link speed for 200G
+    90adb751e4 net/iavf: fix crash when link is unstable
+    5780ca90f0 net/e1000: fix link status crash in secondary process
+    c0c610f426 fib: fix AVX512 lookup
+    768ca32567 net/virtio-user: reset used index counter
+    8473106d0c vdpa: update used flags in used ring relay
+    659d8ff0cf vhost: fix offset while mapping log base address
+    e8d41d4db2 baseband/acc: fix access to deallocated mem
+    5c7ce1ed01 common/cnxk: fix base log level
+    0b67f7f759 common/cnxk: fix CPT HW word size for outbound SA
+    082cd77172 event/cnxk: fix Rx timestamp handling
+    1601beceba net/cnxk: fix Rx offloads to handle timestamp
+    8d056353d1 net/cnxk: fix Rx timestamp handling for VF
+    65c229defe app/dumpcap: fix handling of jumbo frames
+    e696cfc2f8 fib6: add runtime checks in AVX512 lookup
+    2bb52b6763 power: enable CPPC
+    d56b8cfa79 net/nfb: fix use after free
+    afdb0a605d examples/vhost: fix free function mismatch
+    8a86016238 raw/ifpga: fix free function mismatch in interrupt config
+    f838b3c8b9 raw/ifpga/base: fix use after free
+    d8c04bbc9b net/sfc: fix use after free in debug logs
+    8bd09aed9c net/nfp: fix double free in flow destroy
+    7a1ad4c97e net/e1000: fix use after free in filter flush
+    4cf7c66de7 event/cnxk: fix free function mismatch in port config
+    495fd2e8ca dma/idxd: fix free function mismatch in device probe
+    08043b1ad9 crypto/bcmfs: fix free function mismatch
+    38eba244a3 baseband/la12xx: fix use after free in modem config
+    b6364f5406 bpf: fix free function mismatch if convert fails
+    4152dbbb8e examples/ipsec-secgw: fix dequeue count from cryptodev
+    66228c9ae7 dev: fix callback lookup when unregistering device
+    0900241918 common/dpaax/caamflib: fix PDCP SNOW-ZUC watchdog
+    3ae58cc9a3 crypto/dpaa2_sec: fix memory leak
+    44c20cfd7a examples/eventdev: fix queue crash with generic pipeline
+    fdda4a8d41 eal/x86: fix 32-bit write combining store
+    8a32360685 devtools: fix forbidden token check with multiple files
+
+
 * Fri Feb 14 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-157
 - Merging upstream branch-3.1 [RH git: 9164ee1db6]
     Commit list:
