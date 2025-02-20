@@ -4444,10 +4444,24 @@ index bbb31ef275..7054f8e745 100644
          struct hook *h = &hooks[i];
          if (h->cancel_cb) {
 diff --git a/lib/flow.c b/lib/flow.c
-index c3a3aa3ce4..cc67d4337c 100644
+index c3a3aa3ce4..ffcc41ffc5 100644
 --- a/lib/flow.c
 +++ b/lib/flow.c
-@@ -408,7 +408,8 @@ parse_ethertype(const void **datap, size_t *sizep)
+@@ -402,18 +402,25 @@ parse_ethertype(const void **datap, size_t *sizep)
+     return htons(FLOW_DL_TYPE_NONE);
+ }
+ 
++static inline bool
++icmp6_is_nd(const struct icmp6_data_header *icmp6)
++{
++    return (icmp6->icmp6_base.icmp6_code == 0 &&
++            (icmp6->icmp6_base.icmp6_type == ND_NEIGHBOR_SOLICIT ||
++             icmp6->icmp6_base.icmp6_type == ND_NEIGHBOR_ADVERT));
++}
++
+ /* Returns 'true' if the packet is an ND packet. In that case the '*nd_target'
+  * and 'arp_buf[]' are filled in.  If the packet is not an ND packet, 'false'
+  * is returned and no values are filled in on '*nd_target' or 'arp_buf[]'. */
  static inline bool
  parse_icmpv6(const void **datap, size_t *sizep,
               const struct icmp6_data_header *icmp6,
@@ -4456,8 +4470,14 @@ index c3a3aa3ce4..cc67d4337c 100644
 +             const union ovs_16aligned_in6_addr **nd_target,
               struct eth_addr arp_buf[2], uint8_t *opt_type)
  {
-     if (icmp6->icmp6_base.icmp6_code != 0 ||
-@@ -1070,7 +1071,7 @@ miniflow_extract(struct dp_packet *packet, struct miniflow *dst)
+-    if (icmp6->icmp6_base.icmp6_code != 0 ||
+-        (icmp6->icmp6_base.icmp6_type != ND_NEIGHBOR_SOLICIT &&
+-         icmp6->icmp6_base.icmp6_type != ND_NEIGHBOR_ADVERT)) {
++    if (!icmp6_is_nd(icmp6)) {
+         return false;
+     }
+ 
+@@ -1070,7 +1077,7 @@ miniflow_extract(struct dp_packet *packet, struct miniflow *dst)
              }
          } else if (OVS_LIKELY(nw_proto == IPPROTO_ICMPV6)) {
              if (OVS_LIKELY(size >= sizeof(struct icmp6_data_header))) {
@@ -4466,7 +4486,23 @@ index c3a3aa3ce4..cc67d4337c 100644
                  struct eth_addr arp_buf[2];
                  /* This will populate whether we received Option 1
                   * or Option 2. */
-@@ -1139,7 +1140,7 @@ parse_dl_type(const void **datap, size_t *sizep, ovs_be16 *first_vlan_tci_p)
+@@ -1118,6 +1125,15 @@ miniflow_extract(struct dp_packet *packet, struct miniflow *dst)
+                 }
+             }
+         }
++    } else if (ct_nw_proto_p &&
++               (*ct_nw_proto_p == IPPROTO_TCP ||
++                *ct_nw_proto_p == IPPROTO_UDP ||
++                *ct_nw_proto_p == IPPROTO_SCTP ||
++                *ct_nw_proto_p == IPPROTO_ICMP ||
++                (*ct_nw_proto_p == IPPROTO_ICMPV6 && !icmp6_is_nd(data)))) {
++        miniflow_pad_from_64(mf, ct_tp_src);
++        miniflow_push_be16(mf, ct_tp_src, ct_tp_src);
++        miniflow_push_be16(mf, ct_tp_dst, ct_tp_dst);
+     }
+  out:
+     dst->map = mf.map;
+@@ -1139,7 +1155,7 @@ parse_dl_type(const void **datap, size_t *sizep, ovs_be16 *first_vlan_tci_p)
   * If 'packet' is not an Ethernet packet embedding TCP, returns 0.
   * 'dl_type_p' will be set only if the 'packet' is an Ethernet packet.
   * 'nw_frag_p' will be set only if the 'packet' is an IP packet.
@@ -4475,7 +4511,7 @@ index c3a3aa3ce4..cc67d4337c 100644
   *
   * The caller must ensure that 'packet' is at least ETH_HEADER_LEN bytes
   * long.'*/
-@@ -3355,6 +3356,24 @@ flow_compose(struct dp_packet *p, const struct flow *flow,
+@@ -3355,6 +3371,24 @@ flow_compose(struct dp_packet *p, const struct flow *flow,
              arp->ar_sha = flow->arp_sha;
              arp->ar_tha = flow->arp_tha;
          }
@@ -16971,7 +17007,7 @@ index 871a3bda4f..3d84a53182 100644
  ])
  
 diff --git a/tests/system-traffic.at b/tests/system-traffic.at
-index 221d96aefb..9f6fc5363d 100644
+index 221d96aefb..5d9fcb19f9 100644
 --- a/tests/system-traffic.at
 +++ b/tests/system-traffic.at
 @@ -10,13 +10,13 @@ ADD_NAMESPACES(at_ns0, at_ns1)
@@ -17672,17 +17708,17 @@ index 221d96aefb..9f6fc5363d 100644
 +dnl p1(at_ns1) interface.
 +NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 \
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT')], [0], [ignore])
++
++dnl Check the expected mpls encapsulated packet on the egress interface.
++m4_define([MPLS_HEADER], [m4_join([,],
++  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8847],
++  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
  
 -dnl Check the expected mpls encapsulated packet on the egress interface
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000:  *0000 *0000 *0002 *0000 *0000 *0001 *8847 *0000" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010:  *2140 *36b1 *ee7c *0102 *36b1 *ee7c *0103 *0800" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020:  *4500 *0054 *0344 *4000 *4001 *2161 *0a01 *0101" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030:  *0a01 *0102 *0800 *efac *7ce4 *0003 *5b2c *1f61" 2>&1 1>/dev/null])
-+dnl Check the expected mpls encapsulated packet on the egress interface.
-+m4_define([MPLS_HEADER], [m4_join([,],
-+  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8847],
-+  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
-+
 +OVS_WAIT_UNTIL([ovs-pcap p1.pcap | grep -q "m4_join([], [^],
 +    $(ovs-ofctl compose-packet --bare 'MPLS_HEADER'),
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT'), [\$])"])
@@ -17754,17 +17790,17 @@ index 221d96aefb..9f6fc5363d 100644
 +dnl p1(at_ns1) interface.
 +NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 \
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT')], [0], [ignore])
++
++dnl Check the expected mpls encapsulated packet on the egress interface.
++m4_define([MPLS_HEADER], [m4_join([,],
++  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8848],
++  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
  
 -dnl Check the expected mpls encapsulated packet on the egress interface
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000:  *0000 *0000 *0002 *0000 *0000 *0001 *8848 *0000" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010:  *2140 *36b1 *ee7c *0102 *36b1 *ee7c *0103 *0800" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020:  *4500 *0054 *0344 *4000 *4001 *2161 *0a01 *0101" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030:  *0a01 *0102 *0800 *efac *7ce4 *0003 *5b2c *1f61" 2>&1 1>/dev/null])
-+dnl Check the expected mpls encapsulated packet on the egress interface.
-+m4_define([MPLS_HEADER], [m4_join([,],
-+  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8848],
-+  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
-+
 +OVS_WAIT_UNTIL([ovs-pcap p1.pcap | grep -q "m4_join([], [^],
 +    $(ovs-ofctl compose-packet --bare 'MPLS_HEADER'),
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT'), [\$])"])
@@ -17795,17 +17831,17 @@ index 221d96aefb..9f6fc5363d 100644
 +dnl p1(at_ns1) interface.
 +NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 \
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT')], [0], [ignore])
++
++dnl Check the expected mpls encapsulated packet on the egress interface.
++m4_define([MPLS_HEADER], [m4_join([,],
++  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8848],
++  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
  
 -dnl Check the expected mpls encapsulated packet on the egress interface
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000:  *0000 *0000 *0002 *0000 *0000 *0001 *8848 *0000" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010:  *2140 *36b1 *ee7c *0102 *36b1 *ee7c *0103 *0800" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020:  *4500 *0054 *0344 *4000 *4001 *2161 *0a01 *0101" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030:  *0a01 *0102 *0800 *efac *7ce4 *0003 *5b2c *1f61" 2>&1 1>/dev/null])
-+dnl Check the expected mpls encapsulated packet on the egress interface.
-+m4_define([MPLS_HEADER], [m4_join([,],
-+  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8848],
-+  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
-+
 +OVS_WAIT_UNTIL([ovs-pcap p1.pcap | grep -q "m4_join([], [^],
 +    $(ovs-ofctl compose-packet --bare 'MPLS_HEADER'),
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT'), [\$])"])
@@ -17941,10 +17977,11 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -2504,8 +2700,67 @@ udp,orig=(src=10.1.1.2,dst=10.1.1.1,sport=2,dport=1),reply=(src=10.1.1.1,dst=10.
+@@ -2503,9 +2699,68 @@ udp,orig=(src=10.1.1.2,dst=10.1.1.1,sport=2,dport=1),reply=(src=10.1.1.1,dst=10.
+ 
  AT_CHECK([FLUSH_CMD zone=5 '' 'ct_nw_src=10.1.1.1'])
  
- AT_CHECK([ovs-appctl dpctl/dump-conntrack | grep "10\.1\.1\.1"], [1])
++AT_CHECK([ovs-appctl dpctl/dump-conntrack | grep "10\.1\.1\.1"], [1])
 +
 +dnl Test UDP from port 1 and 2, flush without arguments
 +AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out br0 "in_port=1 packet=50540000000a50540000000908004500001c000000000011a4cd0a0101010a0101020001000200080000 actions=resubmit(,0)"])
@@ -17954,8 +17991,8 @@ index 221d96aefb..9f6fc5363d 100644
 +AT_CHECK([ovs-appctl dpctl/dump-conntrack | grep "10\.1\.1\.1" | sort], [0], [dnl
 +udp,orig=(src=10.1.1.1,dst=10.1.1.2,sport=1,dport=2),reply=(src=10.1.1.2,dst=10.1.1.1,sport=2,dport=1)
 +udp,orig=(src=10.1.1.2,dst=10.1.1.1,sport=2,dport=1),reply=(src=10.1.1.1,dst=10.1.1.2,sport=1,dport=2),zone=5
- ])
- 
++])
++
 +AT_CHECK([FLUSH_CMD])
 +
 +AT_CHECK([ovs-appctl dpctl/dump-conntrack | grep "10\.1\.1\.1"], [1])
@@ -17977,9 +18014,9 @@ index 221d96aefb..9f6fc5363d 100644
 +
 +AT_CHECK([FLUSH_CMD 'ct_nw_src=10.1.1.2,ct_nw_proto=132,ct_tp_src=2,ct_tp_dst=1'])
 +
-+AT_CHECK([ovs-appctl dpctl/dump-conntrack | grep "10\.1\.1\.1"], [1])
-+])
-+
+ AT_CHECK([ovs-appctl dpctl/dump-conntrack | grep "10\.1\.1\.1"], [1])
+ ])
+ 
 +dnl Test flush with invalid arguments
 +
 +AT_CHECK([ovs-appctl dpctl/flush-conntrack zone=invalid 'ct_nw_src=10.1.1.1' 'ct_nw_dst=10.1.1.1'], [2], [ignore], [stderr])
@@ -18060,7 +18097,7 @@ index 221d96aefb..9f6fc5363d 100644
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
  
-@@ -3579,19 +3842,23 @@ dnl Modify userspace conntrack fragmentation handling.
+@@ -3579,18 +3842,107 @@ dnl Modify userspace conntrack fragmentation handling.
  DPCTL_MODIFY_FRAGMENTATION()
  
  dnl Ipv4 fragmentation connectivity check.
@@ -18078,16 +18115,99 @@ index 221d96aefb..9f6fc5363d 100644
  dnl Check userspace conntrack fragmentation counters.
  DPCTL_CHECK_FRAGMENTATION_PASS()
  
--OVS_TRAFFIC_VSWITCHD_STOP
 +dnl Ipv4 max packet size fragmentation dropped.
 +NS_EXEC([at_ns0], [ping -s 65507 -q -c 1 -W 0.5 10.1.1.2])
 +OVS_CHECK_FRAG_LARGE()
 +
 +OVS_TRAFFIC_VSWITCHD_STOP(["/Unsupported big reassembled v4 packet/d"])
++AT_CLEANUP
++
++AT_SETUP([conntrack - IPv4 fragmentation with ct orig match])
++CHECK_CONNTRACK()
++OVS_TRAFFIC_VSWITCHD_START()
++
++ADD_NAMESPACES(at_ns0, at_ns1)
++
++ADD_VETH(p0, at_ns0, br0, "10.1.1.1/24")
++ADD_VETH(p1, at_ns1, br0, "10.1.1.2/24")
++
++AT_DATA([flows.txt], [dnl
++priority=1,action=drop
++priority=10,arp,action=normal
++priority=100,ip,ct_state=-trk,action=ct(table=0)
++priority=100,in_port=2,icmp,ct_state=+rpl,action=1
++priority=100,in_port=1,ip,ct_nw_proto=17,ct_tp_src=1,ct_tp_dst=2,ct_state=+new+trk,action=ct(commit)
++priority=100,in_port=1,ip,ct_nw_proto=1,ct_tp_src=8,ct_tp_dst=0,ct_state=+new+trk,action=ct(commit),2
++])
++
++AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
++
++dnl Packet content:
++dnl   Ethernet II, Src: 50:54:00:00:00:0a, Dst: 50:54:00:00:00:09
++dnl       Type: IPv4 (0x0800)
++dnl   Internet Protocol Version 4, Src: 10.1.1.1, Dst: 10.1.1.2
++dnl       Total Length: 1420
++dnl       Identification: 0x0001 (1)
++dnl       001. .... = Flags: 0x1, More fragments
++dnl           0... .... = Reserved bit: Not set
++dnl           .0.. .... = Don't fragment: Not set
++dnl           ..1. .... = More fragments: Set
++dnl       ...0 0000 0000 0000 = Fragment Offset: 0
++dnl       Time to Live: 64
++dnl       Protocol: UDP (17)
++dnl   User Datagram Protocol, Src Port: 1, Dst Port: 2
++dnl       Source Port: 1
++dnl       Destination Port: 2
++dnl       Length: 1608
++dnl       UDP payload (1392 bytes)
++dnl   Data (1392 bytes)
++eth="50 54 00 00 00 09 50 54 00 00 00 0a 08 00"
++ip="45 00 05 8c 00 01 20 00 40 11 3f 5c 0a 01 01 01 0a 01 01 02"
++udp="00 01 00 02 06 48 dd 56"
++data_len=$(seq 1392)
++data=$(printf '00 %.0s' ${data_len})
++packet="${eth} ${ip} ${udp} ${data}"
++NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 ${packet} > /dev/null])
++
++dnl Packet content:
++dnl   Ethernet II, Src: 50:54:00:00:00:0a, Dst: 50:54:00:00:00:09
++dnl       Type: IPv4 (0x0800)
++dnl   Internet Protocol Version 4, Src: 10.1.1.1, Dst: 10.1.1.2
++dnl       0100 .... = Version: 4
++dnl       .... 0101 = Header Length: 20 bytes (5)
++dnl       Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
++dnl           0000 00.. = Differentiated Services Codepoint: Default (0)
++dnl           .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
++dnl       Total Length: 228
++dnl       Identification: 0x0001 (1)
++dnl       000. .... = Flags: 0x0
++dnl           0... .... = Reserved bit: Not set
++dnl           .0.. .... = Don't fragment: Not set
++dnl           ..0. .... = More fragments: Not set
++dnl       ...0 0000 1010 1111 = Fragment Offset: 1400
++dnl       Time to Live: 64
++dnl       Protocol: UDP (17)
++dnl   Data (208 bytes)
++eth="50 54 00 00 00 09 50 54 00 00 00 0a 08 00"
++ip="45 00 00 e4 00 01 00 af 40 11 63 55 0a 01 01 01 0a 01 01 02"
++data_len=$(seq 208)
++data=$(printf '00 %.0s' ${data_len})
++packet="${eth} ${ip} ${data}"
++NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 ${packet} > /dev/null])
++
++NS_CHECK_EXEC([at_ns0], [ping -s 1600 -q -c 1 -W 1 10.1.1.2 | FORMAT_PING], [0], [dnl
++1 packets transmitted, 1 received, 0% packet loss, time 0ms
++])
++
++AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2) | sort], [0], [dnl
++icmp,orig=(src=10.1.1.1,dst=10.1.1.2,id=<cleared>,type=8,code=0),reply=(src=10.1.1.2,dst=10.1.1.1,id=<cleared>,type=0,code=0)
++udp,orig=(src=10.1.1.1,dst=10.1.1.2,sport=<cleared>,dport=<cleared>),reply=(src=10.1.1.2,dst=10.1.1.1,sport=<cleared>,dport=<cleared>)
++])
++
+ OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
  
- AT_SETUP([conntrack - IPv4 fragmentation expiry])
-@@ -3656,12 +3923,12 @@ dnl Modify userspace conntrack fragmentation handling.
+@@ -3656,12 +4008,12 @@ dnl Modify userspace conntrack fragmentation handling.
  DPCTL_MODIFY_FRAGMENTATION()
  
  dnl Ipv4 fragmentation connectivity check.
@@ -18102,7 +18222,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -3701,22 +3968,22 @@ AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
+@@ -3701,22 +4053,22 @@ AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping -c 1 10.2.2.2])
  
  dnl Ipv4 fragmentation connectivity check.
@@ -18129,7 +18249,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -3875,16 +4142,20 @@ dnl "connect: Cannot assign requested address"
+@@ -3875,15 +4227,105 @@ dnl "connect: Cannot assign requested address"
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping6 -c 1 fc00::2])
  
  dnl Ipv6 fragmentation connectivity check.
@@ -18144,16 +18264,100 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
--OVS_TRAFFIC_VSWITCHD_STOP
 +dnl Ipv6 max packet size fragmentation dropped.
 +NS_EXEC([at_ns0], [ping6 -s 65487 -q -c 1 -W 0.5 fc00::2])
 +OVS_CHECK_FRAG_LARGE()
 +
 +OVS_TRAFFIC_VSWITCHD_STOP(["/Unsupported big reassembled v6 packet/d"])
++AT_CLEANUP
++
++AT_SETUP([conntrack - IPv6 fragmentation with ct orig match])
++CHECK_CONNTRACK()
++OVS_TRAFFIC_VSWITCHD_START()
++
++ADD_NAMESPACES(at_ns0, at_ns1)
++
++ADD_VETH(p0, at_ns0, br0, "fc00::1/96", "50:54:00:00:00:09", [], "nodad")
++ADD_VETH(p1, at_ns1, br0, "fc00::2/96", "50:54:00:00:00:0a", [], "nodad")
++
++AT_DATA([flows.txt], [dnl
++priority=1,action=drop
++priority=10,ipv6,ct_state=-trk,action=ct(table=0)
++priority=10,in_port=2,ipv6,ct_tp_src=128,ct_state=+trk+est+rpl,action=1
++priority=10,in_port=1,ipv6,ct_nw_proto=17,ct_tp_src=1,ct_tp_dst=2,ct_state=+new+trk,action=ct(commit)
++priority=10,in_port=1,ipv6,ct_nw_proto=58,ct_tp_src=128,ct_tp_dst=0,ct_state=+new+trk,action=ct(commit),2
++priority=100,icmp6,icmp_type=135,action=normal
++priority=100,icmp6,icmp_type=136,action=normal
++])
++
++AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
++
++dnl Packet content:
++dnl   Ethernet II, Src: 50:54:00:00:00:0a, Dst: 50:54:00:00:00:09
++dnl       Type: IPv6 (0x86dd)
++dnl   Internet Protocol Version 6, Src: fc00::1, Dst: fc00::2
++dnl       Payload Length: 1344
++dnl       Next Header: Fragment Header for IPv6 (44)
++dnl       Hop Limit: 64
++dnl       Fragment Header for IPv6
++dnl           Next header: UDP (17)
++dnl           Reserved octet: 0x00
++dnl           0000 0000 0000 0... = Offset: 0 (0 bytes)
++dnl           .... .... .... .00. = Reserved bits: 0
++dnl           .... .... .... ...1 = More Fragments: Yes
++dnl           Identification: 0x9bdb1fa7
++dnl   User Datagram Protocol, Src Port: 1, Dst Port: 2
++dnl       Source Port: 1
++dnl       Destination Port: 2
++dnl       Length: 1608
++dnl       UDP payload (1328 bytes)
++dnl   Data (1328 bytes)
++eth="50 54 00 00 00 09 50 54 00 00 00 0a 86 dd"
++ipv6="60 00 00 00 05 40 2c 40 fc 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 \
++      fc 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 11 00 00 01 9b db 1f a7"
++udp="00 01 00 02 06 48 fb 56"
++data_len=$(seq 1328)
++data=$(printf '00 %.0s' ${data_len})
++packet="${eth} ${ipv6} ${udp} ${data}"
++NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 ${packet} > /dev/null])
++
++dnl IPv6 Packet content
++dnl   Ethernet II, Src: 50:54:00:00:00:0a, Dst: 50:54:00:00:00:09
++dnl       Type: IPv6 (0x86dd)
++dnl   Internet Protocol Version 6, Src: fc00::1, Dst: fc00::2
++dnl       Payload Length: 280
++dnl       Next Header: Fragment Header for IPv6 (44)
++dnl       Hop Limit: 64
++dnl       Fragment Header for IPv6
++dnl           Next header: UDP (17)
++dnl           Reserved octet: 0x00
++dnl           0000 0101 0011 1... = Offset: 167 (1336 bytes)
++dnl           .... .... .... .00. = Reserved bits: 0
++dnl           .... .... .... ...0 = More Fragments: No
++dnl           Identification: 0x9bdb1fa7
++dnl   Data (272 bytes)
++eth="50 54 00 00 00 09 50 54 00 00 00 0a 86 dd"
++ipv6="60 00 00 00 01 18 2c 40 fc 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 \
++      fc 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 11 00 05 38 9b db 1f a7"
++data_len=$(seq 272)
++data=$(printf '00 %.0s' ${data_len})
++packet="${eth} ${ipv6} ${data}"
++NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 ${packet} > /dev/null])
++
++dnl Send also fragmented ICMPv6.
++NS_CHECK_EXEC([at_ns0], [ping6 -s 1600 -q -c 1 -W 1 fc00::2 | FORMAT_PING], [0], [dnl
++1 packets transmitted, 1 received, 0% packet loss, time 0ms
++])
++
++AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::2) | sort], [0], [dnl
++icmpv6,orig=(src=fc00::1,dst=fc00::2,id=<cleared>,type=128,code=0),reply=(src=fc00::2,dst=fc00::1,id=<cleared>,type=129,code=0)
++udp,orig=(src=fc00::1,dst=fc00::2,sport=<cleared>,dport=<cleared>),reply=(src=fc00::2,dst=fc00::1,sport=<cleared>,dport=<cleared>)
++])
++
+ OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
  
- AT_SETUP([conntrack - IPv6 fragmentation expiry])
-@@ -3957,12 +4228,12 @@ dnl "connect: Cannot assign requested address"
+@@ -3957,12 +4399,12 @@ dnl "connect: Cannot assign requested address"
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping6 -c 1 fc00::2])
  
  dnl Ipv4 fragmentation connectivity check.
@@ -18168,7 +18372,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -4000,22 +4271,22 @@ AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
+@@ -4000,22 +4442,22 @@ AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping6 -c 1 fc00:1::4])
  
  dnl Ipv6 fragmentation connectivity check.
@@ -18195,7 +18399,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -4226,18 +4497,18 @@ ADD_NATIVE_TUNNEL([vxlan], [at_vxlan1], [at_ns0], [172.31.1.100], [10.1.1.1/24],
+@@ -4226,18 +4668,18 @@ ADD_NATIVE_TUNNEL([vxlan], [at_vxlan1], [at_ns0], [172.31.1.100], [10.1.1.1/24],
                    [id 0 dstport 4789])
  
  dnl First, check the underlay
@@ -18218,7 +18422,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -4286,18 +4557,18 @@ dnl "connect: Cannot assign requested address"
+@@ -4286,18 +4728,18 @@ dnl "connect: Cannot assign requested address"
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping6 -c 1 fc00::2])
  
  dnl First, check the underlay
@@ -18241,7 +18445,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -4410,7 +4681,7 @@ dnl The default udp_single and icmp_first timeouts are 30 seconds in
+@@ -4410,7 +4852,7 @@ dnl The default udp_single and icmp_first timeouts are 30 seconds in
  dnl kernel DP, and 60 seconds in userspace DP.
  
  dnl Send ICMP and UDP traffic
@@ -18250,7 +18454,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out br0 "in_port=1 packet=50540000000a50540000000908004500001c000000000011a4cd0a0101010a0101020001000200080000 actions=resubmit(,0)"])
-@@ -4436,7 +4707,7 @@ done
+@@ -4436,7 +4878,7 @@ done
  AT_CHECK([ovs-vsctl --may-exist add-zone-tp $DP_TYPE zone=5 udp_first=1 udp_single=1 icmp_first=1 icmp_reply=1])
  
  dnl Send ICMP and UDP traffic
@@ -18259,7 +18463,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out br0 "in_port=1 packet=50540000000a50540000000908004500001c000000000011a4cd0a0101010a0101020001000200080000 actions=resubmit(,0)"])
-@@ -4454,7 +4725,7 @@ AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2)], [0], [dnl
+@@ -4454,7 +4896,7 @@ AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2)], [0], [dnl
  ])
  
  dnl Re-send ICMP and UDP traffic to test conntrack cache
@@ -18268,7 +18472,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out br0 "in_port=1 packet=50540000000a50540000000908004500001c000000000011a4cd0a0101010a0101020001000200080000 actions=resubmit(,0)"])
-@@ -4475,7 +4746,7 @@ dnl Set the timeout policy to default again.
+@@ -4475,7 +4917,7 @@ dnl Set the timeout policy to default again.
  AT_CHECK([ovs-vsctl del-zone-tp $DP_TYPE zone=5])
  
  dnl Send ICMP and UDP traffic
@@ -18277,7 +18481,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out br0 "in_port=1 packet=50540000000a50540000000908004500001c000000000011a4cd0a0101010a0101020001000200080000 actions=resubmit(,0)"])
-@@ -4668,7 +4939,7 @@ table=2,in_port=1,ip,ct_state=+trk+est,ct_zone=2,action=LOCAL
+@@ -4668,7 +5110,7 @@ table=2,in_port=1,ip,ct_state=+trk+est,ct_zone=2,action=LOCAL
  
  AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
  
@@ -18286,7 +18490,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -4739,7 +5010,7 @@ table=4,priority=100,ip,action=output:NXM_NX_REG0[[]]
+@@ -4739,7 +5181,7 @@ table=4,priority=100,ip,action=output:NXM_NX_REG0[[]]
  
  AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
  
@@ -18295,7 +18499,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -5434,11 +5705,11 @@ ADD_NAMESPACES(at_ns0, at_ns1)
+@@ -5434,11 +5876,11 @@ ADD_NAMESPACES(at_ns0, at_ns1)
  ADD_VETH(p0, at_ns0, br0, "10.1.1.1/24")
  NS_CHECK_EXEC([at_ns0], [ip link set dev p0 address 80:88:88:88:88:88])
  ADD_VETH(p1, at_ns1, br0, "10.1.1.2/24")
@@ -18309,7 +18513,7 @@ index 221d96aefb..9f6fc5363d 100644
  in_port=2,ct_state=-trk,tcp,tp_dst=34568,action=ct(table=0,zone=1,nat)
  in_port=2,ct_state=+trk,ct_zone=1,tcp,action=1
  dnl
-@@ -5462,17 +5733,29 @@ AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
+@@ -5462,17 +5904,29 @@ AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
  
  dnl HTTP requests from p0->p1 should work fine.
  OVS_START_L7([at_ns1], [http])
@@ -18343,7 +18547,7 @@ index 221d96aefb..9f6fc5363d 100644
  AT_CLEANUP
  
  AT_SETUP([conntrack - more complex SNAT])
-@@ -5763,7 +6046,7 @@ table=10 priority=0 action=drop
+@@ -5763,7 +6217,7 @@ table=10 priority=0 action=drop
  AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
  
  rm p0.pcap
@@ -18352,7 +18556,7 @@ index 221d96aefb..9f6fc5363d 100644
  sleep 1
  
  dnl UDP packets from ns0->ns1 should solicit "destination unreachable" response.
-@@ -5787,7 +6070,7 @@ AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2) | sed -e 's/dst=
+@@ -5787,7 +6241,7 @@ AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2) | sed -e 's/dst=
  udp,orig=(src=10.1.1.1,dst=10.1.1.2,sport=<cleared>,dport=<cleared>),reply=(src=10.1.1.2,dst=10.1.1.2XX,sport=<cleared>,dport=<cleared>),mark=1
  ])
  
@@ -18361,7 +18565,7 @@ index 221d96aefb..9f6fc5363d 100644
  
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
-@@ -6477,7 +6760,7 @@ dnl waiting, we get occasional failures due to the following error:
+@@ -6477,7 +6931,7 @@ dnl waiting, we get occasional failures due to the following error:
  dnl "connect: Cannot assign requested address"
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping6 -c 1 fc00::240])
  
@@ -18370,7 +18574,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -6531,13 +6814,13 @@ OVS_WAIT_UNTIL([ip netns exec at_ns0 ping6 -c 1 fc00::2])
+@@ -6531,13 +6985,13 @@ OVS_WAIT_UNTIL([ip netns exec at_ns0 ping6 -c 1 fc00::2])
  AT_CHECK([ovs-appctl dpctl/flush-conntrack])
  
  rm p0.pcap
@@ -18386,7 +18590,7 @@ index 221d96aefb..9f6fc5363d 100644
  
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(fc00::2)], [0], [dnl
  udp,orig=(src=fc00::1,dst=fc00::2,sport=<cleared>,dport=<cleared>),reply=(src=fc00::2,dst=fc00::240,sport=<cleared>,dport=<cleared>)
-@@ -7125,10 +7408,18 @@ table=2,priority=10  ct_state=+trk+est action=drop
+@@ -7125,10 +7579,18 @@ table=2,priority=10  ct_state=+trk+est action=drop
  
  AT_CHECK([ovs-ofctl --bundle add-flows br0 flows.txt])
  
@@ -18408,7 +18612,7 @@ index 221d96aefb..9f6fc5363d 100644
  
  sleep 1
  
-@@ -7172,12 +7463,12 @@ ADD_NATIVE_TUNNEL([geneve], [ns_gnv0], [at_ns0], [172.31.1.100], [10.1.1.1/24],
+@@ -7172,12 +7634,12 @@ ADD_NATIVE_TUNNEL([geneve], [ns_gnv0], [at_ns0], [172.31.1.100], [10.1.1.1/24],
                    [vni 0])
  
  dnl First, check the underlay
@@ -18423,7 +18627,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -7220,7 +7511,7 @@ table=2,in_port=ovs-server,ip,ct_state=+trk+rpl,actions=output:ovs-client
+@@ -7220,7 +7682,7 @@ table=2,in_port=ovs-server,ip,ct_state=+trk+rpl,actions=output:ovs-client
  AT_CHECK([ovs-ofctl add-flows br0 flows.txt])
  
  rm server.pcap
@@ -18432,7 +18636,7 @@ index 221d96aefb..9f6fc5363d 100644
  OVS_WAIT_UNTIL([grep "listening" tcpdump0_err])
  
  dnl Send UDP client->server
-@@ -7262,7 +7553,7 @@ dnl Check the ICMP error in reply direction
+@@ -7262,7 +7724,7 @@ dnl Check the ICMP error in reply direction
  AT_CHECK([ovs-appctl dpctl/flush-conntrack zone=42])
  
  rm client.pcap
@@ -18441,7 +18645,7 @@ index 221d96aefb..9f6fc5363d 100644
  OVS_WAIT_UNTIL([grep "listening" tcpdump1_err])
  
  dnl Send UDP client->server
-@@ -7300,6 +7591,65 @@ AT_CHECK([ovs-pcap client.pcap | grep 000000002010000000002000], [0], [dnl
+@@ -7300,6 +7762,65 @@ AT_CHECK([ovs-pcap client.pcap | grep 000000002010000000002000], [0], [dnl
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
  
@@ -18507,7 +18711,7 @@ index 221d96aefb..9f6fc5363d 100644
  AT_BANNER([IGMP])
  
  AT_SETUP([IGMP - flood under normal action])
-@@ -7404,7 +7754,7 @@ dnl CVLAN traffic should match the flow and drop
+@@ -7404,7 +7925,7 @@ dnl CVLAN traffic should match the flow and drop
  AT_CHECK([ovs-appctl revalidator/purge])
  AT_CHECK([ovs-vsctl set Open_vSwitch . other_config:vlan-limit=1])
  AT_CHECK([ovs-ofctl add-flow br0 "priority=100 dl_type=0x8100 action=drop"])
@@ -18516,7 +18720,7 @@ index 221d96aefb..9f6fc5363d 100644
  
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
-@@ -7454,11 +7804,11 @@ AT_CHECK([ovs-ofctl --bundle add-flows br2 flows-customer-br.txt])
+@@ -7454,11 +7975,11 @@ AT_CHECK([ovs-ofctl --bundle add-flows br2 flows-customer-br.txt])
  
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping -c 1 10.2.2.2])
  
@@ -18530,7 +18734,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -7510,11 +7860,11 @@ AT_CHECK([ovs-ofctl --bundle add-flows br2 flows-customer-br.txt])
+@@ -7510,11 +8031,11 @@ AT_CHECK([ovs-ofctl --bundle add-flows br2 flows-customer-br.txt])
  
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping -c 1 10.2.2.2])
  
@@ -18544,7 +18748,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -7562,24 +7912,24 @@ AT_CHECK([ovs-vsctl set port ovs-p2 vlan_mode=dot1q-tunnel tag=4094 cvlans=100,2
+@@ -7562,24 +8083,24 @@ AT_CHECK([ovs-vsctl set port ovs-p2 vlan_mode=dot1q-tunnel tag=4094 cvlans=100,2
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping -c 1 10.2.2.2])
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping -c 1 10.3.2.2])
  
@@ -18574,7 +18778,7 @@ index 221d96aefb..9f6fc5363d 100644
  
  OVS_TRAFFIC_VSWITCHD_STOP(["/dropping VLAN \(0\|300\) packet received on dot1q-tunnel port/d"])
  AT_CLEANUP
-@@ -7608,11 +7958,11 @@ AT_CHECK([ovs-ofctl --bundle add-flows br0 flows-br0.txt])
+@@ -7608,11 +8129,11 @@ AT_CHECK([ovs-ofctl --bundle add-flows br0 flows-br0.txt])
  
  OVS_WAIT_UNTIL([ip netns exec at_ns0 ping -c 1 10.2.2.2])
  
@@ -18588,7 +18792,7 @@ index 221d96aefb..9f6fc5363d 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -7634,21 +7984,29 @@ dnl The flow will encap a nsh header to the TCP syn packet
+@@ -7634,21 +8155,29 @@ dnl The flow will encap a nsh header to the TCP syn packet
  dnl eth/ip/tcp --> OVS --> eth/nsh/eth/ip/tcp
  AT_CHECK([ovs-ofctl -Oopenflow13 add-flow br0 "table=0,priority=100,in_port=ovs-p0,ip,actions=encap(nsh(md_type=1)),set_field:0x1234->nsh_spi,set_field:0x11223344->nsh_c1,encap(ethernet),set_field:f2:ff:00:00:00:02->dl_dst,set_field:f2:ff:00:00:00:01->dl_src,ovs-p1"])
  
@@ -18612,11 +18816,6 @@ index 221d96aefb..9f6fc5363d 100644
 +dnl p1(at_ns1) interface.
 +NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 \
 +    $(ovs-ofctl compose-packet --bare 'TCP_SYN_PKT')], [0], [ignore])
-+
-+m4_define([NSH_HEADER], [m4_join([,],
-+  [eth_src=f2:ff:00:00:00:01,eth_dst=f2:ff:00:00:00:02,eth_type=0x894f],
-+  [nsh_ttl=63,nsh_np=3,nsh_spi=0x1234,nsh_si=255],
-+  [nsh_mdtype=1,nsh_c1=0x11223344])])
  
 -dnl Check the expected nsh encapsulated packet on the egress interface
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000: *f2ff *0000 *0002 *f2ff *0000 *0001 *894f *0fc6" 2>&1 1>/dev/null])
@@ -18625,13 +18824,18 @@ index 221d96aefb..9f6fc5363d 100644
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030: *0001 *0800 *4500 *0028 *0001 *0000 *4006 *b013" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0040: *c0a8 *000a *0a00 *000a *0400 *0800 *0000 *00c8" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0050: *0000 *0000 *5002 *2000 *b85e *0000" 2>&1 1>/dev/null])
++m4_define([NSH_HEADER], [m4_join([,],
++  [eth_src=f2:ff:00:00:00:01,eth_dst=f2:ff:00:00:00:02,eth_type=0x894f],
++  [nsh_ttl=63,nsh_np=3,nsh_spi=0x1234,nsh_si=255],
++  [nsh_mdtype=1,nsh_c1=0x11223344])])
++
 +OVS_WAIT_UNTIL([ovs-pcap p1.pcap | grep -q "m4_join([], [^],
 +    $(ovs-ofctl compose-packet --bare 'NSH_HEADER'),
 +    $(ovs-ofctl compose-packet --bare 'TCP_SYN_PKT'), [\$])"])
  
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
-@@ -7666,19 +8024,31 @@ dnl The flow will decap a nsh header which in turn carries a TCP syn packet
+@@ -7666,19 +8195,31 @@ dnl The flow will decap a nsh header which in turn carries a TCP syn packet
  dnl eth/nsh/eth/ip/tcp --> OVS --> eth/ip/tcp
  AT_CHECK([ovs-ofctl -Oopenflow13 add-flow br0 "table=0,priority=100,in_port=ovs-p0,dl_type=0x894f, actions=decap(),decap(), ovs-p1"])
  
@@ -18673,7 +18877,7 @@ index 221d96aefb..9f6fc5363d 100644
  
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
-@@ -7698,22 +8068,38 @@ dnl The flow will add another NSH header with nsh_spi=0x101, nsh_si=4,
+@@ -7698,22 +8239,38 @@ dnl The flow will add another NSH header with nsh_spi=0x101, nsh_si=4,
  dnl nsh_ttl=7 and change the md1 context
  AT_CHECK([ovs-ofctl -Oopenflow13 add-flow br0 "table=0,priority=100,in_port=ovs-p0,dl_type=0x894f,nsh_spi=0x100,nsh_si=0x03,actions=decap(),decap(),encap(nsh(md_type=1)),set_field:0x07->nsh_ttl,set_field:0x0101->nsh_spi,set_field:0x04->nsh_si,set_field:0x100f0e0d->nsh_c1,set_field:0x0c0b0a09->nsh_c2,set_field:0x08070605->nsh_c3,set_field:0x04030201->nsh_c4,encap(ethernet),set_field:f2:ff:00:00:00:02->dl_dst,set_field:f2:ff:00:00:00:01->dl_src,ovs-p1"])
  
@@ -18693,14 +18897,7 @@ index 221d96aefb..9f6fc5363d 100644
 +  [nw_src=192.168.0.10,nw_dst=10.0.0.10],
 +  [nw_proto=6,nw_ttl=64,nw_frag=no],
 +  [tcp_src=1024,tcp_dst=2048,tcp_flags=syn])])
- 
--dnl Check the expected NSH packet with new fields in the header
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000: *f2ff *0000 *0002 *f2ff *0000* 0001 *894f *01c6" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010: *0103 *0001 *0104 *100f *0e0d *0c0b *0a09 *0807" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020: *0605 *0403 *0201 *f200 *0000 *0002 *f200 *0000" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030: *0001 *0800 *4500 *0028 *0001 *0000 *4006 *b013" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0040: *c0a8 *000a *0a00 *000a *0400 *0800 *0000 *00c8" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0050: *0000 *0000 *5002 *2000 *b85e *0000" 2>&1 1>/dev/null])
++
 +m4_define([NSH_HEADER_1], [m4_join([,],
 +  [eth_src=f2:ff:00:00:00:01,eth_dst=f2:ff:00:00:00:02,eth_type=0x894f],
 +  [nsh_ttl=8,nsh_np=3,nsh_spi=0x100,nsh_si=3,nsh_mdtype=1],
@@ -18713,7 +18910,14 @@ index 221d96aefb..9f6fc5363d 100644
 +    "$(ovs-ofctl compose-packet --bare 'NSH_HEADER_1')" \
 +    "$(ovs-ofctl compose-packet --bare 'TCP_SYN_PKT')"],
 +  [0], [ignore])
-+
+ 
+-dnl Check the expected NSH packet with new fields in the header
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000: *f2ff *0000 *0002 *f2ff *0000* 0001 *894f *01c6" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010: *0103 *0001 *0104 *100f *0e0d *0c0b *0a09 *0807" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020: *0605 *0403 *0201 *f200 *0000 *0002 *f200 *0000" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030: *0001 *0800 *4500 *0028 *0001 *0000 *4006 *b013" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0040: *c0a8 *000a *0a00 *000a *0400 *0800 *0000 *00c8" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0050: *0000 *0000 *5002 *2000 *b85e *0000" 2>&1 1>/dev/null])
 +m4_define([NSH_HEADER_2], [m4_join([,],
 +  [eth_src=f2:ff:00:00:00:01,eth_dst=f2:ff:00:00:00:02,eth_type=0x894f],
 +  [nsh_ttl=7,nsh_np=3,nsh_spi=0x101,nsh_si=4,nsh_mdtype=1],
@@ -18726,7 +18930,7 @@ index 221d96aefb..9f6fc5363d 100644
  
  OVS_TRAFFIC_VSWITCHD_STOP
  AT_CLEANUP
-@@ -7734,31 +8120,50 @@ dnl packet to to at_ns2.
+@@ -7734,31 +8291,50 @@ dnl packet to to at_ns2.
  AT_CHECK([ovs-ofctl -Oopenflow13 add-flow br0 "table=0,priority=100,dl_type=0x894f,nsh_spi=0x100,nsh_si=0x02,actions=ovs-p1"])
  AT_CHECK([ovs-ofctl -Oopenflow13 add-flow br0 "table=0,priority=100,dl_type=0x894f,nsh_spi=0x100,nsh_si=0x01,actions=ovs-p2"])
  
