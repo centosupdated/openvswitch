@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 32%{?dist}
+Release: 5%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -787,229 +787,26 @@ exit 0
 %endif
 
 %changelog
-* Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-32
+* Fri Feb 21 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-5
+- Fix include.mk SHA_REF [RH git: 3ac369b288]
+
+
+* Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-4
 - Add include.mk that points to official 3.5.0 [RH git: 2113566e39]
 
 
-* Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-31
+* Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-3
 - Use symlink for README.rst [RH git: 2596aeb960]
 
 
-* Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-30
+* Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-2
 - Add 'redhat/' from commit 'a57d7e61afd486bb49c0298ba6db7100b746669f' [RH git: b34281bfda]
     git-subtree-dir: redhat
     git-subtree-mainline: ff142cb3d8a3db5222abb3acb53eb953c8c0bead
     git-subtree-split: a57d7e61afd486bb49c0298ba6db7100b746669f
 
 
-* Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-29
+* Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-1
 - Remove redhat/ [RH git: ff142cb3d8]
-
-
-* Mon Feb 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-28
-- Merging upstream branch-3.5 [RH git: 776fe12ca9]
-    Commit list:
-    8a1fb4bcf1 Prepare for 3.5.1.
-    400db97461 Set release date for 3.5.0.
-
-
-* Mon Feb 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-27
-- Merging upstream branch-3.5 [RH git: 82e56bbbea]
-    Commit list:
-    8d2a5f62a9 tests: Use correct arguments to curl.
-
-
-* Fri Feb 14 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-26
-- Merging upstream branch-3.5 [RH git: f4fb85cfcc]
-    Commit list:
-    6740a52300 dpif-netdev: Fix Auto Load Balance debug log. (FDP-1145)
-
-
-* Thu Feb 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-25
-- Merging upstream branch-3.5 [RH git: 5f33ac20e0]
-    Commit list:
-    196145a4ab miniflow_extract: Push ct_tp_{src, dst} for later frags. (FDP-124)
-    d087675baa dpif-netdev: Preserve inner offloads on recirculation. (FDP-1144)
-
-
-* Wed Feb 12 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-24
-- Merging upstream branch-3.5 [RH git: 75d39efae4]
-    Commit list:
-    cae90a3d77 ovsdb-server: Do not use filename after free. (FDP-1118)
-
-
-* Mon Feb 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-23
-- Merging upstream branch-3.5 [RH git: 737be846fb]
-    Commit list:
-    3392e43751 netdev-vport: Ignore ipsec_ tunnel option prefix for all tunnels. (FDP-797)
-    54c3a78ef1 ofproto-dpif-xlate: Fix memory leak in xlate_generic_encap_action().
-
-
-* Sat Feb 08 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-22
-- Merging upstream branch-3.5 [RH git: e5eef59658]
-    Commit list:
-    8ceccbb404 github: Update fedora image to 41.
-    eab4db54ae documentation: Fix Sphinx program directive.
-    1ccfc9882e documentation: Fix ovs-flowviz warnings on older Sphinx.
-
-
-* Thu Feb 06 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-21
-- Merging upstream branch-3.5 [RH git: d3ea8eae53]
-    Commit list:
-    63785d16db fedora: Don't generate network-scripts-openvswitch for ver > 40.
-
-
-* Fri Jan 31 2025 Kevin Traynor <ktraynor@redhat.com> - 3.5.0-20
-- redhat: update ovsci Jenkins URL [RH git: 620501659b]
-    Signed-off-by: Kevin Traynor <ktraynor@redhat.com>
-
-
-* Thu Jan 30 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-19
-- Merging upstream branch-3.5 [RH git: bdadb926b5]
-    Commit list:
-    57c3cc37c8 route-table: Allow parsing routes without nexthop.
-    123798f7f7 sparse: Remove wrappers for some DPDK headers.
-
-
-* Wed Jan 29 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-18
-- Merging upstream branch-3.5 [RH git: 89c55b4126]
-    Commit list:
-    472143855b netdev-offload-tc: Fix ignore of dl type mask when installing flows. (FDP-1114)
-
-
-* Tue Jan 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-17
-- Merging upstream branch-3.5 [RH git: dc034df15a]
-    Commit list:
-    0aaa852402 faq: Update DPDK releases for older branches.
-
-
-* Tue Jan 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-16
-- Merging dpdk subtree [RH git: 644f6b4b63]
-    Commit list:
-    37ef93564c Merge branch 'private-dmarchan-FDP-1116' into '24.11'
-    dfee4c06a7 Revert "vhost: revert VDUSE uAPI header" (FDP-1116)
-
-
-* Tue Jan 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-15
-- Merging upstream branch-3.5 [RH git: 4914e17078]
-    Commit list:
-    09095c6988 AUTHORS: Add Markus Linnala.
-    cb7a446902 utilities/bashcomp: Do not run ovs-vsctl when not possible.
-
-
-* Thu Jan 23 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-14
-- Merging upstream branch-3.5 [RH git: 8a2fa92ce8]
-    Commit list:
-    c0c61e12f6 ofproto-macros.at: Fix hex matching in the strip_recird() macro.
-
-
-* Tue Jan 21 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-13
-- Merging upstream branch-3.5 [RH git: cdcc237376]
-    Commit list:
-    84768a4b05 route-table: Use ofpbuf_use_const() for multipath attributes.
-
-
-* Tue Jan 21 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-12
-- Merging upstream branch-3.5 [RH git: 6b3eee585b]
-    Commit list:
-    6e708a0433 route-table: Fix potential memory leak.
-    ee9b72178e route-table: Avoid potential NULL ptr dereference.
-
-
-* Tue Jan 21 2025 Flavio Leitner <fbl@redhat.com> - 3.5.0-11
-- Use pre-release prefix in the changelog. [RH git: 38ae83b5f6]
-    Fix pkgtool to use the pre-release prefix in the
-    package changelog.
-    
-    Signed-off-by: Flavio Leitner <fbl@redhat.com>
-
-
-* Mon Jan 20 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-10
-- Merging upstream branch-3.5 [RH git: 31977248c1]
-    Commit list:
-    09f3b32a31 ofp-ct: Add missing struct declaration.
-
-
-* Mon Jan 20 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-9
-- Merging dpdk subtree [RH git: 8ac33dad6e]
-    Commit list:
-    f4db1f3496 vhost: reset packets count when not ready (FDP-1087)
-
-
-* Fri Jan 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-8
-- Merging upstream branch-3.5 [RH git: 4af0728b21]
-    Commit list:
-    005e258920 Prepare for 3.5.0.
-    2276c3a2c6 userspace: Support GRE TSO.
-    d68b73e2f1 docs: Update userspace TSO tunnel fallback documentation.
-    a4efa07881 docs: Add tunnel support to TSO GRE documentation.
-    91fc51106c route-table: Support parsing multipath routes.
-    50f7d2082b route-table: Export route table sync functions.
-    da58f0291e route-table: Use correct type for nlmsg_type.
-    18aa16831f route-table: Rename route_data mark to rta_mark.
-    ca8f5af37d route-table: Rename route_data local to rtn_local.
-    a75eb54643 route-table: Store original value for rtm_dst_len.
-    e573adeecb route-table: Use callback for handling route msgs.
-    e15910ddc0 route-table: Use RTA_TABLE for route table filter.
-    9d9a99d157 route-table: Support parsing RTA_VIA attribute.
-    6f9196a3d0 route-table: Store nexthops in linked list.
-    583dd0315c route-table: Harmonize log msgs with code base.
-    910bc81e66 route-table: Rename static nln callback buffer.
-    71785737de route-table: Split header and attribute parsing.
-    78d10bdc31 route-table: Store route protocol.
-    10ae7983e8 route-table: Store route priority.
-    903989bdb4 route-table: Store route table ID.
-    e67f317ef1 ovs-ctl: Fix inability to set custom options for ovs-monitor-ipsec.
-    fe1d48dba2 rhel, debian: Add missing restart policy to ipsec service.
-    656c95e133 rhel, debian: Fix systemd monitoring wrong pid for ovs-monitor-ipsec.
-    867093679b dpif-netdev: Modify code comments for function parse_tcp_flags.
-    c3f4d9fe54 ipf: Fix the over-sized reassembly.
-    367e0fff23 debian: Let *-ctl handle runtime directory.
-    3f19558e73 debian: Use PIDFile with systemd.
-    439e0bf2f8 debian: Add X-Python3-Version stanza.
-    4ce47bbccf debian: Move ovs-flowviz to openvswitch-common.
-    96d5bcf991 debian: Drop hard Python dep where appropriate.
-    f64e94d8d6 debian: Drop shlibs:Depends macro for -ipsec.
-    0ff25dfca5 debian: Drop python3:Depends macro for -vtep.
-    6a1a5f2eec python: Allow ovs-flowviz to run without graphviz.
-    e4193663af debian: Use pybuild to handle OVS Python module.
-
-
-* Fri Jan 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-7
-- Merging dpdk subtree [RH git: 32c1f281cc]
-    Commit list:
-    f2eea2f37a version: 24.11.1
-    fdf13ea6fe net/virtio: fix Rx checksum calculation
-
-
-* Wed Jan 15 2025 Michael Santana <msantana@redhat.com> - 3.5.0-6
-- Add ovs-flowviz files to spec template [RH git: cd6d5f1b65]
-    Signed-off-by: Michael Santana <msantana@redhat.com>
-
-
-* Tue Jan 14 2025 Michael Santana <msantana@redhat.com> - 3.5.0-5
-- pkgtool: OVS_SHA_REF should not be mandatory [RH git: d25ac96b2b]
-
-
-* Tue Jan 14 2025 Michael Santana <msantana@redhat.com> - 3.5.0-4
-- redhat: Imported Red Hat OVS 3.5 build files. [RH git: 9fc184c493]
-
-
-* Tue Jan 14 2025 Michael Santana <msantana@redhat.com> - 3.5.0-3
-- Add 'dpdk/' from commit '1b3bf1128d9bda5595861814792f74b8f57160c8' [RH git: b7e1fc42f7]
-    git-subtree-dir: dpdk
-    git-subtree-mainline: 716c56e72a0db9355dc88901244594223b9b0570
-    git-subtree-split: 1b3bf1128d9bda5595861814792f74b8f57160c8
-
-
-* Tue Jan 14 2025 Michael Santana <msantana@redhat.com> - 3.5.0-2
-- Add 'ovs/' from commit '8b7f1eb8db1aa99ccf7b542662129450caff65e0' [RH git: 716c56e72a]
-    git-subtree-dir: ovs
-    git-subtree-mainline: 5f20f405ae3278f1d5665927b796e701a005dba8
-    git-subtree-split: 8b7f1eb8db1aa99ccf7b542662129450caff65e0
-
-
-* Tue Jan 14 2025 Michael Santana <msantana@redhat.com> - 3.5.0-1
-- Initial commit [RH git: 5f20f405ae]
 
 
