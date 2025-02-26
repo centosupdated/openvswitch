@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.3
-Release: 96%{?dist}
+Release: 97%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -786,6 +786,12 @@ exit 0
 %endif
 
 %changelog
+* Wed Feb 26 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-97
+- Merging upstream branch-3.3 [RH git: a678b830a7]
+    Commit list:
+    8d772a25ab ofproto-dpif-xlate: Fix source IP lookup for non-bridge ports.
+
+
 * Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-96
 - Add include.mk [RH git: 091356baca]
 
