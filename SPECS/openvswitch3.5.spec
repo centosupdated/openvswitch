@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 4%{?dist}
+Release: 6%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -75,10 +75,11 @@ License: ASL 2.0 and LGPLv2+ and SISSL
 %define dpdkarches
 %endif
 
+%define ovsver 3.5.0
 %if 0%{?commit:1}
 Source: https://github.com/openvswitch/ovs/archive/%{commit}.tar.gz#/openvswitch-%{commit}.tar.gz
 %else
-Source: https://github.com/openvswitch/ovs/archive/v%{version}.tar.gz#/openvswitch-%{version}.tar.gz
+Source: https://github.com/openvswitch/ovs/archive/v%{ovsver}.tar.gz#/openvswitch-%{ovsver}.tar.gz
 %endif
 Source2: openvswitch.sysusers
 Source3: openvswitch-hugetlbfs.sysusers
@@ -93,7 +94,7 @@ Source101: https://pypi.io/packages/source/P/Pygments/Pygments-%{pygmentsver}.ta
 Source102: https://pypi.io/packages/source/S/Sphinx/Sphinx-%{sphinxver}.tar.gz
 Source103: https://pypi.io/packages/source/p/pyelftools/pyelftools-%{pyelftoolsver}.tar.gz
 
-Patch0:    openvswitch-%{version}.patch
+Patch0:    openvswitch-%{ovsver}.patch
 
 # The DPDK is designed to optimize througput of network traffic using, among
 # other techniques, carefully crafted assembly instructions.  As such it
@@ -252,20 +253,20 @@ This package provides IPsec tunneling support for OVS tunnels.
 %if 0%{?commit:1}
 %setup -q -n ovs-%{commit} -a 10
 %else
-%setup -q -n ovs-%{version} -a 10
+%setup -q -n ovs-%{ovsver} -a 10
 %endif
 %if ! %{external_sphinx}
 %if 0%{?commit:1}
 %setup -n ovs-%{commit} -q -D -T -a 100 -a 101 -a 102
 %else
-%setup -n ovs-%{version} -q -D -T -a 100 -a 101 -a 102
+%setup -n ovs-%{ovsver} -q -D -T -a 100 -a 101 -a 102
 %endif
 %endif
 %if 0%{?rhel} && 0%{?rhel} < 9
 %if 0%{?commit:1}
 %setup -n ovs-%{commit} -q -D -T -a 103
 %else
-%setup -n ovs-%{version} -q -D -T -a 103
+%setup -n ovs-%{ovsver} -q -D -T -a 103
 %endif
 %endif
 
@@ -787,6 +788,18 @@ exit 0
 %endif
 
 %changelog
+* Fri Feb 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-6
+- Merging upstream branch-3.5 [RH git: af1bdb9d4d]
+    Commit list:
+    490d0377d9 ofproto-dpif-xlate: Fix source IP lookup for non-bridge ports.
+
+
+* Fri Feb 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-5
+- Merging redhat subtree [RH git: 08d09fdb13]
+    Commit list:
+    48fbd3b1cd Fix patch version management
+
+
 * Thu Feb 20 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.5.0-4
 - Add include.mk that points to official 3.5.0 [RH git: c4891390f4]
 
