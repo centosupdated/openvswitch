@@ -56,8 +56,8 @@ Name: %{pkgname}
 Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
-Version: 3.3.0
-Release: 42%{?dist}
+Version: 3.3.4
+Release: 47%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -75,10 +75,11 @@ License: ASL 2.0 and LGPLv2+ and SISSL
 %define dpdkarches
 %endif
 
+%define ovsver 3.3.0
 %if 0%{?commit:1}
 Source: https://github.com/openvswitch/ovs/archive/%{commit}.tar.gz#/openvswitch-%{commit}.tar.gz
 %else
-Source: https://github.com/openvswitch/ovs/archive/v%{version}.tar.gz#/openvswitch-%{version}.tar.gz
+Source: https://github.com/openvswitch/ovs/archive/v%{ovsver}.tar.gz#/openvswitch-%{ovsver}.tar.gz
 %endif
 Source2: openvswitch.sysusers
 Source3: openvswitch-hugetlbfs.sysusers
@@ -93,11 +94,7 @@ Source101: https://pypi.io/packages/source/P/Pygments/Pygments-%{pygmentsver}.ta
 Source102: https://pypi.io/packages/source/S/Sphinx/Sphinx-%{sphinxver}.tar.gz
 Source103: https://pypi.io/packages/source/p/pyelftools/pyelftools-%{pyelftoolsver}.tar.gz
 
-%define apply_patch %(test -s %{_sourcedir}/openvswitch-%{version}.patch && echo 1 || echo 0)
-
-%if %{apply_patch}
-Patch0:    openvswitch-%{version}.patch
-%endif
+Patch0:    openvswitch-%{ovsver}.patch
 
 # The DPDK is designed to optimize througput of network traffic using, among
 # other techniques, carefully crafted assembly instructions.  As such it
@@ -254,26 +251,26 @@ This package provides IPsec tunneling support for OVS tunnels.
 %if 0%{?commit:1}
 %setup -q -n ovs-%{commit} -a 10
 %else
-%setup -q -n ovs-%{version} -a 10
+%setup -q -n ovs-%{ovsver} -a 10
 %endif
 %if ! %{external_sphinx}
 %if 0%{?commit:1}
 %setup -n ovs-%{commit} -q -D -T -a 100 -a 101 -a 102
 %else
-%setup -n ovs-%{version} -q -D -T -a 100 -a 101 -a 102
+%setup -n ovs-%{ovsver} -q -D -T -a 100 -a 101 -a 102
 %endif
 %endif
 %if 0%{?rhel} && 0%{?rhel} < 9
 %if 0%{?commit:1}
 %setup -n ovs-%{commit} -q -D -T -a 103
 %else
-%setup -n ovs-%{version} -q -D -T -a 103
+%setup -n ovs-%{ovsver} -q -D -T -a 103
 %endif
 %endif
 
 mv dpdk-*/ %{dpdkdir}/
 
-%if %{apply_patch}
+%if 0%{?PATCH0:1}%{!?PATCH0:0}
 %patch -P0 -p1
 %endif
 
@@ -295,7 +292,7 @@ export PATH="$PATH:%{_builddir}/pytmp/bin"
 
 ./boot.sh
 
-%ifarch %{dpdkarches}    # build dpdk
+%ifarch %{dpdkarches}
 # Lets build DPDK first
 cd %{dpdkdir}
 
@@ -313,12 +310,10 @@ ENABLED_DRIVERS=(
 
 %ifarch x86_64
 ENABLED_DRIVERS+=(
-    baseband/acc
     bus/auxiliary
     bus/vmbus
     common/iavf
     common/mlx5
-    common/nfp
     net/bnxt
     net/enic
     net/iavf
@@ -328,6 +323,10 @@ ENABLED_DRIVERS+=(
     net/nfp
     net/qede
     net/vdev_netvsc
+%if "%{dpdkver}" >= "23.11"
+    baseband/acc
+    common/nfp
+%endif
 )
 %endif
 
@@ -344,6 +343,18 @@ done
 
 # If doing any updates, this must be aligned with:
 # https://access.redhat.com/articles/3538141
+%if "%{dpdkver}" < "23.11"
+DISABLED_LIBS=(
+    gpudev
+    kni
+    jobstats
+    power
+)
+
+for lib in "${DISABLED_LIBS[@]}"; do
+    disable_libs="${disable_libs:+$disable_libs,}"$lib
+done
+%else
 ENABLED_LIBS=(
     bbdev
     bitratestats
@@ -369,11 +380,16 @@ ENABLED_LIBS=(
 for lib in "${ENABLED_LIBS[@]}"; do
     enable_libs="${enable_libs:+$enable_libs,}"$lib
 done
+%endif
 
 %set_build_flags
 %__meson --prefix=%{_builddir}/dpdk-build \
          --buildtype=plain \
+%if "%{dpdkver}" < "23.11"
+         -Ddisable_libs="$disable_libs" \
+%else
          -Denable_libs="$enable_libs" \
+%endif
          -Ddisable_apps="*" \
          -Denable_drivers="$enable_drivers" \
          -Dplatform=generic \
@@ -404,7 +420,7 @@ http://dpdk.org/doc/guides-%{dpdksver}/nics/index.html
 EOF
 
 cd -
-%endif    # build dpdk
+%endif
 
 # And now for OVS...
 mkdir build-shared build-static
@@ -583,9 +599,6 @@ rm -f $RPM_BUILD_ROOT%{_includedir}/ovn/*
     popd
 %endif
 
-%clean
-rm -rf $RPM_BUILD_ROOT
-
 %preun
 %if 0%{?systemd_preun:1}
     %systemd_preun openvswitch.service
@@ -645,6 +658,10 @@ exit 0
 %files -n python3-%{pkgname}
 %{python3_sitearch}/ovs
 %{python3_sitearch}/ovs-*.egg-info
+%if "%{version}" >= "3.5.0"
+%{_bindir}/ovs-flowviz
+%{_mandir}/man8/ovs-flowviz.8*
+%endif
 %doc LICENSE
 
 %files test
@@ -769,6 +786,35 @@ exit 0
 %endif
 
 %changelog
+* Fri Feb 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-47
+- Merging upstream branch-3.3 [RH git: f49c95c0e4]
+    Commit list:
+    640aaf88a7 python: ovsdb-idl: Fix persist_uuid references.
+    7d4beb67b3 python: ovsdb-idl: Handle inserts w/o changes.
+    40ca47f71b Prepare for 3.3.5.
+    b20d978c47 Set release date for 3.3.4.
+    8d772a25ab ofproto-dpif-xlate: Fix source IP lookup for non-bridge ports.
+
+
+* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-46
+- Add include.mk [RH git: 8fd6d07176]
+
+
+* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-45
+- Use symlink for README.rst [RH git: d3a43b4a53]
+
+
+* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-44
+- Add 'redhat/' from commit '48fbd3b1cdb21757859dd27b51d71f0e01145222' [RH git: 07937f73d7]
+    git-subtree-dir: redhat
+    git-subtree-mainline: 6d4af0ecdf836f706826442b314478c5f530fced
+    git-subtree-split: 48fbd3b1cdb21757859dd27b51d71f0e01145222
+
+
+* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-43
+- Remove redhat/ [RH git: 6d4af0ecdf]
+
+
 * Tue Feb 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-42
 - Merging dpdk subtree [RH git: 4969355c1b]
     Commit list:
