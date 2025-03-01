@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 6%{?dist}
+Release: 7%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -788,6 +788,13 @@ exit 0
 %endif
 
 %changelog
+* Fri Feb 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-7
+- Merging upstream branch-3.5 [RH git: 66800bd643]
+    Commit list:
+    0aa6a73d33 python: ovsdb-idl: Fix persist_uuid references.
+    b11084dc7d python: ovsdb-idl: Handle inserts w/o changes.
+
+
 * Fri Feb 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-6
 - Merging upstream branch-3.5 [RH git: af1bdb9d4d]
     Commit list:
