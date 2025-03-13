@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.2
-Release: 55%{?dist}
+Release: 56%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -787,6 +787,13 @@ exit 0
 %endif
 
 %changelog
+* Thu Mar 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-56
+- Merging upstream branch-3.4 [RH git: 8feef886ea]
+    Commit list:
+    9285574887 tests: Fix 'ICMP related with SNAT' test case in offload scenario.
+    2ebc68225c github: Get sparse from the official GitHub mirror.
+
+
 * Fri Feb 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-55
 - Merging upstream branch-3.4 [RH git: 682d47e755]
     Commit list:
