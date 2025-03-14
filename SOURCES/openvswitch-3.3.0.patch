@@ -35,10 +35,26 @@ index bf9d6241d5..702feeb3bb 100755
      if [ ! -f "${VERSION_FILE}" ]; then
          echo "Could not find DPDK in $DPDK_INSTALL_DIR"
 diff --git a/.ci/linux-prepare.sh b/.ci/linux-prepare.sh
-index 5028bdc442..5f8a1db6af 100755
+index 5028bdc442..51e5a7e7dd 100755
 --- a/.ci/linux-prepare.sh
 +++ b/.ci/linux-prepare.sh
-@@ -23,7 +23,7 @@ cd ..
+@@ -12,10 +12,11 @@ fi
+ #
+ # Disabling sqlite support because sindex build fails and we don't
+ # really need this utility being installed.
+-git clone git://git.kernel.org/pub/scm/devel/sparse/sparse.git
+-cd sparse
+-make -j4 HAVE_SQLITE= install
+-cd ..
++if test -d sparse; then
++    pushd sparse
++    make -j4 HAVE_SQLITE= install
++    popd
++fi
+ 
+ # Installing wheel separately because it may be needed to build some
+ # of the packages during dependency backtracking and pip >= 22.0 will
+@@ -23,7 +24,7 @@ cd ..
  #     https://github.com/pypa/pip/issues/10655
  pip3 install --disable-pip-version-check --user wheel
  pip3 install --disable-pip-version-check --user \
@@ -69,7 +85,7 @@ index d8a9722809..9f0fbfe40d 100644
      matrix:
        COMPILER: gcc
 diff --git a/.github/workflows/build-and-test.yml b/.github/workflows/build-and-test.yml
-index fc75581486..783a1d79eb 100644
+index fc75581486..2b984548a5 100644
 --- a/.github/workflows/build-and-test.yml
 +++ b/.github/workflows/build-and-test.yml
 @@ -2,17 +2,23 @@ name: Build and Test
@@ -228,7 +244,21 @@ index fc75581486..783a1d79eb 100644
      - name: install libunbound libunwind python3-unbound
        # GitHub Actions doesn't have 32-bit versions of these libraries.
        if:   matrix.m32 == ''
-@@ -264,17 +332,20 @@ jobs:
+@@ -238,6 +306,13 @@ jobs:
+       if:   matrix.m32 != ''
+       run:  sudo apt install -y gcc-multilib
+ 
++    - name: checkout sparse
++      uses: actions/checkout@v4
++      # Official mirror of the git.kernel.org/pub/scm/devel/sparse/sparse.git.
++      with:
++        repository: lucvoo/sparse
++        path: sparse
++
+     - name: prepare
+       run:  ./.ci/linux-prepare.sh
+ 
+@@ -264,17 +339,20 @@ jobs:
          name: logs-linux-${{ join(matrix.*, '-') }}
          path: logs.tgz
  
@@ -254,7 +284,7 @@ index fc75581486..783a1d79eb 100644
      timeout-minutes: 30
  
      steps:
-@@ -344,35 +415,86 @@ jobs:
+@@ -344,35 +422,86 @@ jobs:
          key:  ${{ steps.cache_key.outputs.key }}
  
      - name: set up python
@@ -346,7 +376,7 @@ index fc75581486..783a1d79eb 100644
  
      - name: build
        run:  ./.ci/linux-build.sh
-@@ -399,7 +521,7 @@ jobs:
+@@ -399,7 +528,7 @@ jobs:
      - name: set up python
        uses: actions/setup-python@v5
        with:
@@ -355,7 +385,7 @@ index fc75581486..783a1d79eb 100644
      - name: install dependencies
        run:  brew install automake libtool
      - name: prepare
-@@ -421,7 +543,7 @@ jobs:
+@@ -421,7 +550,7 @@ jobs:
        DPDK:        ${{ matrix.dpdk }}
  
      name: linux deb ${{ matrix.dpdk }} dpdk
@@ -364,7 +394,7 @@ index fc75581486..783a1d79eb 100644
      timeout-minutes: 30
  
      strategy:
-@@ -462,7 +584,7 @@ jobs:
+@@ -462,7 +591,7 @@ jobs:
    build-linux-rpm:
      name: linux rpm fedora
      runs-on: ubuntu-latest
@@ -8492,7 +8522,7 @@ index 3d84a53182..03ec01270f 100644
  OVS_TRAFFIC_VSWITCHD_STOP(["/.*ethtool command ETHTOOL_G.*/d"])
  
 diff --git a/tests/system-traffic.at b/tests/system-traffic.at
-index 98e494abf4..3312e3d929 100644
+index 98e494abf4..2eff477db3 100644
 --- a/tests/system-traffic.at
 +++ b/tests/system-traffic.at
 @@ -38,7 +38,7 @@ NS_CHECK_EXEC([at_ns0], [ping -q -c 3 -i 0.3 -W 2 10.1.1.2 | FORMAT_PING], [0],
@@ -8777,17 +8807,17 @@ index 98e494abf4..3312e3d929 100644
 +dnl p1(at_ns1) interface.
 +NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 \
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT')], [0], [ignore])
++
++dnl Check the expected mpls encapsulated packet on the egress interface.
++m4_define([MPLS_HEADER], [m4_join([,],
++  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8847],
++  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
  
 -dnl Check the expected mpls encapsulated packet on the egress interface
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000:  *0000 *0000 *0002 *0000 *0000 *0001 *8847 *0000" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010:  *2140 *36b1 *ee7c *0102 *36b1 *ee7c *0103 *0800" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020:  *4500 *0054 *0344 *4000 *4001 *2161 *0a01 *0101" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030:  *0a01 *0102 *0800 *efac *7ce4 *0003 *5b2c *1f61" 2>&1 1>/dev/null])
-+dnl Check the expected mpls encapsulated packet on the egress interface.
-+m4_define([MPLS_HEADER], [m4_join([,],
-+  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8847],
-+  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
-+
 +OVS_WAIT_UNTIL([ovs-pcap p1.pcap | grep -q "m4_join([], [^],
 +    $(ovs-ofctl compose-packet --bare 'MPLS_HEADER'),
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT'), [\$])"])
@@ -8859,17 +8889,17 @@ index 98e494abf4..3312e3d929 100644
 +dnl p1(at_ns1) interface.
 +NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 \
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT')], [0], [ignore])
-+
-+dnl Check the expected mpls encapsulated packet on the egress interface.
-+m4_define([MPLS_HEADER], [m4_join([,],
-+  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8848],
-+  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
  
 -dnl Check the expected mpls encapsulated packet on the egress interface
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000:  *0000 *0000 *0002 *0000 *0000 *0001 *8848 *0000" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010:  *2140 *36b1 *ee7c *0102 *36b1 *ee7c *0103 *0800" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020:  *4500 *0054 *0344 *4000 *4001 *2161 *0a01 *0101" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030:  *0a01 *0102 *0800 *efac *7ce4 *0003 *5b2c *1f61" 2>&1 1>/dev/null])
++dnl Check the expected mpls encapsulated packet on the egress interface.
++m4_define([MPLS_HEADER], [m4_join([,],
++  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8848],
++  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
++
 +OVS_WAIT_UNTIL([ovs-pcap p1.pcap | grep -q "m4_join([], [^],
 +    $(ovs-ofctl compose-packet --bare 'MPLS_HEADER'),
 +    $(ovs-ofctl compose-packet --bare 'ICMP_PKT'), [\$])"])
@@ -8981,12 +9011,6 @@ index 98e494abf4..3312e3d929 100644
 +m4_define([MPLS_HEADER], [m4_join([,],
 +  [eth_src=00:00:00:00:00:01,eth_dst=00:00:00:00:00:02,eth_type=0x8847],
 +  [mpls_label=2,mpls_ttl=64,mpls_bos=1])])
-+
-+m4_define([ICMP_PKT], [m4_join([,],
-+  [eth_src=36:b1:ee:7c:01:03,eth_dst=36:b1:ee:7c:01:02,eth_type=0x0800],
-+  [nw_src=10.1.1.1,nw_dst=10.1.1.2],
-+  [nw_proto=1,nw_ttl=64,nw_frag=no],
-+  [icmp_type=8,icmp_code=0])])
  
 -dnl Check the expected decapsulated on the egress interface
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000:  *36b1 *ee7c *0102 *36b1 *ee7c *0103 *0800 *4500" 2>&1 1>/dev/null])
@@ -8996,13 +9020,19 @@ index 98e494abf4..3312e3d929 100644
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0040:  *1617 *1819 *1a1b *1c1d *1e1f *2021 *2223 *2425" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0050:  *2627 *2829 *2a2b *2c2d *2e2f *3031 *3233 *3435" 2>&1 1>/dev/null])
 -OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0060:  *3637" 2>&1 1>/dev/null])
++m4_define([ICMP_PKT], [m4_join([,],
++  [eth_src=36:b1:ee:7c:01:03,eth_dst=36:b1:ee:7c:01:02,eth_type=0x0800],
++  [nw_src=10.1.1.1,nw_dst=10.1.1.2],
++  [nw_proto=1,nw_ttl=64,nw_frag=no],
++  [icmp_type=8,icmp_code=0])])
+ 
 +dnl The packet is an eth/mpls/eth/ip/icmp sent from p0(at_ns0) interface
 +dnl directed to p1(at_ns1) interface.
 +NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 \
 +    "$(ovs-ofctl compose-packet --bare 'MPLS_HEADER')"  \
 +    "$(ovs-ofctl compose-packet --bare 'ICMP_PKT')"],
 +  [0], [ignore])
- 
++
 +dnl Check the expected decapsulated on the egress interface.
 +OVS_WAIT_UNTIL([ovs-pcap p1.pcap | grep -q \
 +    "^$(ovs-ofctl compose-packet --bare 'ICMP_PKT')\$"])
@@ -9816,6 +9846,28 @@ index 98e494abf4..3312e3d929 100644
  
  AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2)], [0], [dnl
  tcp,orig=(src=10.1.1.1,dst=10.1.1.2,sport=<cleared>,dport=<cleared>),reply=(src=10.1.1.2,dst=10.1.1.1,sport=<cleared>,dport=<cleared>),zone=1,protoinfo=(state=<cleared>)
+@@ -6819,6 +7173,10 @@ dnl Solicit another "destination unreachable" response.
+ dnl To verify that after flushing, the same openflow rules are matched.
+ NS_CHECK_EXEC([at_ns0], [bash -c "echo a | nc $NC_EOF_OPT -u 10.1.1.2 10000"])
+ 
++AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2) | sed -e 's/dst=10.1.1.2[[45]][[0-9]]/dst=10.1.1.2XX/'], [0], [dnl
++udp,orig=(src=10.1.1.1,dst=10.1.1.2,sport=<cleared>,dport=<cleared>),reply=(src=10.1.1.2,dst=10.1.1.2XX,sport=<cleared>,dport=<cleared>)
++])
++
+ AT_CHECK([ovs-appctl revalidator/purge], [0])
+ AT_CHECK([ovs-ofctl -O OpenFlow15 dump-flows br0 | ofctl_strip | ofctl_strip_bytes | sort | grep -v drop], [0], [dnl
+  n_packets=1, priority=10,arp actions=NORMAL
+@@ -6835,10 +7193,6 @@ AT_CHECK([ovs-ofctl -O OpenFlow15 dump-flows br0 | ofctl_strip | ofctl_strip_byt
+ OFPST_FLOW reply (OF1.5):
+ ])
+ 
+-AT_CHECK([ovs-appctl dpctl/dump-conntrack | FORMAT_CT(10.1.1.2) | sed -e 's/dst=10.1.1.2[[45]][[0-9]]/dst=10.1.1.2XX/'], [0], [dnl
+-udp,orig=(src=10.1.1.1,dst=10.1.1.2,sport=<cleared>,dport=<cleared>),reply=(src=10.1.1.2,dst=10.1.1.2XX,sport=<cleared>,dport=<cleared>)
+-])
+-
+ AT_CHECK([tcpdump -n -v "icmp" -r p0.pcap 2>/dev/null | grep -E 'wrong|bad'], [1], [ignore-nolog])
+ 
+ OVS_TRAFFIC_VSWITCHD_STOP
 @@ -7206,7 +7560,7 @@ OVS_WAIT_UNTIL([ip netns exec at_ns0 ping -c 1 10.1.1.2 >/dev/null])
  OVS_START_L7([at_ns1], [ftp])
  
@@ -10032,14 +10084,7 @@ index 98e494abf4..3312e3d929 100644
 +  [nw_src=192.168.0.10,nw_dst=10.0.0.10],
 +  [nw_proto=6,nw_ttl=64,nw_frag=no],
 +  [tcp_src=1024,tcp_dst=2048,tcp_flags=syn])])
- 
--dnl Check the expected nsh encapsulated packet on the egress interface
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000: *f2ff *0000 *0002 *f2ff *0000 *0001 *894f *0fc6" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010: *0103 *0012 *34ff *1122 *3344 *0000 *0000 *0000" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020: *0000 *0000 *0000 *f200 *0000 *0002 *f200 *0000" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030: *0001 *0800 *4500 *0028 *0001 *0000 *4006 *b013" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0040: *c0a8 *000a *0a00 *000a *0400 *0800 *0000 *00c8" 2>&1 1>/dev/null])
--OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0050: *0000 *0000 *5002 *2000 *b85e *0000" 2>&1 1>/dev/null])
++
 +dnl Send the TCP SYN packet from p0(at_ns0) interface directed to
 +dnl p1(at_ns1) interface.
 +NS_CHECK_EXEC([at_ns0], [$PYTHON3 $srcdir/sendpkt.py p0 \
@@ -10049,7 +10094,14 @@ index 98e494abf4..3312e3d929 100644
 +  [eth_src=f2:ff:00:00:00:01,eth_dst=f2:ff:00:00:00:02,eth_type=0x894f],
 +  [nsh_ttl=63,nsh_np=3,nsh_spi=0x1234,nsh_si=255],
 +  [nsh_mdtype=1,nsh_c1=0x11223344])])
-+
+ 
+-dnl Check the expected nsh encapsulated packet on the egress interface
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0000: *f2ff *0000 *0002 *f2ff *0000 *0001 *894f *0fc6" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0010: *0103 *0012 *34ff *1122 *3344 *0000 *0000 *0000" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0020: *0000 *0000 *0000 *f200 *0000 *0002 *f200 *0000" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0030: *0001 *0800 *4500 *0028 *0001 *0000 *4006 *b013" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0040: *c0a8 *000a *0a00 *000a *0400 *0800 *0000 *00c8" 2>&1 1>/dev/null])
+-OVS_WAIT_UNTIL([cat p1.pcap | grep -E "0x0050: *0000 *0000 *5002 *2000 *b85e *0000" 2>&1 1>/dev/null])
 +OVS_WAIT_UNTIL([ovs-pcap p1.pcap | grep -q "m4_join([], [^],
 +    $(ovs-ofctl compose-packet --bare 'NSH_HEADER'),
 +    $(ovs-ofctl compose-packet --bare 'TCP_SYN_PKT'), [\$])"])
