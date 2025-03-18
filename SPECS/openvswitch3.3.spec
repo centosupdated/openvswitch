@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.4
-Release: 48%{?dist}
+Release: 49%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -786,6 +786,12 @@ exit 0
 %endif
 
 %changelog
+* Tue Mar 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-49
+- Merging upstream branch-3.3 [RH git: 56cc398584]
+    Commit list:
+    f31d704cf0 tests: Disable rate limiting for tests parsing flow dumps from logs. ()
+
+
 * Thu Mar 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-48
 - Merging upstream branch-3.3 [RH git: c84375efdb]
     Commit list:
