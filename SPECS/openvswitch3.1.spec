@@ -27,6 +27,8 @@
 %define _rundir /run
 %endif
 
+%global rpm_supports_sysysers_m    %(rpm --version | awk -e '{print ($3 > 4.20)}')
+
 # FIXME Test "STP - flush the fdb and mdb when topology changed" fails on s390x
 # FIXME 2 tests fails on ppc64le. They will be hopefully fixed before official 2.11
 %ifarch %{ix86} x86_64 aarch64
@@ -57,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.7
-Release: 155%{?dist}
+Release: 156%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -177,6 +179,9 @@ Requires: openssl iproute module-init-tools
 Requires: openvswitch-selinux-extra-policy
 
 %{?sysusers_requires_compat}
+%if ! %rpm_supports_sysysers_m
+Requires(post): /usr/sbin/usermod
+%endif
 Requires(post): /bin/sed
 Requires(post): systemd-units
 Requires(preun): systemd-units
@@ -612,6 +617,9 @@ rm -f $RPM_BUILD_ROOT%{_includedir}/ovn/*
 %sysusers_create_compat %{SOURCE2}
 %ifarch %{dpdkarches}
 %sysusers_create_compat %{SOURCE3}
+%if ! %rpm_supports_sysysers_m
+usermod -a -G hugetlbfs openvswitch
+%endif
 %endif
 
 %post
@@ -784,6 +792,12 @@ exit 0
 %endif
 
 %changelog
+* Tue Mar 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-156
+- Merging redhat subtree [RH git: ba8f87679a]
+    Commit list:
+    1f4be55a70 Use usermod to add hugetlbfs group to openvswitch if rpm doesn't support it
+
+
 * Thu Feb 27 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.0-155
 - Merging upstream branch-3.1 [RH git: 846667f96a]
     Commit list:
