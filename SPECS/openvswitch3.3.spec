@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.4
-Release: 104%{?dist}
+Release: 105%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -794,6 +794,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Mar 26 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-105
+- Merging upstream branch-3.3 [RH git: bac0388826]
+    Commit list:
+    90b5b99bc9 tests: ovsdb-idl: Fix flaky insert and delete tests.
+    5e1162300f python: stream: Fix unlink attempt for ptcp IP address.
+
+
 * Fri Mar 21 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-104
 - Merging upstream branch-3.3 [RH git: 96844ab3e5]
     Commit list:
