@@ -2787,6 +2787,22 @@ index c8cc543465..384428c3fc 100644
                  op = {"table": row._table.name}
                  if row._data is None:
                      op["op"] = "insert"
+diff --git a/python/ovs/stream.py b/python/ovs/stream.py
+index dbb6b2e1f7..888e1fa7f7 100644
+--- a/python/ovs/stream.py
++++ b/python/ovs/stream.py
+@@ -585,9 +585,9 @@ class PassiveStream(object):
+         if not PassiveStream.is_valid_name(name):
+             return errno.EAFNOSUPPORT, None
+ 
+-        bind_path = name[6:]
++        bind_path = None
+         if name.startswith("punix:"):
+-            bind_path = ovs.util.abs_file_name(ovs.dirs.RUNDIR, bind_path)
++            bind_path = ovs.util.abs_file_name(ovs.dirs.RUNDIR, name[6:])
+             if sys.platform != 'win32':
+                 error, sock = ovs.socket_util.make_unix_socket(
+                     socket.SOCK_STREAM, True, bind_path, None)
 diff --git a/rhel/openvswitch-fedora.spec.in b/rhel/openvswitch-fedora.spec.in
 index f129bc6462..8092fb5dbf 100644
 --- a/rhel/openvswitch-fedora.spec.in
@@ -3455,7 +3471,7 @@ index e2f4429ae5..2363b72aa8 100644
  OVS_VSWITCHD_START
  
 diff --git a/tests/ovsdb-idl.at b/tests/ovsdb-idl.at
-index 9070ea051a..bdc1ed0276 100644
+index 9070ea051a..825af89307 100644
 --- a/tests/ovsdb-idl.at
 +++ b/tests/ovsdb-idl.at
 @@ -494,6 +494,15 @@ OVSDB_CHECK_IDL([simple idl, writing via IDL with unicode],
@@ -3474,7 +3490,64 @@ index 9070ea051a..bdc1ed0276 100644
  m4_define([OVSDB_CHECK_IDL_PY_WITH_EXPOUT],
    [AT_SETUP([$1 - Python3])
     AT_KEYWORDS([ovsdb server idl positive Python $5])
-@@ -1881,7 +1890,10 @@ OVSDB_CHECK_IDL_PARTIAL_UPDATE_MAP_COLUMN([map, simple2 idl-partial-update-map-c
+@@ -1567,6 +1576,7 @@ OVSDB_CHECK_IDL_TRACK([track, simple idl, initially populated, weak references,
+       {"op": "delete",
+        "table": "simple",
+        "where": [["s", "==", "row1_s"]]}]' \
++    '+sleep' \
+     '["idltest",
+       {"op": "insert",
+        "table": "simple",
+@@ -1579,16 +1589,17 @@ OVSDB_CHECK_IDL_TRACK([track, simple idl, initially populated, weak references,
+ 001: table simple: updated columns: s
+ 002: {"error":null,"result":[{"uuid":["uuid","<3>"]},{"count":1}]}
+ 003: {"error":null,"result":[{"count":1}]}
+-004: table simple6: name=row0_s6 weak_ref=[<0>] uuid=<1>
+-004: table simple6: updated columns: weak_ref
+-004: table simple: inserted/deleted row: i=0 r=0 b=false s=row1_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
+-004: table simple: updated columns: s
+-005: {"error":null,"result":[{"uuid":["uuid","<4>"]}]}
+-006: table simple6: name=row0_s6 weak_ref=[<0>] uuid=<1>
+-006: table simple: i=0 r=0 b=false s=row0_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<0>
+-006: table simple: inserted row: i=0 r=0 b=false s=row2_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<4>
+-006: table simple: updated columns: s
+-007: done
++004: sleep
++005: table simple6: name=row0_s6 weak_ref=[<0>] uuid=<1>
++005: table simple6: updated columns: weak_ref
++005: table simple: inserted/deleted row: i=0 r=0 b=false s=row1_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
++005: table simple: updated columns: s
++006: {"error":null,"result":[{"uuid":["uuid","<4>"]}]}
++007: table simple6: name=row0_s6 weak_ref=[<0>] uuid=<1>
++007: table simple: i=0 r=0 b=false s=row0_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<0>
++007: table simple: inserted row: i=0 r=0 b=false s=row2_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<4>
++007: table simple: updated columns: s
++008: done
+ ]])
+ 
+ dnl This test checks that deleting both the destination and source of the
+@@ -1762,14 +1773,16 @@ OVSDB_CHECK_IDL_TRACK([track, simple idl, initially empty, strong references, in
+     '+["idltest",
+       {"op": "delete",
+        "table": "link2",
+-       "where": [["i", "==", 2]]}]'
++       "where": [["i", "==", 2]]}]' \
++    '+sleep'
+   ]],
+   [[000: empty
+ 001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]}]}
+ 002: {"error":null,"result":[{"count":1}]}
+-003: table link1: inserted row: i=1 k=1 ka=[] l2= uuid=<0>
+-003: table link1: updated columns: i k
+-004: done
++003: sleep
++004: table link1: inserted row: i=1 k=1 ka=[] l2= uuid=<0>
++004: table link1: updated columns: i k
++005: done
+ ]])
+ 
+ OVSDB_CHECK_IDL_TRACK([track, simple idl, initially empty, various ops],
+@@ -1881,7 +1894,10 @@ OVSDB_CHECK_IDL_PARTIAL_UPDATE_MAP_COLUMN([map, simple2 idl-partial-update-map-c
  007: name=String2 smap=[[key2 : value2]] imap=[[3 : myids2]]
  008: After trying to delete a deleted element
  009: name=String2 smap=[[key2 : value2]] imap=[[3 : myids2]]
@@ -3486,7 +3559,7 @@ index 9070ea051a..bdc1ed0276 100644
  ]])
  
  OVSDB_CHECK_IDL_PY([partial-map idl],
-@@ -1944,7 +1956,9 @@ OVSDB_CHECK_IDL_PARTIAL_UPDATE_SET_COLUMN([set, simple3 idl-partial-update-set-c
+@@ -1944,7 +1960,9 @@ OVSDB_CHECK_IDL_PARTIAL_UPDATE_SET_COLUMN([set, simple3 idl-partial-update-set-c
  009: table simple3: name=String2 uset=[<0>,<1>,<4>] uref=[] uuid=<2>
  010: After add to other table + set of strong ref
  011: table simple3: name=String2 uset=[<0>,<1>,<4>] uref=[<5>] uuid=<2>
@@ -3497,7 +3570,75 @@ index 9070ea051a..bdc1ed0276 100644
  ]])
  
  OVSDB_CHECK_IDL_PY([partial-set idl],
-@@ -2812,7 +2826,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
+@@ -2741,6 +2759,7 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link1],
+        "table": "link2",
+        "where": [["i", "==", 2]]}
+        ]' \
++    '+sleep' \
+     '["idltest",
+       {"op": "delete",
+        "table": "link2",
+@@ -2750,15 +2769,16 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link1],
+   [[000: empty
+ 001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]},{"uuid":["uuid","<2>"]}]}
+ 002: {"error":null,"result":[{"count":1}]}
+-003: table link1: inserted row: i=1 k=1 ka=[] l2= uuid=<1>
+-003: table link1: updated columns: i k
+-003: table link2: inserted row: i=1 l1=1 uuid=<0>
+-003: table link2: inserted/deleted row: i=2 l1=1 uuid=<2>
+-003: table link2: updated columns: i l1
+-003: table link2: updated columns: i l1
+-004: {"error":null,"result":[{"count":1}]}
+-005: table link1: i=1 k=1 ka=[] l2= uuid=<1>
+-006: done
++003: sleep
++004: table link1: inserted row: i=1 k=1 ka=[] l2= uuid=<1>
++004: table link1: updated columns: i k
++004: table link2: inserted row: i=1 l1=1 uuid=<0>
++004: table link2: inserted/deleted row: i=2 l1=1 uuid=<2>
++004: table link2: updated columns: i l1
++004: table link2: updated columns: i l1
++005: {"error":null,"result":[{"count":1}]}
++006: table link1: i=1 k=1 ka=[] l2= uuid=<1>
++007: done
+ ]])
+ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
+   [],
+@@ -2784,6 +2804,7 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
+        "table": "link1",
+        "where": [["i", "==", 2]]}
+        ]' \
++    '+sleep' \
+     '["idltest",
+       {"op": "delete",
+        "table": "link1",
+@@ -2793,15 +2814,16 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
+   [[000: empty
+ 001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]},{"uuid":["uuid","<2>"]}]}
+ 002: {"error":null,"result":[{"count":1}]}
+-003: table link1: inserted row: i=1 k=1 ka=[] l2=1 uuid=<0>
+-003: table link1: inserted/deleted row: i=2 k=1 ka=[] l2=1 uuid=<2>
+-003: table link1: updated columns: i k l2
+-003: table link1: updated columns: i k l2
+-003: table link2: inserted row: i=1 l1= uuid=<1>
+-003: table link2: updated columns: i
+-004: {"error":null,"result":[{"count":1}]}
+-005: table link2: i=1 l1= uuid=<1>
+-006: done
++003: sleep
++004: table link1: inserted row: i=1 k=1 ka=[] l2=1 uuid=<0>
++004: table link1: inserted/deleted row: i=2 k=1 ka=[] l2=1 uuid=<2>
++004: table link1: updated columns: i k l2
++004: table link1: updated columns: i k l2
++004: table link2: inserted row: i=1 l1= uuid=<1>
++004: table link2: updated columns: i
++005: {"error":null,"result":[{"count":1}]}
++006: table link2: i=1 l1= uuid=<1>
++007: done
+ ]])
+ 
+ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
+@@ -2812,7 +2834,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
              [0], [stdout], [stderr])
     AT_CHECK([sort stdout],
              [0], [$3])
@@ -3506,7 +3647,7 @@ index 9070ea051a..bdc1ed0276 100644
     OVSDB_SERVER_SHUTDOWN
     AT_CLEANUP])
  
-@@ -2824,7 +2838,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_PY],
+@@ -2824,7 +2846,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_PY],
              [0], [stdout], [stderr])
     AT_CHECK([sort stdout],
              [0], [$3])
@@ -3515,7 +3656,7 @@ index 9070ea051a..bdc1ed0276 100644
     OVSDB_SERVER_SHUTDOWN
     AT_CLEANUP])
  
-@@ -2862,6 +2876,14 @@ OVSDB_CHECK_IDL_PERS_UUID_INSERT([simple idl, persistent uuid insert],
+@@ -2862,6 +2884,14 @@ OVSDB_CHECK_IDL_PERS_UUID_INSERT([simple idl, persistent uuid insert],
  ]],
    [['This UUID would duplicate a UUID already present within the table or deleted within the same transaction']])
  
@@ -5305,7 +5446,7 @@ index 08d2cbaebf..4e9a3ab5c2 100644
              mp.max_link = n - 1;
              multipath_execute(&mp, &flow, &wc);
 diff --git a/tests/test-ovsdb.c b/tests/test-ovsdb.c
-index 41c1525f45..8011850fdf 100644
+index 41c1525f45..6a0e0d8341 100644
 --- a/tests/test-ovsdb.c
 +++ b/tests/test-ovsdb.c
 @@ -2451,6 +2451,10 @@ idl_set(struct ovsdb_idl *idl, char *commands, int step)
@@ -5366,7 +5507,17 @@ index 41c1525f45..8011850fdf 100644
      }
  
      status = ovsdb_idl_txn_commit_block(txn);
-@@ -3020,6 +3048,29 @@ do_idl_partial_update_map_column(struct ovs_cmdl_context *ctx)
+@@ -2856,6 +2884,9 @@ do_idl(struct ovs_cmdl_context *ctx)
+         if (!strcmp(arg, "reconnect")) {
+             print_and_log("%03d: reconnect", step++);
+             ovsdb_idl_force_reconnect(idl);
++        } else if (!strcmp(arg, "sleep")) {
++            print_and_log("%03d: sleep", step++);
++            xsleep(1);
+         }  else if (!strncmp(arg, remote_s, strlen(remote_s))) {
+             ovsdb_idl_set_remote(idl, arg + strlen(remote_s), true);
+             print_and_log("%03d: new remotes: %s, is connected: %s", step++,
+@@ -3020,6 +3051,29 @@ do_idl_partial_update_map_column(struct ovs_cmdl_context *ctx)
      printf("%03d: After trying to delete a deleted element\n", step++);
      dump_simple2(idl, myRow, step++);
  
@@ -5396,7 +5547,7 @@ index 41c1525f45..8011850fdf 100644
      ovsdb_idl_destroy(idl);
      printf("%03d: End test\n", step);
  }
-@@ -3118,6 +3169,21 @@ do_idl_partial_update_set_column(struct ovs_cmdl_context *ctx)
+@@ -3118,6 +3172,21 @@ do_idl_partial_update_set_column(struct ovs_cmdl_context *ctx)
      ovsdb_idl_get_initial_snapshot(idl);
      printf("%03d: After add to other table + set of strong ref\n", step++);
      dump_simple3(idl, myRow, step++);
