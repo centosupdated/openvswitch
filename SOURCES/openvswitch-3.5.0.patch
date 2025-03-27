@@ -91,6 +91,57 @@ index e59ff17ade..d9962765f1 100644
          if (err) {
              nh_s_ip6 = s_ip6;
          }
+diff --git a/ofproto/ofproto-dpif.c b/ofproto/ofproto-dpif.c
+index bf43d5d4bc..2f79be79a3 100644
+--- a/ofproto/ofproto-dpif.c
++++ b/ofproto/ofproto-dpif.c
+@@ -5392,7 +5392,6 @@ group_set_selection_method(struct group_dpif *group)
+     const struct ofputil_group_props *props = &group->up.props;
+     const char *selection_method = props->selection_method;
+ 
+-    VLOG_DBG("Constructing select group %"PRIu32, group->up.group_id);
+     if (selection_method[0] == '\0') {
+         VLOG_DBG("No selection method specified. Trying dp_hash.");
+         /* If the controller has not specified a selection method, check if
+@@ -5459,6 +5458,7 @@ group_construct(struct ofgroup *group_)
+     group_construct_stats(group);
+     group->hash_map = NULL;
+     if (group->up.type == OFPGT11_SELECT) {
++        VLOG_DBG("Constructing select group %"PRIu32, group->up.group_id);
+         group_set_selection_method(group);
+     }
+     ovs_mutex_unlock(&group->stats_mutex);
+@@ -5476,6 +5476,21 @@ group_destruct(struct ofgroup *group_)
+     }
+ }
+ 
++static void
++group_modify(struct ofgroup *group_)
++{
++    struct group_dpif *group = group_dpif_cast(group_);
++
++    if (group->hash_map) {
++        free(group->hash_map);
++        group->hash_map = NULL;
++    }
++    if (group->up.type == OFPGT11_SELECT) {
++        VLOG_DBG("Modifying select group %"PRIu32, group->up.group_id);
++        group_set_selection_method(group);
++    }
++}
++
+ static enum ofperr
+ group_get_stats(const struct ofgroup *group_, struct ofputil_group_stats *ogs)
+ {
+@@ -7299,7 +7314,7 @@ const struct ofproto_class ofproto_dpif_class = {
+     group_construct,            /* group_construct */
+     group_destruct,             /* group_destruct */
+     group_dealloc,              /* group_dealloc */
+-    NULL,                       /* group_modify */
++    group_modify,               /* group_modify */
+     group_get_stats,            /* group_get_stats */
+     get_datapath_version,       /* get_datapath_version */
+     get_datapath_cap,
 diff --git a/python/ovs/db/idl.py b/python/ovs/db/idl.py
 index c8cc543465..384428c3fc 100644
 --- a/python/ovs/db/idl.py
@@ -113,6 +164,22 @@ index c8cc543465..384428c3fc 100644
                  op = {"table": row._table.name}
                  if row._data is None:
                      op["op"] = "insert"
+diff --git a/python/ovs/stream.py b/python/ovs/stream.py
+index 2282905ed6..4b4b07d032 100644
+--- a/python/ovs/stream.py
++++ b/python/ovs/stream.py
+@@ -585,9 +585,9 @@ class PassiveStream(object):
+         if not PassiveStream.is_valid_name(name):
+             return errno.EAFNOSUPPORT, None
+ 
+-        bind_path = name[6:]
++        bind_path = None
+         if name.startswith("punix:"):
+-            bind_path = ovs.util.abs_file_name(ovs.dirs.RUNDIR, bind_path)
++            bind_path = ovs.util.abs_file_name(ovs.dirs.RUNDIR, name[6:])
+             if sys.platform != 'win32':
+                 error, sock = ovs.socket_util.make_unix_socket(
+                     socket.SOCK_STREAM, True, bind_path, None)
 diff --git a/tests/dpif-netdev.at b/tests/dpif-netdev.at
 index 60060ee2e0..920bbcac0b 100644
 --- a/tests/dpif-netdev.at
@@ -126,10 +193,110 @@ index 60060ee2e0..920bbcac0b 100644
     AT_CHECK([ovs-ofctl add-flow br0 action=normal])
     AT_CHECK([ovs-appctl netdev-dummy/receive p1 'in_port(1),packet_type(ns=0,id=0),eth(src=50:54:00:00:00:09,dst=50:54:00:00:00:0a),eth_type(0x0800),ipv4(src=10.0.0.2,dst=10.0.0.1,proto=1,tos=0,ttl=64,frag=no),icmp(type=8,code=0)'])
 diff --git a/tests/ofproto-dpif.at b/tests/ofproto-dpif.at
-index fa5f148b4c..7527104863 100644
+index fa5f148b4c..fbc3deb68e 100644
 --- a/tests/ofproto-dpif.at
 +++ b/tests/ofproto-dpif.at
-@@ -9482,6 +9482,7 @@ AT_CHECK([ovs-appctl upcall/disable-ufid], [0], [Datapath dumping tersely using
+@@ -1335,6 +1335,99 @@ m4_for([id], [1], [64], [1], [
+ OVS_VSWITCHD_STOP
+ AT_CLEANUP
+ 
++AT_SETUP([ofproto-dpif - select group with dp_hash, insert/remove buckets])
++
++OVS_VSWITCHD_START
++add_of_ports br0 1 10
++
++AT_CHECK([ovs-appctl vlog/set ofproto_dpif:file:dbg])
++
++dnl Add a group without buckets.
++AT_CHECK([ovs-ofctl -O OpenFlow15 add-group br0 \
++            'group_id=1235,type=select,selection_method=dp_hash'])
++AT_CHECK([grep -A3 "Constructing select group 1235" ovs-vswitchd.log \
++            | sed 's/^.*ofproto_dpif/ofproto_dpif/'], [0], [dnl
++ofproto_dpif|DBG|Constructing select group 1235
++ofproto_dpif|DBG|Selection method specified: dp_hash.
++ofproto_dpif|DBG|  Don't apply dp_hash method without buckets.
++ofproto_dpif|DBG|Falling back to default hash method.
++])
++
++m4_define([OFG_BUCKET], [bucket=weight=$1,bucket_id=$1,output:10])
++
++dnl Add two buckets one by one.
++get_log_next_line_num
++AT_CHECK([ovs-ofctl -O OpenFlow15 insert-buckets br0 \
++            group_id=1235,command_bucket_id=last,OFG_BUCKET([5])])
++AT_CHECK([tail -n +$LINENUM ovs-vswitchd.log | grep -E '(Bucket|group 1235)' \
++            | sed 's/^.*ofproto_dpif/ofproto_dpif/'], [0], [dnl
++ofproto_dpif|DBG|Constructing select group 1235
++ofproto_dpif|DBG|  Bucket 5: weight=5, target=16.00 hits=16
++ofproto_dpif|DBG|Modifying select group 1235
++ofproto_dpif|DBG|  Bucket 5: weight=5, target=16.00 hits=16
++])
++get_log_next_line_num
++AT_CHECK([ovs-ofctl -O OpenFlow15 insert-buckets br0 \
++            group_id=1235,command_bucket_id=last,OFG_BUCKET([6])])
++AT_CHECK([tail -n +$LINENUM ovs-vswitchd.log | grep -E '(Bucket|group 1235)' \
++            | sed 's/^.*ofproto_dpif/ofproto_dpif/'], [0], [dnl
++ofproto_dpif|DBG|Constructing select group 1235
++ofproto_dpif|DBG|  Bucket 6: weight=6, target=16.00 hits=16
++ofproto_dpif|DBG|Modifying select group 1235
++ofproto_dpif|DBG|  Bucket 5: weight=5, target=7.27 hits=7
++ofproto_dpif|DBG|  Bucket 6: weight=6, target=8.73 hits=9
++])
++dnl Add two more in the middle.
++get_log_next_line_num
++AT_CHECK([ovs-ofctl -O OpenFlow15 insert-buckets br0 \
++            group_id=1235,command_bucket_id=5,OFG_BUCKET([7]),OFG_BUCKET([8])])
++AT_CHECK([tail -n +$LINENUM ovs-vswitchd.log | grep -E '(Bucket|group 1235)' \
++            | sed 's/^.*ofproto_dpif/ofproto_dpif/'], [0], [dnl
++ofproto_dpif|DBG|Constructing select group 1235
++ofproto_dpif|DBG|  Bucket 7: weight=7, target=7.47 hits=7
++ofproto_dpif|DBG|  Bucket 8: weight=8, target=8.53 hits=9
++ofproto_dpif|DBG|Modifying select group 1235
++ofproto_dpif|DBG|  Bucket 5: weight=5, target=3.08 hits=3
++ofproto_dpif|DBG|  Bucket 7: weight=7, target=4.31 hits=4
++ofproto_dpif|DBG|  Bucket 8: weight=8, target=4.92 hits=5
++ofproto_dpif|DBG|  Bucket 6: weight=6, target=3.69 hits=4
++])
++dnl Remove the last bucket.
++get_log_next_line_num
++AT_CHECK([ovs-ofctl -O OpenFlow15 remove-buckets br0 \
++            group_id=1235,command_bucket_id=last])
++AT_CHECK([tail -n +$LINENUM ovs-vswitchd.log | grep -E '(Bucket|group 1235)' \
++            | sed 's/^.*ofproto_dpif/ofproto_dpif/'], [0], [dnl
++ofproto_dpif|DBG|Constructing select group 1235
++ofproto_dpif|DBG|Modifying select group 1235
++ofproto_dpif|DBG|  Bucket 5: weight=5, target=4.00 hits=4
++ofproto_dpif|DBG|  Bucket 7: weight=7, target=5.60 hits=6
++ofproto_dpif|DBG|  Bucket 8: weight=8, target=6.40 hits=6
++])
++dnl Remove the one in the middle.
++get_log_next_line_num
++AT_CHECK([ovs-ofctl -O OpenFlow15 remove-buckets br0 \
++            group_id=1235,command_bucket_id=7])
++AT_CHECK([tail -n +$LINENUM ovs-vswitchd.log | grep -E '(Bucket|group 1235)' \
++            | sed 's/^.*ofproto_dpif/ofproto_dpif/'], [0], [dnl
++ofproto_dpif|DBG|Constructing select group 1235
++ofproto_dpif|DBG|Modifying select group 1235
++ofproto_dpif|DBG|  Bucket 5: weight=5, target=6.15 hits=6
++ofproto_dpif|DBG|  Bucket 8: weight=8, target=9.85 hits=10
++])
++dnl Remove all the remaining.
++get_log_next_line_num
++AT_CHECK([ovs-ofctl -O OpenFlow15 remove-buckets br0 \
++            group_id=1235,command_bucket_id=all])
++AT_CHECK([tail -n +$LINENUM ovs-vswitchd.log | grep -E '(Bucket|group 1235)' \
++            | sed 's/^.*ofproto_dpif/ofproto_dpif/'], [0], [dnl
++ofproto_dpif|DBG|Constructing select group 1235
++ofproto_dpif|DBG|Modifying select group 1235
++])
++
++OVS_VSWITCHD_STOP
++AT_CLEANUP
++
+ AT_SETUP([ofproto-dpif - select group with explicit dp_hash selection method])
+ 
+ OVS_VSWITCHD_START
+@@ -9482,6 +9575,7 @@ AT_CHECK([ovs-appctl upcall/disable-ufid], [0], [Datapath dumping tersely using
  ], [])
  AT_CHECK([ovs-appctl time/stop])
  AT_CHECK([ovs-appctl vlog/set dpif:dbg dpif_netdev:dbg])
@@ -137,7 +304,7 @@ index fa5f148b4c..7527104863 100644
  
  AT_CHECK([ovs-ofctl add-flow br0 actions=LOCAL,output:1,output:2])
  AT_CHECK([ovs-ofctl add-flow br1 actions=LOCAL,output:1,output:3])
-@@ -10197,6 +10198,7 @@ m4_define([OFPROTO_DPIF_MEGAFLOW_DISABLED],
+@@ -10197,6 +10291,7 @@ m4_define([OFPROTO_DPIF_MEGAFLOW_DISABLED],
    [AT_SETUP([ofproto-dpif megaflow - disabled$1])
     OVS_VSWITCHD_START([], [], [], [m4_if([$1], [], [], [--dummy-numa="0,0,0,0,1,1,1,1"])])
     AT_CHECK([ovs-appctl vlog/set dpif:dbg dpif_netdev:dbg])
@@ -146,7 +313,7 @@ index fa5f148b4c..7527104863 100644
     add_${func}of_ports br0 1 2
     AT_DATA([flows.txt], [dnl
 diff --git a/tests/ovsdb-idl.at b/tests/ovsdb-idl.at
-index f9f79f1941..bac6bf2764 100644
+index f9f79f1941..a88706982d 100644
 --- a/tests/ovsdb-idl.at
 +++ b/tests/ovsdb-idl.at
 @@ -494,6 +494,15 @@ OVSDB_CHECK_IDL([simple idl, writing via IDL with unicode],
@@ -165,7 +332,132 @@ index f9f79f1941..bac6bf2764 100644
  m4_define([OVSDB_CHECK_IDL_PY_WITH_EXPOUT],
    [AT_SETUP([ovsdb-idl - $1 - Python3])
     AT_KEYWORDS([ovsdb server idl positive Python $5])
-@@ -2817,7 +2826,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
+@@ -1567,6 +1576,7 @@ OVSDB_CHECK_IDL_TRACK([track, simple idl, initially populated, weak references,
+       {"op": "delete",
+        "table": "simple",
+        "where": [["s", "==", "row1_s"]]}]' \
++    '+sleep' \
+     '["idltest",
+       {"op": "insert",
+        "table": "simple",
+@@ -1579,16 +1589,17 @@ OVSDB_CHECK_IDL_TRACK([track, simple idl, initially populated, weak references,
+ 001: table simple: updated columns: s
+ 002: {"error":null,"result":[{"uuid":["uuid","<3>"]},{"count":1}]}
+ 003: {"error":null,"result":[{"count":1}]}
+-004: table simple6: name=row0_s6 weak_ref=[<0>] uuid=<1>
+-004: table simple6: updated columns: weak_ref
+-004: table simple: inserted/deleted row: i=0 r=0 b=false s=row1_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
+-004: table simple: updated columns: s
+-005: {"error":null,"result":[{"uuid":["uuid","<4>"]}]}
+-006: table simple6: name=row0_s6 weak_ref=[<0>] uuid=<1>
+-006: table simple: i=0 r=0 b=false s=row0_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<0>
+-006: table simple: inserted row: i=0 r=0 b=false s=row2_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<4>
+-006: table simple: updated columns: s
+-007: done
++004: sleep
++005: table simple6: name=row0_s6 weak_ref=[<0>] uuid=<1>
++005: table simple6: updated columns: weak_ref
++005: table simple: inserted/deleted row: i=0 r=0 b=false s=row1_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
++005: table simple: updated columns: s
++006: {"error":null,"result":[{"uuid":["uuid","<4>"]}]}
++007: table simple6: name=row0_s6 weak_ref=[<0>] uuid=<1>
++007: table simple: i=0 r=0 b=false s=row0_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<0>
++007: table simple: inserted row: i=0 r=0 b=false s=row2_s u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<4>
++007: table simple: updated columns: s
++008: done
+ ]])
+ 
+ dnl This test checks that deleting both the destination and source of the
+@@ -1762,14 +1773,16 @@ OVSDB_CHECK_IDL_TRACK([track, simple idl, initially empty, strong references, in
+     '+["idltest",
+       {"op": "delete",
+        "table": "link2",
+-       "where": [["i", "==", 2]]}]'
++       "where": [["i", "==", 2]]}]' \
++    '+sleep'
+   ]],
+   [[000: empty
+ 001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]}]}
+ 002: {"error":null,"result":[{"count":1}]}
+-003: table link1: inserted row: i=1 k=1 ka=[] l2= uuid=<0>
+-003: table link1: updated columns: i k
+-004: done
++003: sleep
++004: table link1: inserted row: i=1 k=1 ka=[] l2= uuid=<0>
++004: table link1: updated columns: i k
++005: done
+ ]])
+ 
+ OVSDB_CHECK_IDL_TRACK([track, simple idl, initially empty, various ops],
+@@ -2746,6 +2759,7 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link1],
+        "table": "link2",
+        "where": [["i", "==", 2]]}
+        ]' \
++    '+sleep' \
+     '["idltest",
+       {"op": "delete",
+        "table": "link2",
+@@ -2755,15 +2769,16 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link1],
+   [[000: empty
+ 001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]},{"uuid":["uuid","<2>"]}]}
+ 002: {"error":null,"result":[{"count":1}]}
+-003: table link1: inserted row: i=1 k=1 ka=[] l2= uuid=<1>
+-003: table link1: updated columns: i k
+-003: table link2: inserted row: i=1 l1=1 uuid=<0>
+-003: table link2: inserted/deleted row: i=2 l1=1 uuid=<2>
+-003: table link2: updated columns: i l1
+-003: table link2: updated columns: i l1
+-004: {"error":null,"result":[{"count":1}]}
+-005: table link1: i=1 k=1 ka=[] l2= uuid=<1>
+-006: done
++003: sleep
++004: table link1: inserted row: i=1 k=1 ka=[] l2= uuid=<1>
++004: table link1: updated columns: i k
++004: table link2: inserted row: i=1 l1=1 uuid=<0>
++004: table link2: inserted/deleted row: i=2 l1=1 uuid=<2>
++004: table link2: updated columns: i l1
++004: table link2: updated columns: i l1
++005: {"error":null,"result":[{"count":1}]}
++006: table link1: i=1 k=1 ka=[] l2= uuid=<1>
++007: done
+ ]])
+ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
+   [],
+@@ -2789,6 +2804,7 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
+        "table": "link1",
+        "where": [["i", "==", 2]]}
+        ]' \
++    '+sleep' \
+     '["idltest",
+       {"op": "delete",
+        "table": "link1",
+@@ -2798,15 +2814,16 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
+   [[000: empty
+ 001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]},{"uuid":["uuid","<2>"]}]}
+ 002: {"error":null,"result":[{"count":1}]}
+-003: table link1: inserted row: i=1 k=1 ka=[] l2=1 uuid=<0>
+-003: table link1: inserted/deleted row: i=2 k=1 ka=[] l2=1 uuid=<2>
+-003: table link1: updated columns: i k l2
+-003: table link1: updated columns: i k l2
+-003: table link2: inserted row: i=1 l1= uuid=<1>
+-003: table link2: updated columns: i
+-004: {"error":null,"result":[{"count":1}]}
+-005: table link2: i=1 l1= uuid=<1>
+-006: done
++003: sleep
++004: table link1: inserted row: i=1 k=1 ka=[] l2=1 uuid=<0>
++004: table link1: inserted/deleted row: i=2 k=1 ka=[] l2=1 uuid=<2>
++004: table link1: updated columns: i k l2
++004: table link1: updated columns: i k l2
++004: table link2: inserted row: i=1 l1= uuid=<1>
++004: table link2: updated columns: i
++005: {"error":null,"result":[{"count":1}]}
++006: table link2: i=1 l1= uuid=<1>
++007: done
+ ]])
+ 
+ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
+@@ -2817,7 +2834,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
              [0], [stdout], [stderr])
     AT_CHECK([sort stdout],
              [0], [$3])
@@ -174,7 +466,7 @@ index f9f79f1941..bac6bf2764 100644
     OVSDB_SERVER_SHUTDOWN
     AT_CLEANUP])
  
-@@ -2829,7 +2838,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_PY],
+@@ -2829,7 +2846,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_PY],
              [0], [stdout], [stderr])
     AT_CHECK([sort stdout],
              [0], [$3])
@@ -183,7 +475,7 @@ index f9f79f1941..bac6bf2764 100644
     OVSDB_SERVER_SHUTDOWN
     AT_CLEANUP])
  
-@@ -2867,6 +2876,14 @@ OVSDB_CHECK_IDL_PERS_UUID_INSERT([simple idl, persistent uuid insert],
+@@ -2867,6 +2884,14 @@ OVSDB_CHECK_IDL_PERS_UUID_INSERT([simple idl, persistent uuid insert],
  ]],
    [['This UUID would duplicate a UUID already present within the table or deleted within the same transaction']])
  
@@ -225,7 +517,7 @@ index 0215453230..f2d3552808 100644
  
  OVS_TRAFFIC_VSWITCHD_STOP
 diff --git a/tests/test-ovsdb.c b/tests/test-ovsdb.c
-index 710341b655..8011850fdf 100644
+index 710341b655..6a0e0d8341 100644
 --- a/tests/test-ovsdb.c
 +++ b/tests/test-ovsdb.c
 @@ -2451,6 +2451,10 @@ idl_set(struct ovsdb_idl *idl, char *commands, int step)
@@ -286,6 +578,16 @@ index 710341b655..8011850fdf 100644
      }
  
      status = ovsdb_idl_txn_commit_block(txn);
+@@ -2856,6 +2884,9 @@ do_idl(struct ovs_cmdl_context *ctx)
+         if (!strcmp(arg, "reconnect")) {
+             print_and_log("%03d: reconnect", step++);
+             ovsdb_idl_force_reconnect(idl);
++        } else if (!strcmp(arg, "sleep")) {
++            print_and_log("%03d: sleep", step++);
++            xsleep(1);
+         }  else if (!strncmp(arg, remote_s, strlen(remote_s))) {
+             ovsdb_idl_set_remote(idl, arg + strlen(remote_s), true);
+             print_and_log("%03d: new remotes: %s, is connected: %s", step++,
 diff --git a/tests/test-ovsdb.py b/tests/test-ovsdb.py
 index 57fc1d4497..b690b4f076 100644
 --- a/tests/test-ovsdb.py
