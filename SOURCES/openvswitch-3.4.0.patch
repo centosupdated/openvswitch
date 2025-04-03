@@ -673,6 +673,22 @@ index a21bb2b5de..07bdc29465 100644
  
  All kernel devices that use the raw socket interface (veth, for example)
  require the kernel commit 9d2f67e43b73 ("net/packet: fix packet drop as of
+diff --git a/Makefile.am b/Makefile.am
+index dc5c34a6ae..02d1a04a75 100644
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -403,9 +403,10 @@ ALL_LOCAL += flake8-check
+ #   W504 line break after binary operator
+ # F*** -- warnings native to flake8
+ #   F811 redefinition of unused <name> from line <N> (only from flake8 v2.0)
++#   F824 a `global` or `nonlocal` statement where the name is never reassigned
+ # D*** -- warnings from flake8-docstrings plugin
+ # H*** -- warnings from flake8 hacking plugin (custom style checks beyond PEP8)
+-FLAKE8_IGNORE = E121,E123,E125,E126,E127,E128,E129,E131,E203,E722,W503,W504,F811,D,H,I
++FLAKE8_IGNORE = E121,E123,E125,E126,E127,E128,E129,E131,E203,E722,W503,W504,F811,F824,D,H,I
+ flake8-check: $(FLAKE8_PYFILES)
+ 	$(FLAKE8_WERROR)$(AM_V_GEN) \
+ 	  src='$^' && \
 diff --git a/NEWS b/NEWS
 index 944c95a8d7..a2d4ee9be0 100644
 --- a/NEWS
@@ -2663,9 +2679,45 @@ index 7506ab5371..d9962765f1 100644
          }
          return;
 diff --git a/ofproto/ofproto-dpif.c b/ofproto/ofproto-dpif.c
-index d3c353b9d6..c03bfd748f 100644
+index d3c353b9d6..eaed8b38ad 100644
 --- a/ofproto/ofproto-dpif.c
 +++ b/ofproto/ofproto-dpif.c
+@@ -102,7 +102,7 @@ struct ofbundle {
+                                  * NULL if all VLANs are trunked. */
+     unsigned long *cvlans;
+     struct lacp *lacp;          /* LACP if LACP is enabled, otherwise NULL. */
+-    struct bond *bond;          /* Nonnull iff more than one port. */
++    struct bond *bond;          /* Nonnull if more than one port. */
+     enum port_priority_tags_mode use_priority_tags;
+                                 /* Use 802.1p tag for frames in VLAN 0? */
+ 
+@@ -1508,7 +1508,7 @@ check_max_dp_hash_alg(struct dpif_backer *backer)
+     ofpbuf_use_stack(&key, &keybuf, sizeof keybuf);
+     odp_flow_key_from_flow(&odp_parms, &key);
+ 
+-    /* All datapaths support algortithm 0 (OVS_HASH_ALG_L4). */
++    /* All datapaths support algorithm 0 (OVS_HASH_ALG_L4). */
+     for (int alg = 1; alg < __OVS_HASH_MAX; alg++) {
+         struct ofpbuf actions;
+         bool ok;
+@@ -3642,7 +3642,7 @@ bundle_set(struct ofproto *ofproto_, void *aux,
+         bundle->bond = NULL;
+     }
+ 
+-    /* Set proteced port mode */
++    /* Set protected port mode. */
+     if (s->protected != bundle->protected) {
+         bundle->protected = s->protected;
+         need_flush = true;
+@@ -4609,7 +4609,7 @@ ofproto_dpif_credit_table_stats(struct ofproto_dpif *ofproto, uint8_t table_id,
+ 
+ /* Look up 'flow' in 'ofproto''s classifier version 'version', starting from
+  * table '*table_id'.  Returns the rule that was found, which may be one of the
+- * special rules according to packet miss hadling.  If 'may_packet_in' is
++ * special rules according to packet miss handling.  If 'may_packet_in' is
+  * false, returning of the miss_rule (which issues packet ins for the
+  * controller) is avoided.  Updates 'wc', if nonnull, to reflect the fields
+  * that were used during the lookup.
 @@ -5341,8 +5341,10 @@ group_setup_dp_hash_table(struct group_dpif *group, size_t max_hash)
               min_weight, total_weight);
  
@@ -2717,7 +2769,69 @@ index d3c353b9d6..c03bfd748f 100644
  static enum ofperr
  group_get_stats(const struct ofgroup *group_, struct ofputil_group_stats *ogs)
  {
-@@ -7297,7 +7314,7 @@ const struct ofproto_class ofproto_dpif_class = {
+@@ -6475,7 +6492,7 @@ struct dpif_support_field {
+     enum dpif_support_field_type type;
+ };
+ 
+-#define DPIF_SUPPORT_FIELD_INTIALIZER(RT_PTR, BT_PTR, TITLE, TYPE) \
++#define DPIF_SUPPORT_FIELD_INITIALIZER(RT_PTR, BT_PTR, TITLE, TYPE) \
+     (struct dpif_support_field) {RT_PTR, BT_PTR, TITLE, TYPE}
+ 
+ static void
+@@ -6541,26 +6558,26 @@ dpif_set_support(struct dpif_backer_support *rt_support,
+     struct shash_node *node;
+     bool changed = false;
+ 
+-#define DPIF_SUPPORT_FIELD(TYPE, NAME, TITLE) \
+-    {\
+-      struct dpif_support_field *f = xmalloc(sizeof *f);            \
+-      *f = DPIF_SUPPORT_FIELD_INTIALIZER(&rt_support->NAME,         \
+-                                         &bt_support->NAME,         \
+-                                         TITLE,                     \
+-                                         DPIF_SUPPORT_FIELD_##TYPE);\
+-      shash_add_once(&all_fields, #NAME, f);                        \
++#define DPIF_SUPPORT_FIELD(TYPE, NAME, TITLE)                           \
++    {                                                                   \
++        struct dpif_support_field *f = xmalloc(sizeof *f);              \
++        *f = DPIF_SUPPORT_FIELD_INITIALIZER(&rt_support->NAME,          \
++                                            &bt_support->NAME,          \
++                                            TITLE,                      \
++                                            DPIF_SUPPORT_FIELD_##TYPE); \
++        shash_add_once(&all_fields, #NAME, f);                          \
+     }
+     DPIF_SUPPORT_FIELDS;
+ #undef DPIF_SUPPORT_FIELD
+ 
+-#define ODP_SUPPORT_FIELD(TYPE, NAME, TITLE) \
+-    {\
+-        struct dpif_support_field *f = xmalloc(sizeof *f);            \
+-        *f = DPIF_SUPPORT_FIELD_INTIALIZER(&rt_support->odp.NAME,     \
+-                                           &bt_support->odp.NAME,     \
+-                                           TITLE,                     \
+-                                           DPIF_SUPPORT_FIELD_##TYPE);\
+-      shash_add_once(&all_fields, #NAME, f);                          \
++#define ODP_SUPPORT_FIELD(TYPE, NAME, TITLE)                            \
++    {                                                                   \
++        struct dpif_support_field *f = xmalloc(sizeof *f);              \
++        *f = DPIF_SUPPORT_FIELD_INITIALIZER(&rt_support->odp.NAME,      \
++                                            &bt_support->odp.NAME,      \
++                                            TITLE,                      \
++                                            DPIF_SUPPORT_FIELD_##TYPE); \
++        shash_add_once(&all_fields, #NAME, f);                          \
+     }
+     ODP_SUPPORT_FIELDS;
+ #undef ODP_SUPPORT_FIELD
+@@ -6595,7 +6612,8 @@ dpif_set_support(struct dpif_backer_support *rt_support,
+                 *(bool *) field->rt_ptr = true;
+                 changed = true;
+             } else {
+-                ds_put_cstr(ds, "Can not enable features not supported by the datapth");
++                ds_put_cstr(ds,
++                    "Can not enable features not supported by the datapath");
+             }
+         } else if (!strcasecmp(value, "false")) {
+             *(bool *)field->rt_ptr = false;
+@@ -7297,7 +7315,7 @@ const struct ofproto_class ofproto_dpif_class = {
      group_construct,            /* group_construct */
      group_destruct,             /* group_destruct */
      group_dealloc,              /* group_dealloc */
@@ -2848,6 +2962,20 @@ index 92dad44f93..a4bf475d0c 100644
                      --ike-daemon=libreswan start-ovs-ipsec
  ExecStop=/usr/share/openvswitch/scripts/ovs-ctl stop-ovs-ipsec
  
+diff --git a/rhel/usr_lib_systemd_system_ovsdb-server.service b/rhel/usr_lib_systemd_system_ovsdb-server.service
+index 558632320c..43ea3a5703 100644
+--- a/rhel/usr_lib_systemd_system_ovsdb-server.service
++++ b/rhel/usr_lib_systemd_system_ovsdb-server.service
+@@ -18,7 +18,8 @@ EnvironmentFile=-/run/openvswitch.useropts
+ # OVS_USER_ID from default.conf or sysconfig.
+ ExecStartPre=/usr/bin/rm -f /run/openvswitch.useropts
+ 
+-ExecStartPre=-/usr/bin/chown ${OVS_USER_ID} /run/openvswitch /var/log/openvswitch
++ExecStartPre=-/usr/bin/chown -R ${OVS_USER_ID} \
++             /etc/openvswitch /run/openvswitch /var/log/openvswitch
+ ExecStartPre=/bin/sh -c '/usr/bin/echo "OVS_USER_ID=${OVS_USER_ID}" > /run/openvswitch.useropts'
+ ExecStartPre=/bin/sh -c 'if [ "$${OVS_USER_ID/:*/}" != "root" ]; then /usr/bin/echo "OVS_USER_OPT=--ovs-user=${OVS_USER_ID}" >> /run/openvswitch.useropts; fi'
+ ExecStart=/usr/share/openvswitch/scripts/ovs-ctl \
 diff --git a/selinux/openvswitch-custom.te.in b/selinux/openvswitch-custom.te.in
 index beb0ab0d66..fe2c5bb61a 100644
 --- a/selinux/openvswitch-custom.te.in
@@ -2891,6 +3019,122 @@ index 8565a0bae9..1c3d4891a7 100644
  CURL_OPT="-g -v --max-time 1 --retry 2 --retry-delay 1 --connect-timeout 1"
  
  # Determine whether "diff" supports "normal" diffs.  (busybox diff does not.)
+diff --git a/tests/checkpatch.at b/tests/checkpatch.at
+index 34971c514c..3182ca8808 100755
+--- a/tests/checkpatch.at
++++ b/tests/checkpatch.at
+@@ -29,13 +29,40 @@ Subject: Patch this is.
+     fi
+ 
+     if test -s expout; then
+-        AT_CHECK([$PYTHON3 $top_srcdir/utilities/checkpatch.py $3 -q test.patch],
++        AT_CHECK([OVS_SRC_DIR=$top_srcdir $PYTHON3 \
++                    $top_srcdir/utilities/checkpatch.py $3 -q test.patch],
+                  [1], [stdout])
+         AT_CHECK([sed '/^Lines checked:/,$d' stdout], [0], [expout])
+     else
+-        AT_CHECK([$PYTHON3 $top_srcdir/utilities/checkpatch.py $3 -q test.patch])
++        AT_CHECK([OVS_SRC_DIR=$top_srcdir $PYTHON3 \
++                    $top_srcdir/utilities/checkpatch.py $3 -q test.patch])
+     fi
+ }
++
++# try_checkpatch_c_file SOURCE [ERRORS] [CHECKPATCH-ARGS]
++#
++# Runs checkpatch against test SOURCE expecting the set of specified
++# ERRORS (and warnings).  Optionally, sets [CHECKPATCH-ARGS]
++try_checkpatch_c_file() {
++   echo "$1" | sed 's/^    //' > test.c
++
++   # Take expected output from $2.
++   if test -n "$2"; then
++       echo "$2" | sed 's/^    //' > expout
++   else
++       : > expout
++   fi
++
++   if test -s expout; then
++       AT_CHECK([OVS_SRC_DIR=$top_srcdir $PYTHON3 \
++                   $top_srcdir/utilities/checkpatch.py $3 -q -f test.c],
++                [1], [stdout])
++       AT_CHECK([sed '/^Lines checked:/,$d' stdout], [0], [expout])
++   else
++       AT_CHECK([OVS_SRC_DIR=$top_srcdir $PYTHON3 \
++                   $top_srcdir/utilities/checkpatch.py $3 -q -f test.c])
++   fi
++}
+ OVS_END_SHELL_HELPERS
+ 
+ AT_SETUP([checkpatch - sign-offs])
+@@ -634,3 +661,68 @@ try_checkpatch \
+     "--skip-committer-signoff"
+ 
+ AT_CLEANUP
++
++AT_SETUP([checkpatch - AUTHORS.rst existence])
++
++try_checkpatch \
++   "Author: A <a@a.com>
++    Commit: A <a@a.com>
++    Subject: netdev: Subject.
++
++    Signed-off-by: A <a@a.com>" \
++    ""
++
++try_checkpatch \
++   "Author: A <a@a.com>
++    Commit: A <a@a.com>
++    Subject: netdev: Subject.
++
++    Signed-off-by: A <a@a.com>" \
++    "WARNING: Author 'A <a@a.com>' is not in the AUTHORS.rst file!" \
++    "-a"
++
++AT_CLEANUP
++
++AT_SETUP([checkpatch - file contents checks - bare return])
++try_checkpatch_c_file \
++   "#include <foo.h>
++    #include <bar.h>
++
++    void foo() {
++        return;
++    }" \
++    "WARNING: Empty return followed by brace, consider omitting
++    test.c:6:
++    }
++    "
++AT_CLEANUP
++
++AT_SETUP([checkpatch - file contents checks - parenthesized constructs])
++
++for ctr in 'if' 'while' 'switch' 'HMAP_FOR_EACH' 'BITMAP_FOR_EACH_1'; do
++try_checkpatch_c_file \
++   "#include <foo.h>
++    #include <bar.h>
++
++    void foo() {
++       $ctr (check_node) {
++          something(check_node);
++       }
++    }
++    "
++
++try_checkpatch_c_file \
++   "#include <foo.h>
++    #include <bar.h>
++
++    void foo() {
++       $ctr ( first_run) {
++          something(check_node);
++       }
++    }" \
++    "ERROR: Improper whitespace around control block
++    test.c:5:
++       $ctr ( first_run) {
++    "
++done
++AT_CLEANUP
 diff --git a/tests/classifier.at b/tests/classifier.at
 index 93a13f32b1..05e82ea968 100644
 --- a/tests/classifier.at
@@ -5621,6 +5865,207 @@ index 99b1b02bf9..cf4e622014 100644
  dnl Output to tunnel from the controller.
  AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out int-br CONTROLLER "debug_slow,output:2" "${packet}5"])
  OVS_WAIT_UNTIL([test `ovs-pcap p0.pcap | grep -E "${encap}${packet}5" | wc -l` -ge 1])
+diff --git a/utilities/checkpatch.py b/utilities/checkpatch.py
+index 742a0bc470..4a4d9dbaa3 100755
+--- a/utilities/checkpatch.py
++++ b/utilities/checkpatch.py
+@@ -18,6 +18,7 @@ import email
+ import getopt
+ import os
+ import re
++import subprocess
+ import sys
+ 
+ RETURN_CHECK_INITIAL_STATE = 0
+@@ -28,12 +29,14 @@ __errors = 0
+ __warnings = 0
+ empty_return_check_state = 0
+ print_file_name = None
++check_authors_file = False
+ checking_file = False
+ total_line = 0
+ colors = False
+ spellcheck = False
+ quiet = False
+ spell_check_dict = None
++missing_authors = []
+ 
+ 
+ def open_spell_check_dict():
+@@ -666,6 +669,10 @@ checks = [
+      'check': lambda x: has_efgrep(x),
+      'print':
+      lambda: print_error("grep -E/-F should be used instead of egrep/fgrep")},
++
++    {'regex': 'AUTHORS.rst$', 'match_name': None,
++     'check': lambda x: update_missing_authors(x),
++     'print': None},
+ ]
+ 
+ 
+@@ -860,9 +867,57 @@ def run_subject_checks(subject, spellcheck=False):
+     return warnings
+ 
+ 
++def get_top_directory():
++    result = subprocess.run('git rev-parse --show-toplevel',
++                            stdout=subprocess.PIPE,
++                            stderr=subprocess.DEVNULL, shell=True)
++
++    if result and result.returncode == 0:
++        return result.stdout.decode('utf-8').strip()
++
++    return os.getenv('OVS_SRC_DIR', '.')
++
++
++def update_missing_authors(diffed_line):
++    global missing_authors
++    for author in missing_authors:
++        m = re.search(r'<(.*?)>', author)
++        if not m:
++            continue
++        pattern = r'\b' + re.escape(m.group(1)) + r'\b'
++        if re.search(pattern, diffed_line) is None:
++            continue
++        else:
++            missing_authors.remove(author)
++
++    return False
++
++
++def do_authors_exist(authors):
++    authors = list(set(authors))
++    missing_authors = []
++
++    try:
++        with open(get_top_directory() + "/AUTHORS.rst", "r") as file:
++            file_content = file.read()
++            for author in authors:
++                m = re.search(r'<(.*?)>', author)
++                if not m:
++                    continue
++                pattern = r'\b' + re.escape(m.group(1)) + r'\b'
++                if re.search(pattern, file_content) is None:
++                    missing_authors.append(author)
++
++    except FileNotFoundError:
++        print_error("Could not open AUTHORS.rst in '%s/'!" %
++                    get_top_directory())
++
++    return missing_authors
++
++
+ def ovs_checkpatch_parse(text, filename, author=None, committer=None):
+     global print_file_name, total_line, checking_file, \
+-        empty_return_check_state
++        empty_return_check_state, missing_authors
+ 
+     PARSE_STATE_HEADING = 0
+     PARSE_STATE_DIFF_HEADER = 1
+@@ -977,6 +1032,11 @@ def ovs_checkpatch_parse(text, filename, author=None, committer=None):
+                                       "who are not authors or co-authors or "
+                                       "committers: %s"
+                                       % ", ".join(extra_sigs))
++
++                if check_authors_file:
++                    missing_authors = do_authors_exist(missing_authors +
++                                                       co_authors + [author])
++
+             elif is_committer.match(line):
+                 committer = is_committer.match(line).group(2)
+             elif is_author.match(line):
+@@ -1067,6 +1127,8 @@ Input options:
+ 
+ Check options:
+ -h|--help                      This help message
++-a|--check-authors-file        Check AUTHORS file for existence of the authors.
++                               Should be used by commiters only!
+ -b|--skip-block-whitespace     Skips the if/while/for whitespace tests
+ -l|--skip-leading-whitespace   Skips the leading whitespace test
+ -q|--quiet                     Only print error and warning information
+@@ -1089,6 +1151,19 @@ def ovs_checkpatch_print_result():
+         print("Lines checked: %d, no obvious problems found\n" % (total_line))
+ 
+ 
++def ovs_checkpatch_print_missing_authors():
++    if missing_authors:
++        if len(missing_authors) == 1:
++            print_warning("Author '%s' is not in the AUTHORS.rst file!"
++                          % missing_authors[0])
++        else:
++            print_warning("Authors '%s' are not in the AUTHORS.rst file!"
++                          % ', '.join(missing_authors))
++        return True
++
++    return False
++
++
+ def ovs_checkpatch_file(filename):
+     try:
+         mail = email.message_from_file(open(filename, 'r', encoding='utf8'))
+@@ -1109,13 +1184,17 @@ def ovs_checkpatch_file(filename):
+         else:
+             mail.add_header('Subject', sys.argv[-1])
+ 
+-        print("Subject missing! Your provisional subject is",
+-              mail['Subject'])
++        if not checking_file:
++            print("Subject missing! Your provisional subject is",
++                  mail['Subject'])
+ 
+-    if run_subject_checks('Subject: ' + mail['Subject'], spellcheck):
++    if not checking_file and run_subject_checks('Subject: ' + mail['Subject'],
++                                                spellcheck):
+         result = True
+ 
+     ovs_checkpatch_print_result()
++    if ovs_checkpatch_print_missing_authors():
++        result = True
+     return result
+ 
+ 
+@@ -1138,9 +1217,10 @@ if __name__ == '__main__':
+                                           sys.argv[1:])
+         n_patches = int(numeric_options[-1][1:]) if numeric_options else 0
+ 
+-        optlist, args = getopt.getopt(args, 'bhlstfSq',
++        optlist, args = getopt.getopt(args, 'abhlstfSq',
+                                       ["check-file",
+                                        "help",
++                                       "check-authors-file",
+                                        "skip-block-whitespace",
+                                        "skip-leading-whitespace",
+                                        "skip-signoff-lines",
+@@ -1157,6 +1237,8 @@ if __name__ == '__main__':
+         if o in ("-h", "--help"):
+             usage()
+             sys.exit(0)
++        elif o in ("-a", "--check-authors-file"):
++            check_authors_file = True
+         elif o in ("-b", "--skip-block-whitespace"):
+             skip_block_whitespace_check = True
+         elif o in ("-l", "--skip-leading-whitespace"):
+@@ -1207,9 +1289,10 @@ Subject: %s
+             if not quiet:
+                 print('== Checking %s ("%s") ==' % (revision[0:12], name))
+             result = ovs_checkpatch_parse(patch, revision)
+-            ovs_checkpatch_print_result()
+             if result:
+                 status = EXIT_FAILURE
++        if ovs_checkpatch_print_missing_authors():
++            status = EXIT_FAILURE
+         sys.exit(status)
+ 
+     if not args:
+@@ -1218,6 +1301,8 @@ Subject: %s
+             sys.exit(EXIT_FAILURE)
+         result = ovs_checkpatch_parse(sys.stdin.read(), '-')
+         ovs_checkpatch_print_result()
++        if ovs_checkpatch_print_missing_authors():
++            result = EXIT_FAILURE
+         sys.exit(result)
+ 
+     status = 0
 diff --git a/utilities/ovs-ctl.in b/utilities/ovs-ctl.in
 index 57abd3a5b4..1f9ce1e6e8 100644
 --- a/utilities/ovs-ctl.in
