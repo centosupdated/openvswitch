@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 11%{?dist}
+Release: 12%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -796,6 +796,15 @@ exit 0
 %endif
 
 %changelog
+* Thu Apr 03 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-12
+- Merging upstream branch-3.5 [RH git: ca6526e617]
+    Commit list:
+    bb05933349 python: Disable check for globals with never reassigned names (F824).
+    c4045edc2b ofproto-dpif: Fix spelling in comments and the support field macro.
+    073a2a1611 checkpatch.py: Don't run subject checks in source-file mode.
+    b6157a0366 rhel/systemd: Change owner recursively and also on /etc/openvswitch.
+
+
 * Thu Mar 27 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-11
 - Merging upstream branch-3.5 [RH git: b29d448f07]
     Commit list:
