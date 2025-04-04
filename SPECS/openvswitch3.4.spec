@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.2
-Release: 61%{?dist}
+Release: 62%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -795,6 +795,14 @@ exit 0
 %endif
 
 %changelog
+* Thu Apr 03 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-62
+- Merging upstream branch-3.4 [RH git: c0ca1fbb67]
+    Commit list:
+    d21e097280 ovsdb: raft: Fix cluster break down on leaving with some nodes down. (FDP-662)
+    36eb236a65 ovsdb: raft: Add debug logs for role transition.
+    e6d34d7bac ovsdb: raft: Fix multitasking overrun warning when there is no leader.
+
+
 * Thu Apr 03 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.0-61
 - Merging upstream branch-3.4 [RH git: 154cb1b182]
     Commit list:
