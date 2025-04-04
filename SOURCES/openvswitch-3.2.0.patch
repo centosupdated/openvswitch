@@ -487,7 +487,7 @@ index 3a5f5be988..284b951f79 100644
  Jumbo Frames
  ------------
 diff --git a/Makefile.am b/Makefile.am
-index db341504d3..23c3417a70 100644
+index db341504d3..44cf13d447 100644
 --- a/Makefile.am
 +++ b/Makefile.am
 @@ -8,6 +8,8 @@
@@ -524,8 +524,11 @@ index db341504d3..23c3417a70 100644
  	  if grep warning: $@.tmp; then error=:; fi; \
  	  rm -f $@.tmp; \
  	done; \
-@@ -399,23 +403,17 @@ ALL_LOCAL += flake8-check
+@@ -397,25 +401,20 @@ ALL_LOCAL += flake8-check
+ #   W504 line break after binary operator
+ # F*** -- warnings native to flake8
  #   F811 redefinition of unused <name> from line <N> (only from flake8 v2.0)
++#   F824 a `global` or `nonlocal` statement where the name is never reassigned
  # D*** -- warnings from flake8-docstrings plugin
  # H*** -- warnings from flake8 hacking plugin (custom style checks beyond PEP8)
 -#   H231 Python 3.x incompatible 'except x,y:' construct
@@ -533,7 +536,8 @@ index db341504d3..23c3417a70 100644
 -#   H233 Python 3.x incompatible use of print operator
 -#   H238 old style class declaration, use new style (inherit from `object`)
 -FLAKE8_SELECT = H231,H232,H233,H238
- FLAKE8_IGNORE = E121,E123,E125,E126,E127,E128,E129,E131,E203,E722,W503,W504,F811,D,H,I
+-FLAKE8_IGNORE = E121,E123,E125,E126,E127,E128,E129,E131,E203,E722,W503,W504,F811,D,H,I
++FLAKE8_IGNORE = E121,E123,E125,E126,E127,E128,E129,E131,E203,E722,W503,W504,F811,F824,D,H,I
  flake8-check: $(FLAKE8_PYFILES)
  	$(FLAKE8_WERROR)$(AM_V_GEN) \
  	  src='$^' && \
@@ -6575,9 +6579,18 @@ index 47ea0f47e7..a6c1d6dc26 100644
          }
          return;
 diff --git a/ofproto/ofproto-dpif.c b/ofproto/ofproto-dpif.c
-index e22ca757ac..8c6b4e4e85 100644
+index e22ca757ac..3391d84057 100644
 --- a/ofproto/ofproto-dpif.c
 +++ b/ofproto/ofproto-dpif.c
+@@ -100,7 +100,7 @@ struct ofbundle {
+                                  * NULL if all VLANs are trunked. */
+     unsigned long *cvlans;
+     struct lacp *lacp;          /* LACP if LACP is enabled, otherwise NULL. */
+-    struct bond *bond;          /* Nonnull iff more than one port. */
++    struct bond *bond;          /* Nonnull if more than one port. */
+     enum port_priority_tags_mode use_priority_tags;
+                                 /* Use 802.1p tag for frames in VLAN 0? */
+ 
 @@ -1255,7 +1255,7 @@ check_ct_eventmask(struct dpif_backer *backer)
  
      /* Compose a dummy UDP packet. */
@@ -6596,6 +6609,24 @@ index e22ca757ac..8c6b4e4e85 100644
  
      /* Execute the actions.  On older datapaths this fails with EINVAL, on
       * newer datapaths it succeeds. */
+@@ -1453,7 +1453,7 @@ check_max_dp_hash_alg(struct dpif_backer *backer)
+     ofpbuf_use_stack(&key, &keybuf, sizeof keybuf);
+     odp_flow_key_from_flow(&odp_parms, &key);
+ 
+-    /* All datapaths support algortithm 0 (OVS_HASH_ALG_L4). */
++    /* All datapaths support algorithm 0 (OVS_HASH_ALG_L4). */
+     for (int alg = 1; alg < __OVS_HASH_MAX; alg++) {
+         struct ofpbuf actions;
+         bool ok;
+@@ -3466,7 +3466,7 @@ bundle_set(struct ofproto *ofproto_, void *aux,
+         bundle->bond = NULL;
+     }
+ 
+-    /* Set proteced port mode */
++    /* Set protected port mode. */
+     if (s->protected != bundle->protected) {
+         bundle->protected = s->protected;
+         need_flush = true;
 @@ -3667,6 +3667,16 @@ mirror_set__(struct ofproto *ofproto_, void *aux,
                         s->n_dsts, s->src_vlans,
                         bundle_lookup(ofproto, s->out_bundle),
@@ -6641,6 +6672,15 @@ index e22ca757ac..8c6b4e4e85 100644
              ofproto_port->ofp_port = ofport ? ofport->ofp_port : OFPP_NONE;
              ofproto_port->name = xstrdup(devname);
              ofproto_port->type = xstrdup(type);
+@@ -4411,7 +4427,7 @@ ofproto_dpif_credit_table_stats(struct ofproto_dpif *ofproto, uint8_t table_id,
+ 
+ /* Look up 'flow' in 'ofproto''s classifier version 'version', starting from
+  * table '*table_id'.  Returns the rule that was found, which may be one of the
+- * special rules according to packet miss hadling.  If 'may_packet_in' is
++ * special rules according to packet miss handling.  If 'may_packet_in' is
+  * false, returning of the miss_rule (which issues packet ins for the
+  * controller) is avoided.  Updates 'wc', if nonnull, to reflect the fields
+  * that were used during the lookup.
 @@ -4880,7 +4896,7 @@ packet_xlate(struct ofproto *ofproto_, struct ofproto_packet_out *opo)
              if (entry->type == XC_LEARN) {
                  struct ofproto_flow_mod *ofm = entry->learn.ofm;
@@ -6701,7 +6741,69 @@ index e22ca757ac..8c6b4e4e85 100644
  static enum ofperr
  group_get_stats(const struct ofgroup *group_, struct ofputil_group_stats *ogs)
  {
-@@ -6906,7 +6939,7 @@ const struct ofproto_class ofproto_dpif_class = {
+@@ -6209,7 +6242,7 @@ struct dpif_support_field {
+     enum dpif_support_field_type type;
+ };
+ 
+-#define DPIF_SUPPORT_FIELD_INTIALIZER(RT_PTR, BT_PTR, TITLE, TYPE) \
++#define DPIF_SUPPORT_FIELD_INITIALIZER(RT_PTR, BT_PTR, TITLE, TYPE) \
+     (struct dpif_support_field) {RT_PTR, BT_PTR, TITLE, TYPE}
+ 
+ static void
+@@ -6264,26 +6297,26 @@ dpif_set_support(struct dpif_backer_support *rt_support,
+     struct shash_node *node;
+     bool changed = false;
+ 
+-#define DPIF_SUPPORT_FIELD(TYPE, NAME, TITLE) \
+-    {\
+-      struct dpif_support_field *f = xmalloc(sizeof *f);            \
+-      *f = DPIF_SUPPORT_FIELD_INTIALIZER(&rt_support->NAME,         \
+-                                         &bt_support->NAME,         \
+-                                         TITLE,                     \
+-                                         DPIF_SUPPORT_FIELD_##TYPE);\
+-      shash_add_once(&all_fields, #NAME, f);                        \
++#define DPIF_SUPPORT_FIELD(TYPE, NAME, TITLE)                           \
++    {                                                                   \
++        struct dpif_support_field *f = xmalloc(sizeof *f);              \
++        *f = DPIF_SUPPORT_FIELD_INITIALIZER(&rt_support->NAME,          \
++                                            &bt_support->NAME,          \
++                                            TITLE,                      \
++                                            DPIF_SUPPORT_FIELD_##TYPE); \
++        shash_add_once(&all_fields, #NAME, f);                          \
+     }
+     DPIF_SUPPORT_FIELDS;
+ #undef DPIF_SUPPORT_FIELD
+ 
+-#define ODP_SUPPORT_FIELD(TYPE, NAME, TITLE) \
+-    {\
+-        struct dpif_support_field *f = xmalloc(sizeof *f);            \
+-        *f = DPIF_SUPPORT_FIELD_INTIALIZER(&rt_support->odp.NAME,     \
+-                                           &bt_support->odp.NAME,     \
+-                                           TITLE,                     \
+-                                           DPIF_SUPPORT_FIELD_##TYPE);\
+-      shash_add_once(&all_fields, #NAME, f);                          \
++#define ODP_SUPPORT_FIELD(TYPE, NAME, TITLE)                            \
++    {                                                                   \
++        struct dpif_support_field *f = xmalloc(sizeof *f);              \
++        *f = DPIF_SUPPORT_FIELD_INITIALIZER(&rt_support->odp.NAME,      \
++                                            &bt_support->odp.NAME,      \
++                                            TITLE,                      \
++                                            DPIF_SUPPORT_FIELD_##TYPE); \
++        shash_add_once(&all_fields, #NAME, f);                          \
+     }
+     ODP_SUPPORT_FIELDS;
+ #undef ODP_SUPPORT_FIELD
+@@ -6313,7 +6346,8 @@ dpif_set_support(struct dpif_backer_support *rt_support,
+                 *(bool *)field->rt_ptr = true;
+                 changed = true;
+             } else {
+-                ds_put_cstr(ds, "Can not enable features not supported by the datapth");
++                ds_put_cstr(ds,
++                    "Can not enable features not supported by the datapath");
+             }
+         } else if (!strcasecmp(value, "false")) {
+             *(bool *)field->rt_ptr = false;
+@@ -6906,7 +6940,7 @@ const struct ofproto_class ofproto_dpif_class = {
      group_construct,            /* group_construct */
      group_destruct,             /* group_destruct */
      group_dealloc,              /* group_dealloc */
@@ -8411,10 +8513,20 @@ index 343a5716d1..402184d43b 100644
  
  build-aux/dpdkstrip.py \
 diff --git a/rhel/usr_lib_systemd_system_ovsdb-server.service b/rhel/usr_lib_systemd_system_ovsdb-server.service
-index 49dc06e38c..558632320c 100644
+index 49dc06e38c..43ea3a5703 100644
 --- a/rhel/usr_lib_systemd_system_ovsdb-server.service
 +++ b/rhel/usr_lib_systemd_system_ovsdb-server.service
-@@ -29,3 +29,4 @@ ExecStop=/usr/share/openvswitch/scripts/ovs-ctl --no-ovs-vswitchd stop
+@@ -18,7 +18,8 @@ EnvironmentFile=-/run/openvswitch.useropts
+ # OVS_USER_ID from default.conf or sysconfig.
+ ExecStartPre=/usr/bin/rm -f /run/openvswitch.useropts
+ 
+-ExecStartPre=-/usr/bin/chown ${OVS_USER_ID} /run/openvswitch /var/log/openvswitch
++ExecStartPre=-/usr/bin/chown -R ${OVS_USER_ID} \
++             /etc/openvswitch /run/openvswitch /var/log/openvswitch
+ ExecStartPre=/bin/sh -c '/usr/bin/echo "OVS_USER_ID=${OVS_USER_ID}" > /run/openvswitch.useropts'
+ ExecStartPre=/bin/sh -c 'if [ "$${OVS_USER_ID/:*/}" != "root" ]; then /usr/bin/echo "OVS_USER_OPT=--ovs-user=${OVS_USER_ID}" >> /run/openvswitch.useropts; fi'
+ ExecStart=/usr/share/openvswitch/scripts/ovs-ctl \
+@@ -29,3 +30,4 @@ ExecStop=/usr/share/openvswitch/scripts/ovs-ctl --no-ovs-vswitchd stop
  ExecReload=/usr/share/openvswitch/scripts/ovs-ctl --no-ovs-vswitchd \
             ${OVS_USER_OPT} \
             --no-monitor restart $OPTIONS
