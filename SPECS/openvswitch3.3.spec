@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.4
-Release: 107%{?dist}
+Release: 108%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -794,7 +794,13 @@ exit 0
 %endif
 
 %changelog
-* Thu Apr 03 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-107
+* Mon Apr 07 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-108
+- Merging redhat subtree [RH git: 8848a2064f]
+    Commit list:
+    a3a7b7df13 Use the correct version in changelog
+
+
+* Thu Apr 03 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-107
 - Merging upstream branch-3.3 [RH git: 8c610a6a50]
     Commit list:
     d1fd6bce8d ovsdb: raft: Fix cluster break down on leaving with some nodes down. (FDP-662)
@@ -802,7 +808,7 @@ exit 0
     bc1735a22a ovsdb: raft: Fix multitasking overrun warning when there is no leader.
 
 
-* Thu Apr 03 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-106
+* Thu Apr 03 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-106
 - Merging upstream branch-3.3 [RH git: acaac7359f]
     Commit list:
     9f1d6a88e6 python: Disable check for globals with never reassigned names (F824).
@@ -813,83 +819,83 @@ exit 0
     752e78e776 rhel/systemd: Change owner recursively and also on /etc/openvswitch.
 
 
-* Wed Mar 26 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-105
+* Wed Mar 26 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-105
 - Merging upstream branch-3.3 [RH git: bac0388826]
     Commit list:
     90b5b99bc9 tests: ovsdb-idl: Fix flaky insert and delete tests.
     5e1162300f python: stream: Fix unlink attempt for ptcp IP address.
 
 
-* Fri Mar 21 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-104
+* Fri Mar 21 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-104
 - Merging upstream branch-3.3 [RH git: 96844ab3e5]
     Commit list:
     0a8f6beb54 ofproto-dpif: Fix dp_hash mapping after select group modification. ()
 
 
-* Tue Mar 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-103
+* Tue Mar 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-103
 - Merging redhat subtree [RH git: 4e9f8bd3a0]
     Commit list:
     1f4be55a70 Use usermod to add hugetlbfs group to openvswitch if rpm doesn't support it
 
 
-* Tue Mar 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-102
+* Tue Mar 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-102
 - Merging upstream branch-3.3 [RH git: 9506245686]
     Commit list:
     f31d704cf0 tests: Disable rate limiting for tests parsing flow dumps from logs. ()
 
 
-* Thu Mar 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-101
+* Thu Mar 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-101
 - Merging upstream branch-3.3 [RH git: aa8daef7f2]
     Commit list:
     16848c9cb1 tests: Fix 'ICMP related with SNAT' test case in offload scenario.
 
 
-* Fri Mar 07 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-100
+* Fri Mar 07 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-100
 - Merging upstream branch-3.3 [RH git: 75546d73bc]
     Commit list:
     fd01fdfafc github: Get sparse from the official GitHub mirror.
 
 
-* Fri Feb 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-99
+* Fri Feb 28 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-99
 - Merging upstream branch-3.3 [RH git: 09c9d5435f]
     Commit list:
     640aaf88a7 python: ovsdb-idl: Fix persist_uuid references.
     7d4beb67b3 python: ovsdb-idl: Handle inserts w/o changes.
 
 
-* Thu Feb 27 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-98
+* Thu Feb 27 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-98
 - Merging upstream branch-3.3 [RH git: 5c6d415158]
     Commit list:
     40ca47f71b Prepare for 3.3.5.
     b20d978c47 Set release date for 3.3.4.
 
 
-* Wed Feb 26 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-97
+* Wed Feb 26 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-97
 - Merging upstream branch-3.3 [RH git: a678b830a7]
     Commit list:
     8d772a25ab ofproto-dpif-xlate: Fix source IP lookup for non-bridge ports.
 
 
-* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-96
+* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.3-96
 - Add include.mk [RH git: 091356baca]
 
 
-* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-95
+* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.3-95
 - Use symlink for README.rst [RH git: 087ac12b3e]
 
 
-* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-94
+* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.3-94
 - Add 'redhat/' from commit '48fbd3b1cdb21757859dd27b51d71f0e01145222' [RH git: e349f5c3d6]
     git-subtree-dir: redhat
     git-subtree-mainline: 348173169d4b586355cce4e6f944dfffe36f28a1
     git-subtree-split: 48fbd3b1cdb21757859dd27b51d71f0e01145222
 
 
-* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-93
+* Tue Feb 25 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.3-93
 - Remove redhat/ [RH git: 348173169d]
 
 
-* Tue Feb 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-92
+* Tue Feb 18 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-92
 - Merging dpdk subtree [RH git: 9bc783a662]
     Commit list:
     0835a3db48 Merge tag 'v23.11.3' into 23.11
@@ -1119,99 +1125,99 @@ exit 0
     1d5ac7180a bus/vdev: revert fix devargs in secondary process
 
 
-* Mon Feb 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-91
+* Mon Feb 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-91
 - Merging upstream branch-3.3 [RH git: b01c4cda51]
     Commit list:
     c174d5e062 tests: Use correct arguments to curl.
 
 
-* Fri Feb 14 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-90
+* Fri Feb 14 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-90
 - Merging upstream branch-3.3 [RH git: 596ee65b1b]
     Commit list:
     b731551968 dpif-netdev: Fix Auto Load Balance debug log. (FDP-1145)
 
 
-* Thu Feb 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-89
+* Thu Feb 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-89
 - Merging upstream branch-3.3 [RH git: b4c5af8f50]
     Commit list:
     a735a13827 miniflow_extract: Push ct_tp_{src, dst} for later frags. (FDP-124)
 
 
-* Wed Feb 12 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-88
+* Wed Feb 12 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-88
 - Merging upstream branch-3.3 [RH git: 73792b38e7]
     Commit list:
     dc86b14e88 ovsdb-server: Do not use filename after free. (FDP-1118)
 
 
-* Mon Feb 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-87
+* Mon Feb 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-87
 - Merging upstream branch-3.3 [RH git: f8bd44389c]
     Commit list:
     ccaa4f5efb netdev-vport: Ignore ipsec_ tunnel option prefix for all tunnels. (FDP-797)
     e1251ddbfb ofproto-dpif-xlate: Fix memory leak in xlate_generic_encap_action().
 
 
-* Fri Feb 07 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-86
+* Fri Feb 07 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-86
 - Merging upstream branch-3.3 [RH git: 0cc50885d7]
     Commit list:
     19e94b239b github: Update fedora image to 41.
 
 
-* Thu Feb 06 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-85
+* Thu Feb 06 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-85
 - Merging upstream branch-3.3 [RH git: abf6ee21d9]
     Commit list:
     d52bf2ce89 fedora: Don't generate network-scripts-openvswitch for ver > 40.
 
 
-* Fri Jan 31 2025 Kevin Traynor <ktraynor@redhat.com> - 3.3.0-84
+* Fri Jan 31 2025 Kevin Traynor <ktraynor@redhat.com> - 3.3.3-84
 - redhat: update ovsci Jenkins URL [RH git: cd661790fe]
     Signed-off-by: Kevin Traynor <ktraynor@redhat.com>
 
 
-* Wed Jan 29 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-83
+* Wed Jan 29 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-83
 - Merging upstream branch-3.3 [RH git: ee89547080]
     Commit list:
     0ea53574aa netdev-offload-tc: Fix ignore of dl type mask when installing flows. (FDP-1114)
 
 
-* Fri Jan 24 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-82
+* Fri Jan 24 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-82
 - Merging upstream branch-3.3 [RH git: d077af23e5]
     Commit list:
     a8d11acb05 dpdk: Use DPDK 23.11.3 release for OVS 3.3.
 
 
-* Thu Jan 23 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-81
+* Thu Jan 23 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-81
 - Merging upstream branch-3.3 [RH git: 1abd8c7beb]
     Commit list:
     f078a551f9 ofproto-macros.at: Fix hex matching in the strip_recird() macro.
 
 
-* Mon Jan 20 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-80
+* Mon Jan 20 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-80
 - Merging upstream branch-3.3 [RH git: 500e9b3fb7]
     Commit list:
     a53eba2e95 ofp-ct: Add missing struct declaration.
 
 
-* Fri Jan 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-79
+* Fri Jan 17 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-79
 - Merging upstream branch-3.3 [RH git: 402352490d]
     Commit list:
     540b649150 docs: Add tunnel support to TSO GRE documentation.
 
 
-* Thu Jan 16 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-78
+* Thu Jan 16 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-78
 - Merging upstream branch-3.3 [RH git: 957b7b9743]
     Commit list:
     77a63b5c51 rhel, debian: Add missing restart policy to ipsec service.
     46af8a20ca rhel, debian: Fix systemd monitoring wrong pid for ovs-monitor-ipsec.
 
 
-* Wed Jan 15 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-77
+* Wed Jan 15 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-77
 - Merging upstream branch-3.3 [RH git: ff7388c778]
     Commit list:
     73a775cd59 dpif-netdev: Modify code comments for function parse_tcp_flags.
     8912017d1c ipf: Fix the over-sized reassembly.
 
 
-* Tue Jan 14 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-76
+* Tue Jan 14 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-76
 - Merging upstream branch-3.3 [RH git: eaf96f068e]
     Commit list:
     43754f1d52 debian: Let *-ctl handle runtime directory.
@@ -1221,52 +1227,52 @@ exit 0
     2e7c4ab691 debian: Drop python3:Depends macro for -vtep.
 
 
-* Fri Jan 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-75
+* Fri Jan 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-75
 - Merging upstream branch-3.3 [RH git: c86a784a47]
     Commit list:
     9c1ba8b76c ovsdb: Fix asan warning on ovsdb fatal errors.
 
 
-* Fri Jan 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-74
+* Fri Jan 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-74
 - Merging upstream branch-3.3 [RH git: 2b575aa7bf]
     Commit list:
     64364f3a95 netdev-tc-offloads: Don't offload header modification on ip fragments. (FDP-545)
 
 
-* Thu Jan 09 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-73
+* Thu Jan 09 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.3-73
 - pkgtool: escape %% in changelog [RH git: 8b67d58ff2]
 
 
-* Thu Jan 09 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-72
+* Thu Jan 09 2025 Timothy Redaelli <tredaelli@redhat.com> - 3.3.3-72
 - template: use %%patch -P0 instead of %%patch0 [RH git: f6c4dc7797]
 
 
-* Fri Dec 13 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-71
+* Fri Dec 13 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-71
 - Merging upstream branch-3.3 [RH git: aa10cb14e7]
     Commit list:
     86829af878 m4: Fix check for Python 3.6 version.
 
 
-* Fri Dec 13 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-70
+* Fri Dec 13 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-70
 - Merging upstream branch-3.3 [RH git: fd9966b496]
     Commit list:
     89bc5dbd60 github: Skip clang-analyze when reference generation fails.
 
 
-* Thu Dec 12 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-69
+* Thu Dec 12 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-69
 - Merging upstream branch-3.3 [RH git: c7cf50c507]
     Commit list:
     6278e92779 netdev-dpdk: Restore outer UDP checksum for Intel nics.
 
 
-* Wed Dec 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-68
+* Wed Dec 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-68
 - Merging upstream branch-3.3 [RH git: 1455c3c5c4]
     Commit list:
     b87384d5f4 cirrus: Update to FreeBSD 14.2 and 13.4.
     3bf975309a bridge: Fix log spam about prefixes.
 
 
-* Mon Dec 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-67
+* Mon Dec 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-67
 - Merging upstream branch-3.3 [RH git: b167f15ca8]
     Commit list:
     283bfbad24 netdev: Always clear struct ifreq before ioctl.
@@ -1281,13 +1287,13 @@ exit 0
     3a9accee14 system-traffic: Do not rely on conncount for already tracked packets. (FDP-708)
 
 
-* Mon Dec 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-66
+* Mon Dec 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-66
 - Merging upstream branch-3.3 [RH git: f984308b7a]
     Commit list:
     23a76e2db1 system-traffic: Fix syntax errors in FTP and IPv6 curl calls.
 
 
-* Fri Nov 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-65
+* Fri Nov 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-65
 - Merging upstream branch-3.3 [RH git: f3466f4a4b]
     Commit list:
     bb01225094 ovsdb-idl: Fix use of uninitialized datum for graph consistency check.
@@ -1300,48 +1306,48 @@ exit 0
     98cace4471 ofp-actions: Fix use of uninitialized padding in set-field.
 
 
-* Fri Nov 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-64
+* Fri Nov 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-64
 - Merging upstream branch-3.3 [RH git: be4306018c]
     Commit list:
     8155bbd1d3 system-traffic: Standardize by replacing all wget instances with curl.
     c41e9f5ec5 system-traffic: Replace wget with curl for negative and ftp tests.
 
 
-* Wed Nov 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-63
+* Wed Nov 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-63
 - Merging upstream branch-3.3 [RH git: ef645a9b7c]
     Commit list:
     6fed6a7d31 classifier: Increase the maximum number of prefixes (tries).
     634bce05b9 Revert "github: Skip FTP SNAT orig tuple tests due to broken Ubuntu kernel."
 
 
-* Mon Nov 18 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-62
+* Mon Nov 18 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-62
 - Merging dpdk subtree [RH git: 83eeb68c1c]
     Commit list:
     78610a5530 net/iavf: delay VF reset command (FDP-957)
 
 
-* Sat Nov 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-61
+* Sat Nov 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.3-61
 - Merging upstream branch-3.3 [RH git: 1eaae9c5fa]
     Commit list:
     bca8b7cdd8 Prepare for 3.3.4.
     81d0329204 Set release date for 3.3.3.
 
 
-* Fri Nov 15 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-60
+* Fri Nov 15 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-60
 - Merging upstream branch-3.3 [RH git: 4aef47f349]
     Commit list:
     989b85be8f tests: Fix transient failure in ping6 header modify. ()
     2139157fa7 github: Build Libreswan v5.1 from sources.
 
 
-* Mon Nov 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-59
+* Mon Nov 11 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-59
 - Merging upstream branch-3.3 [RH git: 4bd7df7dc6]
     Commit list:
     c51063b552 ci: Update GitHub actions runner from Ubuntu 22.04 to 24.04.
     9944e864ea dpdk: Fix dpdk logs being split over multiple lines.
 
 
-* Mon Nov 04 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-58
+* Mon Nov 04 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-58
 - Merging upstream branch-3.3 [RH git: a7940d36e8]
     Commit list:
     f872d79c9d ipsec: libreswan: Reduce chances for crossing streams.
@@ -1356,7 +1362,7 @@ exit 0
     eb30c1bbee ipsec: Add a helper function to run commands from the monitor.
 
 
-* Wed Oct 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-57
+* Wed Oct 30 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-57
 - Merging upstream branch-3.3 [RH git: 7e02cc5483]
     Commit list:
     f1b70cb48d meta-flow: Fix nw_frag mask while parsing from string.
@@ -1366,7 +1372,7 @@ exit 0
     a9e40e3227 ofproto-dpif-upcall: Fix redundant mirror on metadata modification. (FDP-699)
 
 
-* Thu Oct 24 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-56
+* Thu Oct 24 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-56
 - Merging dpdk subtree [RH git: 61607569a5]
     Commit list:
     e8eb14e00d version: 23.11.2
@@ -1903,46 +1909,46 @@ exit 0
     3cedd8b9e4 buildtools/cmdline: fix generated code for IP addresses
 
 
-* Tue Oct 22 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-55
+* Tue Oct 22 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-55
 - Merging upstream branch-3.3 [RH git: 749598021a]
     Commit list:
     5d6842f424 dpdk: Use DPDK 23.11.2 release for OVS 3.3.
 
 
-* Mon Oct 07 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-54
+* Mon Oct 07 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-54
 - Merging upstream branch-3.3 [RH git: fecf6343f1]
     Commit list:
     618944a79f ofproto-dpif: Improve load balancing in dp_hash select groups. (FDP-826)
 
 
-* Thu Oct 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-53
+* Thu Oct 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-53
 - Merging upstream branch-3.3 [RH git: d3700c65da]
     Commit list:
     5802dd8ba7 Revert "ci: Use sarif-tools v3.0.1 due to issues in earlier versions."
     3974c52339 ci: Use sarif-tools v3.0.1 due to issues in earlier versions.
 
 
-* Mon Sep 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-52
+* Mon Sep 23 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-52
 - Merging upstream branch-3.3 [RH git: 5833c32b1e]
     Commit list:
     c4a5a2f7ee AUTHORS: Add Jun Wang.
     034145ea5e netdev-dpdk: Disable outer udp checksum offload for txgbe driver.
 
 
-* Fri Sep 20 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-51
+* Fri Sep 20 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-51
 - Merging upstream branch-3.3 [RH git: 5ab2df5d8f]
     Commit list:
     5f5c3d9229 selinux: Update policy file.
     2d14266cb9 ofproto-dpif-mirror: Always revalidate on mirror update. (FDP-788)
 
 
-* Fri Sep 20 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-50
+* Fri Sep 20 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-50
 - Merging upstream branch-3.3 [RH git: d29ec5b684]
     Commit list:
     049d00f683 github: Skip FTP SNAT orig tuple tests due to broken Ubuntu kernel.
 
 
-* Mon Sep 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-49
+* Mon Sep 16 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-49
 - Merging upstream branch-3.3 [RH git: 3713b4e9c9]
     Commit list:
     bb49e027c1 vconn: Always properly free flow stats reply.
@@ -1953,59 +1959,59 @@ exit 0
     823b3dd823 ci: Use previous sarif-tools release due to issue in latest release.
 
 
-* Thu Aug 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-48
+* Thu Aug 29 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-48
 - Merging upstream branch-3.3 [RH git: f9a26721d9]
     Commit list:
     a6b49a6a28 userspace: Correctly set ip offload flag in native tunneling.
 
 
-* Tue Aug 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-47
+* Tue Aug 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.2-47
 - Merging upstream branch-3.3 [RH git: 41711102ee]
     Commit list:
     09cfc0ba9e Prepare for 3.3.3.
     dfe601bbc1 Set release date for 3.3.2.
 
 
-* Tue Aug 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-46
+* Tue Aug 27 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-46
 - Merging upstream branch-3.3 [RH git: 0eb320cdf0]
     Commit list:
     a097f4a39b docs: Fix argument formatting in ovs-appctl(8) man page.
 
 
-* Thu Aug 15 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-45
+* Thu Aug 15 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-45
 - Merging upstream branch-3.3 [RH git: 7db7165705]
     Commit list:
     1e6c691699 dp-packet: Correct IPv4 checksum calculation. ()
 
 
-* Wed Aug 14 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-44
+* Wed Aug 14 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-44
 - Merging upstream branch-3.3 [RH git: 3cc89bc2a3]
     Commit list:
     c1c70e0838 netdev-linux: Fix unaligned access to rpl_rtnl_link_stats64.
     b176cea4f4 route-table: Fix another UBsan warning about pointer type.
 
 
-* Wed Aug 14 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-43
+* Wed Aug 14 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-43
 - Merging upstream branch-3.3 [RH git: 62ef744448]
     Commit list:
     9fac5b970e netdev-linux: Do not offload IP checksum.
 
 
-* Mon Aug 12 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-42
+* Mon Aug 12 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-42
 - Merging upstream branch-3.3 [RH git: 7188a23809]
     Commit list:
     73c563efc7 tunnel, tests: Add test for mirroring over tunnels.
     81e64f47d7 ofproto-dpif-xlate: Add a recursion limit to tunnel address lookup.
 
 
-* Thu Aug 08 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-41
+* Thu Aug 08 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-41
 - Merging upstream branch-3.3 [RH git: 65b2f8cd44]
     Commit list:
     7428125173 netdev-dpdk: Fix race condition in mempool information dump.
     e0c0302d71 ovsdb: transaction: Remove incorrect transaction abort in pre-commit.
 
 
-* Mon Jul 22 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-40
+* Mon Jul 22 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-40
 - Merging upstream branch-3.3 [RH git: 62b757012a]
     Commit list:
     59d80787ad netlink-notifier: Silence the UBsan's function pointer mismatch error.
@@ -2018,11 +2024,11 @@ exit 0
     9c439c23e6 dpctl: Fix netdev reference leak in "show" command.
 
 
-* Wed Jul 17 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-39
+* Wed Jul 17 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.3.1-39
 - Use --with-version-suffix [RH git: 03cc07cae1]
 
 
-* Wed Jul 17 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-38
+* Wed Jul 17 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.3.1-38
 - rhel: Make the version, displayed to the user, customizable. [RH git: 470b5520a5]
     Since on CentOS/RHEL the builds are based on stable branches and not on
     tags for debugging purpose it's better to have the downstream version as
@@ -2041,20 +2047,20 @@ exit 0
     (cherry picked from commit 9e6d43ef32152527f7887d7f316a191adb5f338c)
 
 
-* Wed Jul 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-37
+* Wed Jul 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-37
 - Merging upstream branch-3.3 [RH git: 59364717e8]
     Commit list:
     15cbfb19fa cirrus: Update to FreeBSD 14.1.
 
 
-* Wed Jul 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-36
+* Wed Jul 03 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-36
 - Merging upstream branch-3.3 [RH git: eb0ad890f2]
     Commit list:
     a3722ab1f7 ovs-monitor-ipsec: LibreSwan v5 support.
     bd18a13732 ovs-monitor-ipsec: LibreSwan autodetect version.
 
 
-* Tue Jul 02 2024 Michael Santana <msantana@redhat.com> - 3.3.0-35
+* Tue Jul 02 2024 Michael Santana <msantana@redhat.com> - 3.3.1-35
 - netdev-offload-tc: Reserve lower tc prio for vlan ethertype. [RH git: c2202ea6e8]
     The cited commit reserved lower tc priorities for IP ethertypes in order
     to give IP traffic higher priority than other management traffic.
@@ -2069,32 +2075,32 @@ exit 0
     Signed-off-by: Simon Horman <horms@ovn.org>
 
 
-* Tue Jul 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-34
+* Tue Jul 02 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-34
 - Merging upstream branch-3.3 [RH git: c09d2d60bb]
     Commit list:
     504efbe923 netdev-dpdk: Check pending reset when adding device.
 
 
-* Tue Jun 25 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-33
+* Tue Jun 25 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-33
 - Merging upstream branch-3.3 [RH git: 3ecc0a5b13]
     Commit list:
     2393305d96 odp-execute: Check IPv4 checksum offload flag in AVX.
     0aec0c2cc0 odp-execute: Set IPv6 traffic class in AVX implementation.
 
 
-* Fri Jun 21 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-32
+* Fri Jun 21 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-32
 - Merging upstream branch-3.3 [RH git: ecd756e0cf]
     Commit list:
     dd1aea7f8b ofp-prop: Fix unaligned 128 bit access.
 
 
-* Wed Jun 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-31
+* Wed Jun 19 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-31
 - Merging upstream branch-3.3 [RH git: 92e783ebee]
     Commit list:
     830fd48237 dpdk: Check other_config:dpdk-extra for '--lcores'.
 
 
-* Fri Jun 07 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.0-30
+* Fri Jun 07 2024 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.1-30
 - Merging upstream branch-3.3 [RH git: b79bfd3e3b]
     Commit list:
     8499e90274 Prepare for 3.3.2.
@@ -2330,7 +2336,7 @@ exit 0
     a6bdf7d310 Prepare for 3.3.1.
 
 
-* Wed Mar 13 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.3.0-1
+* Wed Mar 13 2024 Timothy Redaelli <tredaelli@redhat.com> - 3.3.-1-1
 - redhat: Imported Red Hat OVS 3.3 build files. [RH git: dfdea27000]
 
 
