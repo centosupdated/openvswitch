@@ -1989,7 +1989,7 @@ index 8596741aa1..6e3091b939 100644
  
      return af_inet_ifreq_ioctl(name, &ifr, SIOCSIFFLAGS, "SIOCSIFFLAGS");
 diff --git a/lib/netdev-dpdk.c b/lib/netdev-dpdk.c
-index 7cced0f226..e885e11928 100644
+index 7cced0f226..42ff470f33 100644
 --- a/lib/netdev-dpdk.c
 +++ b/lib/netdev-dpdk.c
 @@ -1353,14 +1353,12 @@ dpdk_eth_dev_init(struct netdev_dpdk *dev)
@@ -2009,6 +2009,33 @@ index 7cced0f226..e885e11928 100644
                    netdev_get_name(&dev->up));
          info.tx_offload_capa &= ~RTE_ETH_TX_OFFLOAD_OUTER_UDP_CKSUM;
          info.tx_offload_capa &= ~RTE_ETH_TX_OFFLOAD_VXLAN_TNL_TSO;
+@@ -2303,7 +2301,6 @@ netdev_dpdk_set_config(struct netdev *netdev, const struct smap *args,
+     const char *new_devargs;
+     const char *vf_mac;
+     int err = 0;
+-    int ret;
+ 
+     ovs_mutex_lock(&dpdk_mutex);
+     ovs_mutex_lock(&dev->mutex);
+@@ -2367,10 +2364,15 @@ netdev_dpdk_set_config(struct netdev *netdev, const struct smap *args,
+         goto out;
+     }
+ 
+-    ret = rte_eth_dev_info_get(dev->port_id, &info);
++    err = -rte_eth_dev_info_get(dev->port_id, &info);
++    if (err) {
++        VLOG_WARN_BUF(errp, "%s: Failed to get device info: %s" ,
++                      netdev_get_name(netdev), rte_strerror(err));
++        goto out;
++    }
+ 
+-    dpdk_process_queue_size(netdev, args, !ret ? &info : NULL, true);
+-    dpdk_process_queue_size(netdev, args, !ret ? &info : NULL, false);
++    dpdk_process_queue_size(netdev, args, &info, true);
++    dpdk_process_queue_size(netdev, args, &info, false);
+ 
+     vf_mac = smap_get(args, "dpdk-vf-mac");
+     if (vf_mac) {
 diff --git a/lib/netdev-linux.c b/lib/netdev-linux.c
 index 0cd0850a31..19bf62ecee 100644
 --- a/lib/netdev-linux.c
