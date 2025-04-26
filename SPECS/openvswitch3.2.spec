@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 126%{?dist}
+Release: 127%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -763,6 +763,16 @@ exit 0
 %endif
 
 %changelog
+* Fri Apr 25 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-127
+- Merging upstream branch-3.2 [RH git: 35aa97f1eb]
+    Commit list:
+    aa89d450e0 uuid: Fix a warning about zero byte truncation in the template.
+    07bb9bbf7d dpdk: Fix main lcore on systems with many cores. (FDP-1312)
+    443f7b233a ovs-vtep: Fix vlan binding.
+    f6b56de721 ipf: Maintain packet zone and direction. (FDP-1052)
+    541f12cb23 ipf: Don't send expired frags. (FDP-1052)
+
+
 * Thu Apr 03 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-126
 - Merging upstream branch-3.2 [RH git: a070e23540]
     Commit list:
