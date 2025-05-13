@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 21%{?dist}
+Release: 22%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -796,6 +796,13 @@ exit 0
 %endif
 
 %changelog
+* Tue May 13 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-22
+- Merging upstream branch-3.5 [RH git: 171106cacf]
+    Commit list:
+    544812b540 github: Add a permanent workaround for malformed /etc/hosts.
+    4b88bbb9ff tests: Run IPv6 ct fragmentation tests in different zones. (FDP-1339)
+
+
 * Sat May 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-21
 - Merging redhat subtree [RH git: 385ea6cc64]
     Commit list:
