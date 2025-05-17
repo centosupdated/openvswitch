@@ -1841,7 +1841,7 @@ index 0000000000..9a23d7f746
 +
 +#include_next <immintrin.h>
 diff --git a/ipsec/ovs-monitor-ipsec.in b/ipsec/ovs-monitor-ipsec.in
-index 7945162f9f..aa785ebb67 100755
+index 7945162f9f..6a455545b6 100755
 --- a/ipsec/ovs-monitor-ipsec.in
 +++ b/ipsec/ovs-monitor-ipsec.in
 @@ -20,6 +20,7 @@ import os
@@ -2008,7 +2008,7 @@ index 7945162f9f..aa785ebb67 100755
  
  
  class LibreSwanHelper(object):
-@@ -457,19 +495,35 @@ conn prevent_unencrypted_vxlan
+@@ -457,19 +495,34 @@ conn prevent_unencrypted_vxlan
      CERTKEY_PREFIX = "ovs_certkey_"
  
      def __init__(self, libreswan_root_prefix, args):
@@ -2041,12 +2041,11 @@ index 7945162f9f..aa785ebb67 100755
          self.IPSEC_D = "sql:" + libreswan_root_prefix + ipsec_d
          self.IPSEC_CTL = libreswan_root_prefix + ipsec_ctl
          self.conf_file = None
-+        self.conns_not_active = set()
-+        self.last_refresh = time.time()
++        self.conns_not_active = {"added": {}, "started": {}}
          self.secrets_file = None
          vlog.dbg("Using: " + self.IPSEC)
          vlog.dbg("Configuration file: " + self.IPSEC_CONF)
-@@ -491,7 +545,7 @@ conn prevent_unencrypted_vxlan
+@@ -491,7 +544,7 @@ conn prevent_unencrypted_vxlan
          f.close()
  
          vlog.info("Restarting LibreSwan")
@@ -2055,8 +2054,13 @@ index 7945162f9f..aa785ebb67 100755
  
      def config_init(self):
          self.conf_file = open(self.IPSEC_CONF, "w")
-@@ -577,116 +631,138 @@ conn prevent_unencrypted_vxlan
+@@ -575,118 +628,156 @@ conn prevent_unencrypted_vxlan
+             name = self.CERT_PREFIX + tunnel.conf["remote_name"]
+             self._nss_delete_cert(name)
  
++    def conn_should_reconcile(self, timestamp):
++        return time.time() >= timestamp + RECONCILIATION_INTERVAL
++
      def refresh(self, monitor):
          vlog.info("Refreshing LibreSwan configuration")
 -        subprocess.call([self.IPSEC, "auto", "--ctlsocket", self.IPSEC_CTL,
@@ -2117,12 +2121,18 @@ index 7945162f9f..aa785ebb67 100755
 +            active = set(active_conns.get(name, dict()).keys())
 +
 +            # Untrack connections that became active.
-+            self.conns_not_active.difference_update(active)
++            for conn in active:
++                self.conns_not_active["added"].pop(conn, None)
++                self.conns_not_active["started"].pop(conn, None)
++
 +            # Remove connections that didn't become active after --start
-+            # and another explicit --up.
-+            for conn in self.conns_not_active & loaded:
-+                self._delete_ipsec_connection(conn, "is defunct")
-+                loaded.remove(conn)
++            # or an explicit --up.
++            for conn in list(loaded):
++                started = self.conns_not_active["started"].get(conn, None)
++
++                if started and self.conn_should_reconcile(started):
++                    self._delete_ipsec_connection(conn, "is defunct")
++                    loaded.remove(conn)
 +
 +            # Remove all the loaded or active but not desired connections.
 +            for conn in loaded | active:
@@ -2165,10 +2175,11 @@ index 7945162f9f..aa785ebb67 100755
 +                # desired == loaded and desired >= loaded + active,
 +                # so loaded >= active
 +                for conn in loaded - active:
-+                    vlog.info("Bringing up ipsec connection %s" % conn)
-+                    # On failure to --up it will be removed from the set.
-+                    self.conns_not_active.add(conn)
-+                    self._start_ipsec_connection(conn, "up")
++                    added = self.conns_not_active["added"].get(conn, None)
++
++                    if added and self.conn_should_reconcile(added):
++                        vlog.info("Bringing up ipsec connection %s" % conn)
++                        self._start_ipsec_connection(conn, "up")
  
          # Update shunt policy if changed
          if monitor.conf_in_use["skb_mark"] != monitor.conf["skb_mark"]:
@@ -2223,10 +2234,16 @@ index 7945162f9f..aa785ebb67 100755
                              "--delete",
                              "--asynchronous", "prevent_unencrypted_vxlan"])
              monitor.conf_in_use["skb_mark"] = monitor.conf["skb_mark"]
-+        self.last_refresh = time.time()
-+        vlog.info("Refreshing is done.")
  
 -    def get_active_conns(self):
++        if monitor.tunnels and \
++           not self.conns_not_active["added"] and \
++           not self.conns_not_active["started"]:
++            vlog.info("Connections for all(%d) configured tunnels are Up."
++                      % len(monitor.tunnels))
++
++        vlog.info("Refreshing is done.")
++
 +    def get_conns_from_status(self, pattern):
          """This function parses output from 'ipsec status' command.
          It returns dictionary where <key> is interface name (as in OVSDB)
@@ -2258,7 +2275,7 @@ index 7945162f9f..aa785ebb67 100755
              if not m:
                  continue
  
-@@ -705,122 +781,131 @@ conn prevent_unencrypted_vxlan
+@@ -705,122 +796,160 @@ conn prevent_unencrypted_vxlan
  
          return conns
  
@@ -2303,31 +2320,51 @@ index 7945162f9f..aa785ebb67 100755
 +        return conns
 +
 +    def need_to_reconcile(self, monitor):
-+        if time.time() - self.last_refresh < RECONCILIATION_INTERVAL:
-+            return False
++        timestamps = (
++            timestamp for group in ("added", "started")
++            for timestamp in self.conns_not_active[group].values()
++        )
++        earliest = min(timestamps, default=None)
++
++        if earliest and self.conn_should_reconcile(earliest):
++            vlog.dbg("Need to check the state of the following connections: %s"
++                     % self.conns_not_active)
++            return True
 +
 +        conns_dict = self.get_active_conns()
 +        for ifname, tunnel in monitor.tunnels.items():
-+            if ifname not in conns_dict:
-+                vlog.info("Connection for port %s is not active, "
-+                          "need to reconcile" % ifname)
-+                return True
-+
-+            existing_conns = conns_dict.get(ifname)
++            existing_conns = set(conns_dict.get(ifname, dict()).keys())
 +            desired_conns = self.get_conn_names(monitor, ifname)
 +
-+            if set(existing_conns.keys()) != set(desired_conns):
++            for conn in existing_conns.symmetric_difference(desired_conns):
++                timestamp = None
++                for group in ("added", "started"):
++                    timestamp = self.conns_not_active[group].get(conn, None)
++                    if timestamp:
++                        break
++
++                # If connection is on one of the 'not_active' lists, it should
++                # not be reconciled, unless sufficient time have passed.
++                #
++                # If it's not on any of the lists, it means that one of the
++                # previously active connections somehow became non-active, and
++                # we need to reconcile.
++                if timestamp and not self.conn_should_reconcile(timestamp):
++                    continue
++
 +                vlog.info("Active connections for port %s %s do not match "
 +                          "desired %s, need to reconcile"
-+                          % (ifname, list(existing_conns.keys()),
-+                             desired_conns))
++                          % (ifname, list(existing_conns), desired_conns))
 +                return True
 +
 +        return False
 +
 +    def _delete_ipsec_connection(self, conn, reason):
 +        vlog.info("%s %s, removing" % (conn, reason))
-+        self.conns_not_active.discard(conn)
++
++        self.conns_not_active["added"].pop(conn, None)
++        self.conns_not_active["started"].pop(conn, None)
++
 +        run_command([self.IPSEC, "auto",
 +                     "--ctlsocket", self.IPSEC_CTL,
 +                     "--config", self.IPSEC_CONF,
@@ -2353,6 +2390,15 @@ index 7945162f9f..aa785ebb67 100755
 +            # We don't know in which state the connection was left on
 +            # failure.  Try to clean it up.
 +            self._delete_ipsec_connection(conn, "--%s failed" % action)
++        else:
++            # Update timestamps, make sure the connection is only tracked
++            # in one of the 'not_active' lists.
++            if action == "add":
++                self.conns_not_active["added"][conn] = time.time()
++                self.conns_not_active["started"].pop(conn, None)
++            else:
++                self.conns_not_active["added"].pop(conn, None)
++                self.conns_not_active["started"][conn] = time.time()
  
      def _nss_clear_database(self):
          """Remove all OVS IPsec related state from the NSS database"""
@@ -2487,7 +2533,7 @@ index 7945162f9f..aa785ebb67 100755
  
  
  class IPsecTunnel(object):
-@@ -1194,23 +1279,19 @@ class IPsecMonitor(object):
+@@ -1194,23 +1323,19 @@ class IPsecMonitor(object):
                  self.ike_helper.clear_tunnel_state(self.tunnels[name])
              del self.tunnels[name]
  
@@ -2521,7 +2567,7 @@ index 7945162f9f..aa785ebb67 100755
              return None
  
          return m.group(1)
-@@ -1311,6 +1392,10 @@ def main():
+@@ -1311,6 +1436,10 @@ def main():
      parser.add_argument("--ipsec-ctl", metavar="IPSEC-CTL",
                          help="Use DIR/IPSEC-CTL as location for "
                          " pluto ctl socket (libreswan only).")
@@ -2532,7 +2578,7 @@ index 7945162f9f..aa785ebb67 100755
  
      ovs.vlog.add_args(parser)
      ovs.daemon.add_args(parser)
-@@ -1320,11 +1405,13 @@ def main():
+@@ -1320,11 +1449,13 @@ def main():
  
      global monitor
      global xfrm
@@ -2546,7 +2592,7 @@ index 7945162f9f..aa785ebb67 100755
  
      remote = args.database
      schema_helper = ovs.db.idl.SchemaHelper()
-@@ -1371,6 +1458,7 @@ def main():
+@@ -1371,6 +1502,7 @@ def main():
          poller = ovs.poller.Poller()
          unixctl_server.wait(poller)
          idl.wait(poller)
@@ -11627,7 +11673,7 @@ index 0f58e85742..ebc6964a6b 100644
  
  dnl Clean up
 diff --git a/tests/system-ipsec.at b/tests/system-ipsec.at
-index 07f2b8fd0e..8e9c8d93ff 100644
+index 07f2b8fd0e..d7ef8e331b 100644
 --- a/tests/system-ipsec.at
 +++ b/tests/system-ipsec.at
 @@ -8,6 +8,18 @@ m4_define([IPSEC_SETUP_UNDERLAY],
@@ -11726,10 +11772,100 @@ index 07f2b8fd0e..8e9c8d93ff 100644
  3 packets transmitted, 3 received, 0% packet loss, time 0ms
  ])
  
-@@ -401,3 +419,302 @@ CHECK_ESP_TRAFFIC
+@@ -401,3 +419,396 @@ CHECK_ESP_TRAFFIC
  
  OVS_TRAFFIC_VSWITCHD_STOP()
  AT_CLEANUP
++
++AT_SETUP([IPsec -- Libreswan - reconciliation interval is respected - ipv4])
++AT_KEYWORDS([ipsec libreswan ipv4 geneve psk reconciliation])
++dnl Note: Geneve test may not work on older kernels due to CVE-2020-25645
++dnl https://bugzilla.redhat.com/show_bug.cgi?id=1883988
++
++CHECK_LIBRESWAN()
++OVS_TRAFFIC_VSWITCHD_START()
++IPSEC_SETUP_UNDERLAY()
++
++m4_define([PSK_OPTIONS], [options:remote_ip=$1 options:psk=swordfish])
++dnl Set up only the left host.
++IPSEC_ADD_NODE_LEFT([10.1.1.1], [10.1.1.254])
++IPSEC_ADD_TUNNEL_LEFT([geneve], PSK_OPTIONS([10.1.1.2]))
++dnl Wait for the monitor to find the new connection.
++OVS_WAIT_UNTIL([grep -q 'tun appeared' left/ovs-monitor-ipsec.log])
++
++dnl Add a few more tunels waiting for the monitor to find them too.
++m4_for([id], [1], 5, [1], [
++  OVS_VSCTL([left], add-port br-ipsec tun-id \
++                    -- set Interface tun-id type=geneve PSK_OPTIONS(10.1.2.id))
++  OVS_WAIT_UNTIL(grep -q 'tun-id appeared' left/ovs-monitor-ipsec.log)
++])
++dnl And now remove all the extra tunnels.
++m4_for([id], [1], 5, [1], [
++  OVS_VSCTL([left], del-port tun-id)
++  OVS_WAIT_UNTIL(grep -q 'tun-id disappeared' left/ovs-monitor-ipsec.log)
++])
++
++dnl Check that none of the connections were marked for reconciliation yet.
++dnl It should take at least 15 seconds for this to happen.
++AT_CHECK([grep -E 'half-loaded|defunct' left/ovs-monitor-ipsec.log], [1])
++AT_CHECK([grep 'Bringing up' left/ovs-monitor-ipsec.log], [1])
++dnl But we should eventually attempt to reconcile the original 'tun' tunnel.
++OVS_WAIT_UNTIL([grep -qE 'Bringing up ipsec connection tun-[[io]]' \
++                         left/ovs-monitor-ipsec.log])
++dnl Now add the right host and check that connection works properly.
++IPSEC_ADD_NODE_RIGHT([10.1.1.2], [10.1.1.254])
++IPSEC_ADD_TUNNEL_RIGHT([geneve], PSK_OPTIONS([10.1.1.1]))
++
++CHECK_ESP_TRAFFIC
++
++OVS_TRAFFIC_VSWITCHD_STOP()
++AT_CLEANUP
++
++AT_SETUP([IPsec -- Libreswan - reconciliation interval is respected - ipv6])
++AT_KEYWORDS([ipsec libreswan ipv6 geneve psk reconciliation])
++dnl Note: Geneve test may not work on older kernels due to CVE-2020-25645
++dnl https://bugzilla.redhat.com/show_bug.cgi?id=1883988
++
++CHECK_LIBRESWAN()
++OVS_TRAFFIC_VSWITCHD_START()
++IPSEC_SETUP_UNDERLAY()
++
++m4_define([PSK_OPTIONS], [options:remote_ip=$1 options:psk=swordfish])
++
++dnl Set up only the left host.
++IPSEC_ADD_NODE_LEFT([fd01::101], [fd01::254])
++IPSEC_ADD_TUNNEL_LEFT([geneve], PSK_OPTIONS([fd01::102]))
++dnl Wait for the monitor to find the new connection.
++OVS_WAIT_UNTIL([grep -q 'tun appeared' left/ovs-monitor-ipsec.log])
++
++dnl Add a few more tunels waiting for the monitor to find them too.
++m4_for([id], [1], 5, [1], [
++  OVS_VSCTL([left], add-port br-ipsec tun-id \
++                    -- set Interface tun-id type=geneve PSK_OPTIONS(fd02::id))
++  OVS_WAIT_UNTIL(grep -q 'tun-id appeared' left/ovs-monitor-ipsec.log)
++])
++dnl And now remove all the extra tunnels.
++m4_for([id], [1], 5, [1], [
++  OVS_VSCTL([left], del-port tun-id)
++  OVS_WAIT_UNTIL(grep -q 'tun-id disappeared' left/ovs-monitor-ipsec.log)
++])
++
++dnl Check that none of the connections were marked for reconciliation yet.
++dnl It should take at least 15 seconds for this to happen.
++AT_CHECK([grep -E 'half-loaded|defunct' left/ovs-monitor-ipsec.log], [1])
++AT_CHECK([grep 'Bringing up' left/ovs-monitor-ipsec.log], [1])
++dnl But we should eventually attempt to reconcile the original 'tun' tunnel.
++OVS_WAIT_UNTIL([grep -qE 'Bringing up ipsec connection tun-[[io]]' \
++                         left/ovs-monitor-ipsec.log])
++
++dnl Now add the right host and check that connection works properly.
++IPSEC_ADD_NODE_RIGHT([fd01::102], [fd01::254])
++IPSEC_ADD_TUNNEL_RIGHT([geneve], PSK_OPTIONS([fd01::101]))
++
++CHECK_ESP_TRAFFIC
++
++OVS_TRAFFIC_VSWITCHD_STOP()
++AT_CLEANUP
 +
 +AT_SETUP([IPsec -- Libreswan - established conns survive new additions - ipv4])
 +AT_KEYWORDS([ipsec libreswan ipv4 geneve psk persistence])
@@ -11948,6 +12084,10 @@ index 07f2b8fd0e..8e9c8d93ff 100644
 +    auto=
 +fi
 +
++dnl Wait for the monitor to be done with all the connections.
++OVS_WAIT_UNTIL([grep -q 'all(19) configured tunnels are Up' \
++                    $ovs_base/node-1/ovs-monitor-ipsec.log])
++
 +dnl Remove connections for two tunnels.  One fully and one partially.
 +AT_CHECK([ipsec $auto --ctlsocket $ovs_base/node-1/pluto.ctl \
 +                      --config $ovs_base/node-1/ipsec.conf \
@@ -11960,7 +12100,7 @@ index 07f2b8fd0e..8e9c8d93ff 100644
 +                      --delete tun-2-out-1], [0], [stdout])
 +
 +dnl Wait for the monitor to notice the missing connections.
-+OVS_WAIT_UNTIL([grep -q 'tun-2.*need to reconcile' \
++OVS_WAIT_UNTIL([grep -qE 'tun-[[25]] .*need to reconcile' \
 +                    $ovs_base/node-1/ovs-monitor-ipsec.log])
 +
 +dnl Wait for all the connections to be loaded back.
