@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.2
-Release: 71%{?dist}
+Release: 72%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -795,6 +795,18 @@ exit 0
 %endif
 
 %changelog
+* Thu May 22 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.2-72
+- Merging upstream branch-3.4 [RH git: 63c25e16c9]
+    Commit list:
+    09426beb4d netdev-linux: Fix offloads for IPv6 UDP packets.
+    6a0b6e8e14 netdev-native-tnl: Do not validate already checked checksum.
+    29c05c1216 conntrack: Fix embedded checksums in ICMP errors.
+    cfacac5bc8 conntrack: Do not validate already checked checksum.
+    d5fbc11ce9 ipf: Consider checksum only for fragmented packets.
+    33be31f38e dpif-netdev: Enhance checksum coverage.
+    63e4c3aca1 flow: Fix bad IP checksum flag.
+
+
 * Wed May 21 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.2-71
 - Merging redhat subtree [RH git: d38dc0792a]
     Commit list:
