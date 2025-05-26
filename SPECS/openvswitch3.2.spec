@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 131%{?dist}
+Release: 132%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -763,6 +763,15 @@ exit 0
 %endif
 
 %changelog
+* Mon May 26 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-132
+- Merging upstream branch-3.2 [RH git: aa8023f1e1]
+    Commit list:
+    7b3992afa6 tests: classifier: Add a stress test for prefixes reconfiguration.
+    7a8b0acfc0 classifier: Fix race for prefix tree configuration. ()
+    04aa64f840 tests: classifier: Fix the rule number check during trie verification.
+    af4baab08e classifier: Store n_indices between usage.
+
+
 * Fri May 16 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-131
 - Merging upstream branch-3.2 [RH git: 48b4fb21f9]
     Commit list:
