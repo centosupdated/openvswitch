@@ -85,7 +85,7 @@ index d8a9722809..9f0fbfe40d 100644
      matrix:
        COMPILER: gcc
 diff --git a/.github/workflows/build-and-test.yml b/.github/workflows/build-and-test.yml
-index fc75581486..a6be1a32b2 100644
+index fc75581486..c181c38399 100644
 --- a/.github/workflows/build-and-test.yml
 +++ b/.github/workflows/build-and-test.yml
 @@ -2,17 +2,23 @@ name: Build and Test
@@ -107,7 +107,7 @@ index fc75581486..a6be1a32b2 100644
 -      DPDK_GIT: https://dpdk.org/git/dpdk
 -      DPDK_VER: 23.11
 +      DPDK_GIT: https://dpdk.org/git/dpdk-stable
-+      DPDK_VER: 23.11.3
++      DPDK_VER: 23.11.4
      name: dpdk gcc
      outputs:
        dpdk_key: ${{ steps.gen_dpdk_key.outputs.key }}
@@ -465,7 +465,7 @@ index 085ca2cd67..774eafdb76 100644
  # -- Options for manual page output ---------------------------------------
  
 diff --git a/Documentation/faq/releases.rst b/Documentation/faq/releases.rst
-index 49b987b610..027b281623 100644
+index 49b987b610..4ccb962f04 100644
 --- a/Documentation/faq/releases.rst
 +++ b/Documentation/faq/releases.rst
 @@ -216,11 +216,11 @@ Q: What DPDK version does each Open vSwitch release work with?
@@ -481,12 +481,12 @@ index 49b987b610..027b281623 100644
 +    3.0.x        21.11.9
 +    3.1.x        22.11.7
 +    3.2.x        22.11.7
-+    3.3.x        23.11.3
++    3.3.x        23.11.4
      ============ ========
  
  Q: Are all the DPDK releases that OVS versions work with maintained?
 diff --git a/Documentation/intro/install/dpdk.rst b/Documentation/intro/install/dpdk.rst
-index ad9bdf22c0..033c507b10 100644
+index ad9bdf22c0..6aa7e70a3e 100644
 --- a/Documentation/intro/install/dpdk.rst
 +++ b/Documentation/intro/install/dpdk.rst
 @@ -42,7 +42,7 @@ Build requirements
@@ -494,7 +494,7 @@ index ad9bdf22c0..033c507b10 100644
  vSwitch with DPDK will require the following:
  
 -- DPDK 23.11
-+- DPDK 23.11.3
++- DPDK 23.11.4
  
  - A `DPDK supported NIC`_
  
@@ -505,9 +505,9 @@ index ad9bdf22c0..033c507b10 100644
 -       $ wget https://fast.dpdk.org/rel/dpdk-23.11.tar.xz
 -       $ tar xf dpdk-23.11.tar.xz
 -       $ export DPDK_DIR=/usr/src/dpdk-23.11
-+       $ wget https://fast.dpdk.org/rel/dpdk-23.11.3.tar.xz
-+       $ tar xf dpdk-23.11.3.tar.xz
-+       $ export DPDK_DIR=/usr/src/dpdk-stable-23.11.3
++       $ wget https://fast.dpdk.org/rel/dpdk-23.11.4.tar.xz
++       $ tar xf dpdk-23.11.4.tar.xz
++       $ export DPDK_DIR=/usr/src/dpdk-stable-23.11.4
         $ cd $DPDK_DIR
  
  #. Configure and install DPDK using Meson
@@ -872,12 +872,14 @@ index 94f488d183..44cf13d447 100644
  	  touch $@
  endif
 diff --git a/NEWS b/NEWS
-index 8888fb3ec5..352f1a24a4 100644
+index 8888fb3ec5..aeb9eb12a1 100644
 --- a/NEWS
 +++ b/NEWS
-@@ -1,3 +1,38 @@
+@@ -1,3 +1,40 @@
 +v3.3.5 - xx xxx xxxx
 +--------------------
++   - DPDK:
++     * OVS validated with DPDK 23.11.4.
 +
 +v3.3.4 - 27 Feb 2025
 +--------------------
@@ -3943,7 +3945,7 @@ index 8596741aa1..6e3091b939 100644
  
      return af_inet_ifreq_ioctl(name, &ifr, SIOCSIFFLAGS, "SIOCSIFFLAGS");
 diff --git a/lib/netdev-dpdk.c b/lib/netdev-dpdk.c
-index 45f61930d4..489a85f224 100644
+index 45f61930d4..a3496ef19e 100644
 --- a/lib/netdev-dpdk.c
 +++ b/lib/netdev-dpdk.c
 @@ -464,9 +464,8 @@ struct netdev_dpdk {
@@ -4160,14 +4162,14 @@ index 45f61930d4..489a85f224 100644
 -            return false;
 -        }
 +    ovs_assert(l4);
++
++    mbuf->l2_len = (char *) l3 - (char *) l2;
++    mbuf->l3_len = (char *) l4 - (char *) l3;
  
 -        if (mbuf->ol_flags & (RTE_MBUF_F_TX_TUNNEL_GENEVE |
 -            RTE_MBUF_F_TX_TUNNEL_VXLAN)) {
 -            mbuf->tso_segsz = dev->mtu - mbuf->l2_len - mbuf->l3_len -
 -                              mbuf->l4_len - mbuf->outer_l3_len;
-+    mbuf->l2_len = (char *) l3 - (char *) l2;
-+    mbuf->l3_len = (char *) l4 - (char *) l3;
-+
 +    if (mbuf->ol_flags & RTE_MBUF_F_TX_TCP_SEG) {
 +        struct tcp_header *th = l4;
 +        uint16_t link_tso_segsz;
@@ -4263,7 +4265,25 @@ index 45f61930d4..489a85f224 100644
      }
  
      while (nb_tx != nb_tx_prep) {
-@@ -4523,10 +4624,11 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
+@@ -3627,15 +3728,12 @@ netdev_dpdk_vhost_get_custom_stats(const struct netdev *netdev,
+         stat_offset += vhost_txq_stats_count;
+     }
+ 
+-    free(vhost_stats_names);
+-    vhost_stats_names = NULL;
+-    free(vhost_stats);
+-    vhost_stats = NULL;
+-
+ out:
+     ovs_mutex_unlock(&dev->mutex);
+ 
+     custom_stats->size = stat_offset;
++    free(vhost_stats_names);
++    free(vhost_stats);
+ 
+     return 0;
+ }
+@@ -4523,10 +4621,11 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
                               int argc, const char *argv[],
                               void *aux OVS_UNUSED)
  {
@@ -4278,7 +4298,7 @@ index 45f61930d4..489a85f224 100644
  
      if (argc == 2) {
          netdev = netdev_from_name(argv[1]);
-@@ -4550,10 +4652,14 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
+@@ -4550,10 +4649,14 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
          ovs_mutex_lock(&dev->mutex);
          ovs_mutex_lock(&dpdk_mp_mutex);
  
@@ -4297,7 +4317,7 @@ index 45f61930d4..489a85f224 100644
  
          ovs_mutex_unlock(&dpdk_mp_mutex);
          ovs_mutex_unlock(&dev->mutex);
-@@ -4565,7 +4671,11 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
+@@ -4565,7 +4668,11 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
  
      fclose(stream);
  
@@ -4310,7 +4330,7 @@ index 45f61930d4..489a85f224 100644
  out:
      free(response);
      netdev_close(netdev);
-@@ -5965,6 +6075,7 @@ static int
+@@ -5965,6 +6072,7 @@ static int
  netdev_dpdk_reconfigure(struct netdev *netdev)
  {
      struct netdev_dpdk *dev = netdev_dpdk_cast(netdev);
@@ -4318,7 +4338,7 @@ index 45f61930d4..489a85f224 100644
      bool try_rx_steer;
      int err = 0;
  
-@@ -5976,6 +6087,9 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
+@@ -5976,6 +6084,9 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
          dev->requested_n_rxq += 1;
      }
  
@@ -4328,7 +4348,7 @@ index 45f61930d4..489a85f224 100644
      if (netdev->n_txq == dev->requested_n_txq
          && netdev->n_rxq == dev->requested_n_rxq
          && dev->rx_steer_flags == dev->requested_rx_steer_flags
-@@ -5985,7 +6099,7 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
+@@ -5985,7 +6096,7 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
          && dev->txq_size == dev->requested_txq_size
          && eth_addr_equals(dev->hwaddr, dev->requested_hwaddr)
          && dev->socket_id == dev->requested_socket_id
@@ -4337,7 +4357,7 @@ index 45f61930d4..489a85f224 100644
          /* Reconfiguration is unnecessary */
  
          goto out;
-@@ -5994,10 +6108,14 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
+@@ -5994,10 +6105,14 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
  retry:
      dpdk_rx_steer_unconfigure(dev);
  
