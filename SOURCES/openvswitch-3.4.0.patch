@@ -62,7 +62,7 @@ index d73154a971..9f0fbfe40d 100644
      matrix:
        COMPILER: gcc
 diff --git a/.github/workflows/build-and-test.yml b/.github/workflows/build-and-test.yml
-index 9d3a13ca1c..4419f0d393 100644
+index 9d3a13ca1c..0b7dc45db8 100644
 --- a/.github/workflows/build-and-test.yml
 +++ b/.github/workflows/build-and-test.yml
 @@ -7,15 +7,18 @@ env:
@@ -78,7 +78,7 @@ index 9d3a13ca1c..4419f0d393 100644
        CC: gcc
        DPDK_GIT: https://dpdk.org/git/dpdk-stable
 -      DPDK_VER: 23.11.1
-+      DPDK_VER: 23.11.3
++      DPDK_VER: 23.11.4
      name: dpdk gcc
      outputs:
        dpdk_key: ${{ steps.gen_dpdk_key.outputs.key }}
@@ -373,7 +373,7 @@ index 9d3a13ca1c..4419f0d393 100644
  
      strategy:
 diff --git a/Documentation/faq/releases.rst b/Documentation/faq/releases.rst
-index 7c32d7acfc..70f5b1b13a 100644
+index 7c32d7acfc..a78ed5aed6 100644
 --- a/Documentation/faq/releases.rst
 +++ b/Documentation/faq/releases.rst
 @@ -216,12 +216,12 @@ Q: What DPDK version does each Open vSwitch release work with?
@@ -390,13 +390,13 @@ index 7c32d7acfc..70f5b1b13a 100644
 +    3.0.x        21.11.9
 +    3.1.x        22.11.7
 +    3.2.x        22.11.7
-+    3.3.x        23.11.3
-+    3.4.x        23.11.3
++    3.3.x        23.11.4
++    3.4.x        23.11.4
      ============ ========
  
  Q: Are all the DPDK releases that OVS versions work with maintained?
 diff --git a/Documentation/intro/install/dpdk.rst b/Documentation/intro/install/dpdk.rst
-index 63a978f0e8..f98f3265d4 100644
+index 63a978f0e8..13c7b2be70 100644
 --- a/Documentation/intro/install/dpdk.rst
 +++ b/Documentation/intro/install/dpdk.rst
 @@ -42,7 +42,7 @@ Build requirements
@@ -404,7 +404,7 @@ index 63a978f0e8..f98f3265d4 100644
  vSwitch with DPDK will require the following:
  
 -- DPDK 23.11.1
-+- DPDK 23.11.3
++- DPDK 23.11.4
  
  - A `DPDK supported NIC`_
  
@@ -415,9 +415,9 @@ index 63a978f0e8..f98f3265d4 100644
 -       $ wget https://fast.dpdk.org/rel/dpdk-23.11.1.tar.xz
 -       $ tar xf dpdk-23.11.1.tar.xz
 -       $ export DPDK_DIR=/usr/src/dpdk-stable-23.11.1
-+       $ wget https://fast.dpdk.org/rel/dpdk-23.11.3.tar.xz
-+       $ tar xf dpdk-23.11.3.tar.xz
-+       $ export DPDK_DIR=/usr/src/dpdk-stable-23.11.3
++       $ wget https://fast.dpdk.org/rel/dpdk-23.11.4.tar.xz
++       $ tar xf dpdk-23.11.4.tar.xz
++       $ export DPDK_DIR=/usr/src/dpdk-stable-23.11.4
         $ cd $DPDK_DIR
  
  #. Configure and install DPDK using Meson
@@ -704,12 +704,14 @@ index dc5c34a6ae..02d1a04a75 100644
  	$(FLAKE8_WERROR)$(AM_V_GEN) \
  	  src='$^' && \
 diff --git a/NEWS b/NEWS
-index 944c95a8d7..a2d4ee9be0 100644
+index 944c95a8d7..be13cd1c9d 100644
 --- a/NEWS
 +++ b/NEWS
-@@ -1,3 +1,26 @@
+@@ -1,3 +1,28 @@
 +v3.4.3 - xx xxx xxxx
 +--------------------
++   - DPDK:
++     * OVS validated with DPDK 23.11.4.
 +
 +v3.4.2 - 27 Feb 2025
 +--------------------
@@ -3004,7 +3006,7 @@ index 8596741aa1..6e3091b939 100644
  
      return af_inet_ifreq_ioctl(name, &ifr, SIOCSIFFLAGS, "SIOCSIFFLAGS");
 diff --git a/lib/netdev-dpdk.c b/lib/netdev-dpdk.c
-index 7cced0f226..42ff470f33 100644
+index 7cced0f226..22e51c7b4c 100644
 --- a/lib/netdev-dpdk.c
 +++ b/lib/netdev-dpdk.c
 @@ -1353,14 +1353,12 @@ dpdk_eth_dev_init(struct netdev_dpdk *dev)
@@ -3051,6 +3053,24 @@ index 7cced0f226..42ff470f33 100644
  
      vf_mac = smap_get(args, "dpdk-vf-mac");
      if (vf_mac) {
+@@ -3741,15 +3743,12 @@ netdev_dpdk_vhost_get_custom_stats(const struct netdev *netdev,
+         stat_offset += vhost_txq_stats_count;
+     }
+ 
+-    free(vhost_stats_names);
+-    vhost_stats_names = NULL;
+-    free(vhost_stats);
+-    vhost_stats = NULL;
+-
+ out:
+     ovs_mutex_unlock(&dev->mutex);
+ 
+     custom_stats->size = stat_offset;
++    free(vhost_stats_names);
++    free(vhost_stats);
+ 
+     return 0;
+ }
 diff --git a/lib/netdev-dummy.c b/lib/netdev-dummy.c
 index e8bbf8d514..a54083ccd2 100644
 --- a/lib/netdev-dummy.c
