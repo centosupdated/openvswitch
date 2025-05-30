@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.0
-Release: 19%{?dist}
+Release: 20%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -796,6 +796,24 @@ exit 0
 %endif
 
 %changelog
+* Fri May 30 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-20
+- Merging upstream branch-3.5 [RH git: 82039c7b6c]
+    Commit list:
+    658a4ad20b dpdk: Use DPDK 24.11.2 release for OVS 3.5.
+    b2a276b738 netdev-dpdk: Fix possible memory leak in vhost stats.
+    5cfcef1a26 tests: classifier: Add a stress test for prefixes reconfiguration.
+    f2ae1aedab classifier: Fix race for prefix tree configuration. ()
+    892d5256d3 tests: classifier: Fix the rule number check during trie verification.
+    3e8324dbbe netdev-linux: Fix offloads for IPv6 UDP packets.
+    16bf59565b netdev-native-tnl: Do not validate already checked checksum.
+    00b477d170 conntrack: Fix embedded checksums in ICMP errors.
+    b5bcafd76e conntrack: Do not validate already checked checksum.
+    65f14c016a ipf: Consider checksum only for fragmented packets.
+    78ad02c3c5 dpif-netdev: Enhance checksum coverage.
+    a0bf478e0a flow: Fix bad IP checksum flag.
+    5e0d462d32 ipsec: libreswan: Fix premature reconciliation of just added tunnels. (FDP-1364)
+
+
 * Wed May 21 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.0-19
 - Merging redhat subtree [RH git: 75d321584e]
     Commit list:
