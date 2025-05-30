@@ -19,9 +19,18 @@ index 5f8a1db6af..51e5a7e7dd 100755
  # Installing wheel separately because it may be needed to build some
  # of the packages during dependency backtracking and pip >= 22.0 will
 diff --git a/.github/workflows/build-and-test.yml b/.github/workflows/build-and-test.yml
-index d90b9273a6..aa429c67bc 100644
+index d90b9273a6..a7329b9487 100644
 --- a/.github/workflows/build-and-test.yml
 +++ b/.github/workflows/build-and-test.yml
+@@ -14,7 +14,7 @@ jobs:
+       dependencies: gcc libnuma-dev libxdp-dev ninja-build pkgconf
+       CC: gcc
+       DPDK_GIT: https://dpdk.org/git/dpdk-stable
+-      DPDK_VER: 24.11.1
++      DPDK_VER: 24.11.2
+     name: dpdk gcc
+     outputs:
+       dpdk_key: ${{ steps.gen_dpdk_key.outputs.key }}
 @@ -279,6 +279,20 @@ jobs:
        with:
          python-version: ${{ env.python_default }}
@@ -57,6 +66,49 @@ index d90b9273a6..aa429c67bc 100644
      - name: prepare
        run:  ./.ci/linux-prepare.sh
  
+diff --git a/Documentation/faq/releases.rst b/Documentation/faq/releases.rst
+index 1368f52b84..8b5021a107 100644
+--- a/Documentation/faq/releases.rst
++++ b/Documentation/faq/releases.rst
+@@ -220,9 +220,9 @@ Q: What DPDK version does each Open vSwitch release work with?
+     3.0.x        21.11.9
+     3.1.x        22.11.7
+     3.2.x        22.11.7
+-    3.3.x        23.11.3
+-    3.4.x        23.11.3
+-    3.5.x        24.11.1
++    3.3.x        23.11.4
++    3.4.x        23.11.4
++    3.5.x        24.11.2
+     ============ ========
+ 
+ Q: Are all the DPDK releases that OVS versions work with maintained?
+diff --git a/Documentation/intro/install/dpdk.rst b/Documentation/intro/install/dpdk.rst
+index 091c552be5..6cff4d81e0 100644
+--- a/Documentation/intro/install/dpdk.rst
++++ b/Documentation/intro/install/dpdk.rst
+@@ -42,7 +42,7 @@ Build requirements
+ In addition to the requirements described in :doc:`general`, building Open
+ vSwitch with DPDK will require the following:
+ 
+-- DPDK 24.11.1
++- DPDK 24.11.2
+ 
+ - A `DPDK supported NIC`_
+ 
+@@ -73,9 +73,9 @@ Install DPDK
+ #. Download the `DPDK sources`_, extract the file and set ``DPDK_DIR``::
+ 
+        $ cd /usr/src/
+-       $ wget https://fast.dpdk.org/rel/dpdk-24.11.1.tar.xz
+-       $ tar xf dpdk-24.11.1.tar.xz
+-       $ export DPDK_DIR=/usr/src/dpdk-stable-24.11.1
++       $ wget https://fast.dpdk.org/rel/dpdk-24.11.2.tar.xz
++       $ tar xf dpdk-24.11.2.tar.xz
++       $ export DPDK_DIR=/usr/src/dpdk-stable-24.11.2
+        $ cd $DPDK_DIR
+ 
+ #. Configure and install DPDK using Meson
 diff --git a/Documentation/topics/design.rst b/Documentation/topics/design.rst
 index 656d60673e..f08107c02e 100644
 --- a/Documentation/topics/design.rst
@@ -122,12 +174,14 @@ index a61a1cadfb..cdcc4e9bdb 100644
  	$(FLAKE8_WERROR)$(AM_V_GEN) \
  	  src='$^' && \
 diff --git a/NEWS b/NEWS
-index 2e5356c5cd..c670cf8f35 100644
+index 2e5356c5cd..e855c88e90 100644
 --- a/NEWS
 +++ b/NEWS
-@@ -1,3 +1,6 @@
+@@ -1,3 +1,8 @@
 +v3.5.1 - xx xxx xxxx
 +--------------------
++   - DPDK:
++     * OVS validated with DPDK 24.11.2.
 +
  v3.5.0 - 17 Feb 2025
  --------------------
@@ -1265,7 +1319,7 @@ index 6ac91b2708..7324a1704a 100644
  int ipf_set_enabled(struct ipf *ipf, bool v6, bool enable);
  int ipf_set_min_frag(struct ipf *ipf, bool v6, uint32_t value);
 diff --git a/lib/netdev-dpdk.c b/lib/netdev-dpdk.c
-index 549887b313..e2708a8a57 100644
+index 549887b313..c191bfed38 100644
 --- a/lib/netdev-dpdk.c
 +++ b/lib/netdev-dpdk.c
 @@ -2332,7 +2332,6 @@ netdev_dpdk_set_config(struct netdev *netdev, const struct smap *args,
@@ -1295,6 +1349,24 @@ index 549887b313..e2708a8a57 100644
  
      vf_mac = smap_get(args, "dpdk-vf-mac");
      if (vf_mac) {
+@@ -3781,15 +3785,12 @@ netdev_dpdk_vhost_get_custom_stats(const struct netdev *netdev,
+         stat_offset += vhost_txq_stats_count;
+     }
+ 
+-    free(vhost_stats_names);
+-    vhost_stats_names = NULL;
+-    free(vhost_stats);
+-    vhost_stats = NULL;
+-
+ out:
+     ovs_mutex_unlock(&dev->mutex);
+ 
+     custom_stats->size = stat_offset;
++    free(vhost_stats_names);
++    free(vhost_stats);
+ 
+     return 0;
+ }
 diff --git a/lib/netdev-dummy.c b/lib/netdev-dummy.c
 index e8bbf8d514..a54083ccd2 100644
 --- a/lib/netdev-dummy.c
