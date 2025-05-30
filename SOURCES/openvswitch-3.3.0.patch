@@ -85,7 +85,7 @@ index d8a9722809..9f0fbfe40d 100644
      matrix:
        COMPILER: gcc
 diff --git a/.github/workflows/build-and-test.yml b/.github/workflows/build-and-test.yml
-index fc75581486..a6be1a32b2 100644
+index fc75581486..c181c38399 100644
 --- a/.github/workflows/build-and-test.yml
 +++ b/.github/workflows/build-and-test.yml
 @@ -2,17 +2,23 @@ name: Build and Test
@@ -107,7 +107,7 @@ index fc75581486..a6be1a32b2 100644
 -      DPDK_GIT: https://dpdk.org/git/dpdk
 -      DPDK_VER: 23.11
 +      DPDK_GIT: https://dpdk.org/git/dpdk-stable
-+      DPDK_VER: 23.11.3
++      DPDK_VER: 23.11.4
      name: dpdk gcc
      outputs:
        dpdk_key: ${{ steps.gen_dpdk_key.outputs.key }}
@@ -465,7 +465,7 @@ index 085ca2cd67..774eafdb76 100644
  # -- Options for manual page output ---------------------------------------
  
 diff --git a/Documentation/faq/releases.rst b/Documentation/faq/releases.rst
-index 49b987b610..027b281623 100644
+index 49b987b610..4ccb962f04 100644
 --- a/Documentation/faq/releases.rst
 +++ b/Documentation/faq/releases.rst
 @@ -216,11 +216,11 @@ Q: What DPDK version does each Open vSwitch release work with?
@@ -481,12 +481,12 @@ index 49b987b610..027b281623 100644
 +    3.0.x        21.11.9
 +    3.1.x        22.11.7
 +    3.2.x        22.11.7
-+    3.3.x        23.11.3
++    3.3.x        23.11.4
      ============ ========
  
  Q: Are all the DPDK releases that OVS versions work with maintained?
 diff --git a/Documentation/intro/install/dpdk.rst b/Documentation/intro/install/dpdk.rst
-index ad9bdf22c0..033c507b10 100644
+index ad9bdf22c0..6aa7e70a3e 100644
 --- a/Documentation/intro/install/dpdk.rst
 +++ b/Documentation/intro/install/dpdk.rst
 @@ -42,7 +42,7 @@ Build requirements
@@ -494,7 +494,7 @@ index ad9bdf22c0..033c507b10 100644
  vSwitch with DPDK will require the following:
  
 -- DPDK 23.11
-+- DPDK 23.11.3
++- DPDK 23.11.4
  
  - A `DPDK supported NIC`_
  
@@ -505,9 +505,9 @@ index ad9bdf22c0..033c507b10 100644
 -       $ wget https://fast.dpdk.org/rel/dpdk-23.11.tar.xz
 -       $ tar xf dpdk-23.11.tar.xz
 -       $ export DPDK_DIR=/usr/src/dpdk-23.11
-+       $ wget https://fast.dpdk.org/rel/dpdk-23.11.3.tar.xz
-+       $ tar xf dpdk-23.11.3.tar.xz
-+       $ export DPDK_DIR=/usr/src/dpdk-stable-23.11.3
++       $ wget https://fast.dpdk.org/rel/dpdk-23.11.4.tar.xz
++       $ tar xf dpdk-23.11.4.tar.xz
++       $ export DPDK_DIR=/usr/src/dpdk-stable-23.11.4
         $ cd $DPDK_DIR
  
  #. Configure and install DPDK using Meson
@@ -872,12 +872,14 @@ index 94f488d183..44cf13d447 100644
  	  touch $@
  endif
 diff --git a/NEWS b/NEWS
-index 8888fb3ec5..352f1a24a4 100644
+index 8888fb3ec5..aeb9eb12a1 100644
 --- a/NEWS
 +++ b/NEWS
-@@ -1,3 +1,38 @@
+@@ -1,3 +1,40 @@
 +v3.3.5 - xx xxx xxxx
 +--------------------
++   - DPDK:
++     * OVS validated with DPDK 23.11.4.
 +
 +v3.3.4 - 27 Feb 2025
 +--------------------
@@ -1226,7 +1228,7 @@ index 0000000000..9a23d7f746
 +
 +#include_next <immintrin.h>
 diff --git a/ipsec/ovs-monitor-ipsec.in b/ipsec/ovs-monitor-ipsec.in
-index 7945162f9f..b6ba5f6657 100755
+index 7945162f9f..b14a0ed8e6 100755
 --- a/ipsec/ovs-monitor-ipsec.in
 +++ b/ipsec/ovs-monitor-ipsec.in
 @@ -20,6 +20,7 @@ import os
@@ -1393,7 +1395,7 @@ index 7945162f9f..b6ba5f6657 100755
  
  
  class LibreSwanHelper(object):
-@@ -457,19 +495,41 @@ conn prevent_unencrypted_vxlan
+@@ -457,19 +495,40 @@ conn prevent_unencrypted_vxlan
      CERTKEY_PREFIX = "ovs_certkey_"
  
      def __init__(self, libreswan_root_prefix, args):
@@ -1432,12 +1434,11 @@ index 7945162f9f..b6ba5f6657 100755
          self.IPSEC_D = "sql:" + libreswan_root_prefix + ipsec_d
          self.IPSEC_CTL = libreswan_root_prefix + ipsec_ctl
          self.conf_file = None
-+        self.conns_not_active = set()
-+        self.last_refresh = time.time()
++        self.conns_not_active = {"added": {}, "started": {}}
          self.secrets_file = None
          vlog.dbg("Using: " + self.IPSEC)
          vlog.dbg("Configuration file: " + self.IPSEC_CONF)
-@@ -491,7 +551,7 @@ conn prevent_unencrypted_vxlan
+@@ -491,7 +550,7 @@ conn prevent_unencrypted_vxlan
          f.close()
  
          vlog.info("Restarting LibreSwan")
@@ -1446,8 +1447,13 @@ index 7945162f9f..b6ba5f6657 100755
  
      def config_init(self):
          self.conf_file = open(self.IPSEC_CONF, "w")
-@@ -577,116 +637,139 @@ conn prevent_unencrypted_vxlan
+@@ -575,118 +634,157 @@ conn prevent_unencrypted_vxlan
+             name = self.CERT_PREFIX + tunnel.conf["remote_name"]
+             self._nss_delete_cert(name)
  
++    def conn_should_reconcile(self, timestamp):
++        return time.time() >= timestamp + RECONCILIATION_INTERVAL
++
      def refresh(self, monitor):
          vlog.info("Refreshing LibreSwan configuration")
 -        subprocess.call([self.IPSEC, "auto", "--ctlsocket", self.IPSEC_CTL,
@@ -1509,12 +1515,18 @@ index 7945162f9f..b6ba5f6657 100755
 +            active = set(active_conns.get(name, dict()).keys())
 +
 +            # Untrack connections that became active.
-+            self.conns_not_active.difference_update(active)
++            for conn in active:
++                self.conns_not_active["added"].pop(conn, None)
++                self.conns_not_active["started"].pop(conn, None)
++
 +            # Remove connections that didn't become active after --start
-+            # and another explicit --up.
-+            for conn in self.conns_not_active & loaded:
-+                self._delete_ipsec_connection(conn, "is defunct")
-+                loaded.remove(conn)
++            # or an explicit --up.
++            for conn in list(loaded):
++                started = self.conns_not_active["started"].get(conn, None)
++
++                if started and self.conn_should_reconcile(started):
++                    self._delete_ipsec_connection(conn, "is defunct")
++                    loaded.remove(conn)
 +
 +            # Remove all the loaded or active but not desired connections.
 +            for conn in loaded | active:
@@ -1557,10 +1569,11 @@ index 7945162f9f..b6ba5f6657 100755
 +                # desired == loaded and desired >= loaded + active,
 +                # so loaded >= active
 +                for conn in loaded - active:
-+                    vlog.info("Bringing up ipsec connection %s" % conn)
-+                    # On failure to --up it will be removed from the set.
-+                    self.conns_not_active.add(conn)
-+                    self._start_ipsec_connection(conn, "up")
++                    added = self.conns_not_active["added"].get(conn, None)
++
++                    if added and self.conn_should_reconcile(added):
++                        vlog.info("Bringing up ipsec connection %s" % conn)
++                        self._start_ipsec_connection(conn, "up")
  
          # Update shunt policy if changed
          if monitor.conf_in_use["skb_mark"] != monitor.conf["skb_mark"]:
@@ -1623,10 +1636,16 @@ index 7945162f9f..b6ba5f6657 100755
                              "--delete",
                              "--asynchronous", "prevent_unencrypted_vxlan"])
              monitor.conf_in_use["skb_mark"] = monitor.conf["skb_mark"]
-+        self.last_refresh = time.time()
-+        vlog.info("Refreshing is done.")
  
 -    def get_active_conns(self):
++        if monitor.tunnels and \
++           not self.conns_not_active["added"] and \
++           not self.conns_not_active["started"]:
++            vlog.info("Connections for all(%d) configured tunnels are Up."
++                      % len(monitor.tunnels))
++
++        vlog.info("Refreshing is done.")
++
 +    def get_conns_from_status(self, pattern):
          """This function parses output from 'ipsec status' command.
          It returns dictionary where <key> is interface name (as in OVSDB)
@@ -1658,7 +1677,7 @@ index 7945162f9f..b6ba5f6657 100755
              if not m:
                  continue
  
-@@ -705,122 +788,131 @@ conn prevent_unencrypted_vxlan
+@@ -705,122 +803,160 @@ conn prevent_unencrypted_vxlan
  
          return conns
  
@@ -1703,31 +1722,51 @@ index 7945162f9f..b6ba5f6657 100755
 +        return conns
 +
 +    def need_to_reconcile(self, monitor):
-+        if time.time() - self.last_refresh < RECONCILIATION_INTERVAL:
-+            return False
++        timestamps = (
++            timestamp for group in ("added", "started")
++            for timestamp in self.conns_not_active[group].values()
++        )
++        earliest = min(timestamps, default=None)
++
++        if earliest and self.conn_should_reconcile(earliest):
++            vlog.dbg("Need to check the state of the following connections: %s"
++                     % self.conns_not_active)
++            return True
 +
 +        conns_dict = self.get_active_conns()
 +        for ifname, tunnel in monitor.tunnels.items():
-+            if ifname not in conns_dict:
-+                vlog.info("Connection for port %s is not active, "
-+                          "need to reconcile" % ifname)
-+                return True
-+
-+            existing_conns = conns_dict.get(ifname)
++            existing_conns = set(conns_dict.get(ifname, dict()).keys())
 +            desired_conns = self.get_conn_names(monitor, ifname)
 +
-+            if set(existing_conns.keys()) != set(desired_conns):
++            for conn in existing_conns.symmetric_difference(desired_conns):
++                timestamp = None
++                for group in ("added", "started"):
++                    timestamp = self.conns_not_active[group].get(conn, None)
++                    if timestamp:
++                        break
++
++                # If connection is on one of the 'not_active' lists, it should
++                # not be reconciled, unless sufficient time have passed.
++                #
++                # If it's not on any of the lists, it means that one of the
++                # previously active connections somehow became non-active, and
++                # we need to reconcile.
++                if timestamp and not self.conn_should_reconcile(timestamp):
++                    continue
++
 +                vlog.info("Active connections for port %s %s do not match "
 +                          "desired %s, need to reconcile"
-+                          % (ifname, list(existing_conns.keys()),
-+                             desired_conns))
++                          % (ifname, list(existing_conns), desired_conns))
 +                return True
 +
 +        return False
 +
 +    def _delete_ipsec_connection(self, conn, reason):
 +        vlog.info("%s %s, removing" % (conn, reason))
-+        self.conns_not_active.discard(conn)
++
++        self.conns_not_active["added"].pop(conn, None)
++        self.conns_not_active["started"].pop(conn, None)
++
 +        run_command(self.IPSEC_AUTO +
 +                    ["--ctlsocket", self.IPSEC_CTL,
 +                     "--config", self.IPSEC_CONF,
@@ -1753,6 +1792,15 @@ index 7945162f9f..b6ba5f6657 100755
 +            # We don't know in which state the connection was left on
 +            # failure.  Try to clean it up.
 +            self._delete_ipsec_connection(conn, "--%s failed" % action)
++        else:
++            # Update timestamps, make sure the connection is only tracked
++            # in one of the 'not_active' lists.
++            if action == "add":
++                self.conns_not_active["added"][conn] = time.time()
++                self.conns_not_active["started"].pop(conn, None)
++            else:
++                self.conns_not_active["added"].pop(conn, None)
++                self.conns_not_active["started"][conn] = time.time()
  
      def _nss_clear_database(self):
          """Remove all OVS IPsec related state from the NSS database"""
@@ -1887,7 +1935,7 @@ index 7945162f9f..b6ba5f6657 100755
  
  
  class IPsecTunnel(object):
-@@ -1194,23 +1286,19 @@ class IPsecMonitor(object):
+@@ -1194,23 +1330,19 @@ class IPsecMonitor(object):
                  self.ike_helper.clear_tunnel_state(self.tunnels[name])
              del self.tunnels[name]
  
@@ -1921,7 +1969,7 @@ index 7945162f9f..b6ba5f6657 100755
              return None
  
          return m.group(1)
-@@ -1311,6 +1399,10 @@ def main():
+@@ -1311,6 +1443,10 @@ def main():
      parser.add_argument("--ipsec-ctl", metavar="IPSEC-CTL",
                          help="Use DIR/IPSEC-CTL as location for "
                          " pluto ctl socket (libreswan only).")
@@ -1932,7 +1980,7 @@ index 7945162f9f..b6ba5f6657 100755
  
      ovs.vlog.add_args(parser)
      ovs.daemon.add_args(parser)
-@@ -1320,11 +1412,13 @@ def main():
+@@ -1320,11 +1456,13 @@ def main():
  
      global monitor
      global xfrm
@@ -1946,7 +1994,7 @@ index 7945162f9f..b6ba5f6657 100755
  
      remote = args.database
      schema_helper = ovs.db.idl.SchemaHelper()
-@@ -1371,6 +1465,7 @@ def main():
+@@ -1371,6 +1509,7 @@ def main():
          poller = ovs.poller.Poller()
          unixctl_server.wait(poller)
          idl.wait(poller)
@@ -1973,8 +2021,496 @@ index 9af258917b..b8149e7897 100644
                            bfd_diag_str(diag));
              bfd_put_details(&ds, bfd);
              VLOG_INFO("%s", ds_cstr(&ds));
+diff --git a/lib/classifier.c b/lib/classifier.c
+index 0729bd1902..7efa150226 100644
+--- a/lib/classifier.c
++++ b/lib/classifier.c
+@@ -115,7 +115,7 @@ static const struct cls_match *find_match_wc(const struct cls_subtable *,
+                                              ovs_version_t version,
+                                              const struct flow *,
+                                              struct trie_ctx *,
+-                                             unsigned int n_tries,
++                                             uint32_t n_tries,
+                                              struct flow_wildcards *);
+ static struct cls_match *find_equal(const struct cls_subtable *,
+                                     const struct miniflow *, uint32_t hash);
+@@ -149,7 +149,7 @@ static unsigned int trie_lookup(const struct cls_trie *, const struct flow *,
+ static unsigned int trie_lookup_value(const rcu_trie_ptr *,
+                                       const ovs_be32 value[], ovs_be32 plens[],
+                                       unsigned int value_bits);
+-static void trie_destroy(rcu_trie_ptr *);
++static void trie_destroy(struct cls_trie *);
+ static void trie_insert(struct cls_trie *, const struct cls_rule *, int mlen);
+ static void trie_insert_prefix(rcu_trie_ptr *, const ovs_be32 *prefix,
+                                int mlen);
+@@ -334,10 +334,8 @@ classifier_init(struct classifier *cls, const uint8_t *flow_segments)
+             cls->flow_segments[cls->n_flow_segments++] = *flow_segments++;
+         }
+     }
+-    cls->n_tries = 0;
+-    for (int i = 0; i < CLS_MAX_TRIES; i++) {
+-        trie_init(cls, i, NULL);
+-    }
++    memset(cls->tries, 0, sizeof cls->tries);
++    atomic_store_explicit(&cls->n_tries, 0, memory_order_release);
+     cls->publish = true;
+ }
+ 
+@@ -349,10 +347,11 @@ classifier_destroy(struct classifier *cls)
+ {
+     if (cls) {
+         struct cls_subtable *subtable;
+-        int i;
++        uint32_t i, n_tries;
+ 
+-        for (i = 0; i < cls->n_tries; i++) {
+-            trie_destroy(&cls->tries[i].root);
++        atomic_read_relaxed(&cls->n_tries, &n_tries);
++        for (i = 0; i < n_tries; i++) {
++            trie_destroy(&cls->tries[i]);
+         }
+ 
+         CMAP_FOR_EACH (subtable, cmap_node, &cls->subtables_map) {
+@@ -370,11 +369,14 @@ classifier_set_prefix_fields(struct classifier *cls,
+                              const enum mf_field_id *trie_fields,
+                              unsigned int n_fields)
+ {
+-    const struct mf_field * new_fields[CLS_MAX_TRIES];
++    const struct mf_field *new_fields[CLS_MAX_TRIES];
+     struct mf_bitmap fields = MF_BITMAP_INITIALIZER;
+-    int i, n_tries = 0;
++    uint32_t i, n_tries = 0, old_n_tries;
++    uint32_t first_changed = 0;
+     bool changed = false;
+ 
++    atomic_read_relaxed(&cls->n_tries, &old_n_tries);
++
+     for (i = 0; i < n_fields && n_tries < CLS_MAX_TRIES; i++) {
+         const struct mf_field *field = mf_from_id(trie_fields[i]);
+         if (field->flow_be32ofs < 0 || field->n_bits % 32) {
+@@ -393,52 +395,47 @@ classifier_set_prefix_fields(struct classifier *cls,
+         bitmap_set1(fields.bm, trie_fields[i]);
+ 
+         new_fields[n_tries] = NULL;
+-        const struct mf_field *cls_field
+-            = ovsrcu_get(struct mf_field *, &cls->tries[n_tries].field);
+-        if (n_tries >= cls->n_tries || field != cls_field) {
++        if (n_tries >= old_n_tries || field != cls->tries[n_tries].field) {
+             new_fields[n_tries] = field;
++            if (!changed) {
++                first_changed = n_tries;
++            }
+             changed = true;
+         }
+         n_tries++;
+     }
+ 
+-    if (changed || n_tries < cls->n_tries) {
+-        struct cls_subtable *subtable;
+-
+-        /* Trie configuration needs to change.  Disable trie lookups
+-         * for the tries that are changing and wait all the current readers
+-         * with the old configuration to be done. */
+-        changed = false;
+-        CMAP_FOR_EACH (subtable, cmap_node, &cls->subtables_map) {
+-            for (i = 0; i < cls->n_tries; i++) {
+-                if ((i < n_tries && new_fields[i]) || i >= n_tries) {
+-                    if (subtable->trie_plen[i]) {
+-                        subtable->trie_plen[i] = 0;
+-                        changed = true;
+-                    }
+-                }
+-            }
+-        }
+-        /* Synchronize if any readers were using tries.  The readers may
+-         * temporarily function without the trie lookup based optimizations. */
+-        if (changed) {
+-            /* ovsrcu_synchronize() functions as a memory barrier, so it does
+-             * not matter that subtable->trie_plen is not atomic. */
+-            ovsrcu_synchronize();
++    if (changed || n_tries < old_n_tries) {
++        if (!changed) {
++            /* Threre are no new or changed fields, only removing a few. */
++            first_changed = n_tries;
+         }
++        /* Trie configuration needs to change.  Disable trie lookups and wait
++         * for all the current readers to be done with the old configuration.
++         * The readers may temporarily function without the trie lookup based
++         * optimizations.  Keeping the few first entries that didn't change
++         * accessible.
++         *
++         * This store can be relaxed because ovsrcu_synchronize() functions as
++         * a memory barrier. */
++        atomic_store_relaxed(&cls->n_tries, first_changed);
++        ovsrcu_synchronize();
+ 
+-        /* Now set up the tries. */
+-        for (i = 0; i < n_tries; i++) {
++        /* Now set up the tries for new and changed fields. */
++        for (i = first_changed; i < n_tries; i++) {
+             if (new_fields[i]) {
++                trie_destroy(&cls->tries[i]);
+                 trie_init(cls, i, new_fields[i]);
+             }
+         }
+         /* Destroy the rest, if any. */
+-        for (; i < cls->n_tries; i++) {
+-            trie_init(cls, i, NULL);
++        for (; i < old_n_tries; i++) {
++            trie_destroy(&cls->tries[i]);
+         }
+ 
+-        cls->n_tries = n_tries;
++        /* Re-enable trie lookups.  Using release memory order, so all the
++         * previous stores are visible in the classifier_lookup(). */
++        atomic_store_explicit(&cls->n_tries, n_tries, memory_order_release);
+         return true;
+     }
+ 
+@@ -451,18 +448,17 @@ trie_init(struct classifier *cls, int trie_idx, const struct mf_field *field)
+     struct cls_trie *trie = &cls->tries[trie_idx];
+     struct cls_subtable *subtable;
+ 
+-    if (trie_idx < cls->n_tries) {
+-        trie_destroy(&trie->root);
+-    } else {
+-        ovsrcu_set_hidden(&trie->root, NULL);
+-    }
+-    ovsrcu_set_hidden(&trie->field, CONST_CAST(struct mf_field *, field));
++    ovs_assert(field);
++    ovs_assert(!trie->field);
++
++    trie->field = field;
++    ovsrcu_set_hidden(&trie->root, NULL);
+ 
+     /* Add existing rules to the new trie. */
+     CMAP_FOR_EACH (subtable, cmap_node, &cls->subtables_map) {
+         unsigned int plen;
+ 
+-        plen = field ? minimask_get_prefix_len(&subtable->mask, field) : 0;
++        plen = minimask_get_prefix_len(&subtable->mask, field);
+         if (plen) {
+             struct cls_match *head;
+ 
+@@ -470,9 +466,7 @@ trie_init(struct classifier *cls, int trie_idx, const struct mf_field *field)
+                 trie_insert(trie, head->cls_rule, plen);
+             }
+         }
+-        /* Initialize subtable's prefix length on this field.  This will
+-         * allow readers to use the trie. */
+-        atomic_thread_fence(memory_order_release);
++        /* Initialize subtable's prefix length on this field. */
+         subtable->trie_plen[trie_idx] = plen;
+     }
+ }
+@@ -527,9 +521,10 @@ classifier_replace(struct classifier *cls, const struct cls_rule *rule,
+     struct cls_match *head;
+     unsigned int mask_offset;
+     size_t n_rules = 0;
++    uint32_t i, n_tries;
++    uint8_t n_indices;
+     uint32_t basis;
+     uint32_t hash;
+-    unsigned int i;
+ 
+     /* 'new' is initially invisible to lookups. */
+     new = cls_match_alloc(rule, version, conjs, n_conjs);
+@@ -543,7 +538,8 @@ classifier_replace(struct classifier *cls, const struct cls_rule *rule,
+     /* Compute hashes in segments. */
+     basis = 0;
+     mask_offset = 0;
+-    for (i = 0; i < subtable->n_indices; i++) {
++    n_indices = subtable->n_indices;
++    for (i = 0; i < n_indices; i++) {
+         ihash[i] = minimatch_hash_range(&rule->match, subtable->index_maps[i],
+                                         &mask_offset, &basis);
+     }
+@@ -556,7 +552,8 @@ classifier_replace(struct classifier *cls, const struct cls_rule *rule,
+          *
+          * Concurrent readers might miss seeing the rule until this update,
+          * which might require being fixed up by revalidation later. */
+-        for (i = 0; i < cls->n_tries; i++) {
++        atomic_read_relaxed(&cls->n_tries, &n_tries);
++        for (i = 0; i < n_tries; i++) {
+             if (subtable->trie_plen[i]) {
+                 trie_insert(&cls->tries[i], rule, subtable->trie_plen[i]);
+             }
+@@ -575,7 +572,7 @@ classifier_replace(struct classifier *cls, const struct cls_rule *rule,
+         }
+ 
+         /* Add new node to segment indices. */
+-        for (i = 0; i < subtable->n_indices; i++) {
++        for (i = 0; i < n_indices; i++) {
+             ccmap_inc(&subtable->indices[i], ihash[i]);
+         }
+         n_rules = cmap_insert(&subtable->rules, &new->cmap_node, hash);
+@@ -713,8 +710,9 @@ classifier_remove(struct classifier *cls, const struct cls_rule *cls_rule)
+     struct cls_subtable *subtable;
+     uint32_t basis = 0, hash, ihash[CLS_MAX_INDICES];
+     unsigned int mask_offset;
++    uint32_t i, n_tries;
++    uint8_t n_indices;
+     size_t n_rules;
+-    unsigned int i;
+ 
+     rule = get_cls_match_protected(cls_rule);
+     if (!rule) {
+@@ -730,7 +728,8 @@ classifier_remove(struct classifier *cls, const struct cls_rule *cls_rule)
+     ovs_assert(subtable);
+ 
+     mask_offset = 0;
+-    for (i = 0; i < subtable->n_indices; i++) {
++    n_indices = subtable->n_indices;
++    for (i = 0; i < n_indices; i++) {
+         ihash[i] = minimatch_hash_range(&cls_rule->match,
+                                         subtable->index_maps[i],
+                                         &mask_offset, &basis);
+@@ -776,14 +775,15 @@ classifier_remove(struct classifier *cls, const struct cls_rule *cls_rule)
+         trie_remove_prefix(&subtable->ports_trie,
+                            &masked_ports, subtable->ports_mask_len);
+     }
+-    for (i = 0; i < cls->n_tries; i++) {
++    atomic_read_relaxed(&cls->n_tries, &n_tries);
++    for (i = 0; i < n_tries; i++) {
+         if (subtable->trie_plen[i]) {
+             trie_remove(&cls->tries[i], cls_rule, subtable->trie_plen[i]);
+         }
+     }
+ 
+     /* Remove rule node from indices. */
+-    for (i = 0; i < subtable->n_indices; i++) {
++    for (i = 0; i < n_indices; i++) {
+         ccmap_dec(&subtable->indices[i], ihash[i]);
+     }
+     n_rules = cmap_remove(&subtable->rules, &rule->cmap_node, hash);
+@@ -841,6 +841,7 @@ classifier_remove_assert(struct classifier *cls,
+ struct trie_ctx {
+     const struct cls_trie *trie;
+     bool lookup_done;        /* Status of the lookup. */
++    uint8_t be32ofs;         /* U32 offset of the field in question. */
+     unsigned int maskbits;   /* Prefix length needed to avoid false matches. */
+     union trie_prefix match_plens;  /* Bitmask of prefix lengths with possible
+                                      * matches. */
+@@ -850,6 +851,7 @@ static void
+ trie_ctx_init(struct trie_ctx *ctx, const struct cls_trie *trie)
+ {
+     ctx->trie = trie;
++    ctx->be32ofs = trie->field->flow_be32ofs;
+     ctx->lookup_done = false;
+ }
+ 
+@@ -984,13 +986,18 @@ classifier_lookup__(const struct classifier *cls, ovs_version_t version,
+     size_t n_soft = 0, allocated_soft = ARRAY_SIZE(soft_stub);
+     int soft_pri = INT_MIN;    /* n_soft ? MAX(soft[*]->priority) : INT_MIN. */
+ 
+-    /* Synchronize for cls->n_tries and subtable->trie_plen.  They can change
+-     * when table configuration changes, which happens typically only on
+-     * startup. */
+-    atomic_thread_fence(memory_order_acquire);
++    uint32_t n_tries;
++
++    /* Using memory_order_acquire on cls->n_tries to make sure that all the
++     * configuration changes for these tries are fully visible after the read.
++     *
++     * Trie configuration changes typically happen on startup, but can also
++     * happen in runtime. */
++    atomic_read_explicit(&CONST_CAST(struct classifier *, cls)->n_tries,
++                         &n_tries, memory_order_acquire);
+ 
+     /* Initialize trie contexts for find_match_wc(). */
+-    for (int i = 0; i < cls->n_tries; i++) {
++    for (uint32_t i = 0; i < n_tries; i++) {
+         trie_ctx_init(&trie_ctx[i], &cls->tries[i]);
+     }
+ 
+@@ -1002,8 +1009,7 @@ classifier_lookup__(const struct classifier *cls, ovs_version_t version,
+ 
+         /* Skip subtables with no match, or where the match is lower-priority
+          * than some certain match we've already found. */
+-        match = find_match_wc(subtable, version, flow, trie_ctx, cls->n_tries,
+-                              wc);
++        match = find_match_wc(subtable, version, flow, trie_ctx, n_tries, wc);
+         if (!match || match->priority <= hard_pri) {
+             continue;
+         }
+@@ -1531,8 +1537,8 @@ static struct cls_subtable *
+ insert_subtable(struct classifier *cls, const struct minimask *mask)
+ {
+     uint32_t hash = minimask_hash(mask, 0);
++    uint32_t i, n_tries, index = 0;
+     struct cls_subtable *subtable;
+-    int i, index = 0;
+     struct flowmap stage_map;
+     uint8_t prev;
+     size_t count = miniflow_n_values(&mask->masks);
+@@ -1570,11 +1576,10 @@ insert_subtable(struct classifier *cls, const struct minimask *mask)
+     }
+     *CONST_CAST(uint8_t *, &subtable->n_indices) = index;
+ 
+-    for (i = 0; i < cls->n_tries; i++) {
+-        const struct mf_field *field
+-            = ovsrcu_get(struct mf_field *, &cls->tries[i].field);
+-        subtable->trie_plen[i]
+-            = field ? minimask_get_prefix_len(mask, field) : 0;
++    atomic_read_relaxed(&cls->n_tries, &n_tries);
++    for (i = 0; i < n_tries; i++) {
++        subtable->trie_plen[i] = minimask_get_prefix_len(mask,
++                                                         cls->tries[i].field);
+     }
+ 
+     /* Ports trie. */
+@@ -1606,29 +1611,22 @@ static unsigned int be_get_bit_at(const ovs_be32 value[], unsigned int ofs);
+ /* Return 'true' if can skip rest of the subtable based on the prefix trie
+  * lookup results. */
+ static inline bool
+-check_tries(struct trie_ctx trie_ctx[CLS_MAX_TRIES], unsigned int n_tries,
++check_tries(struct trie_ctx trie_ctx[CLS_MAX_TRIES], uint32_t n_tries,
+             const unsigned int field_plen[CLS_MAX_TRIES],
+             const struct flowmap range_map, const struct flow *flow,
+             struct flow_wildcards *wc)
+ {
+-    int j;
++    uint32_t j;
+ 
+     /* Check if we could avoid fully unwildcarding the next level of
+      * fields using the prefix tries.  The trie checks are done only as
+      * needed to avoid folding in additional bits to the wildcards mask. */
+     for (j = 0; j < n_tries; j++) {
+-        /* Is the trie field relevant for this subtable? */
+-        if (field_plen[j]) {
+-            struct trie_ctx *ctx = &trie_ctx[j];
+-            const struct mf_field *ctx_field
+-                = ovsrcu_get(struct mf_field *, &ctx->trie->field);
+-
+-            /* Is the trie field within the current range of fields? */
+-            if (!ctx_field
+-                || !flowmap_is_set(&range_map, ctx_field->flow_be32ofs / 2)) {
+-                continue;
+-            }
++        struct trie_ctx *ctx = &trie_ctx[j];
+ 
++        /* Is the trie field relevant for this subtable, and
++         * is the trie field within the current range of fields? */
++        if (field_plen[j] && flowmap_is_set(&range_map, ctx->be32ofs / 2)) {
+             /* On-demand trie lookup. */
+             if (!ctx->lookup_done) {
+                 memset(&ctx->match_plens, 0, sizeof ctx->match_plens);
+@@ -1649,16 +1647,14 @@ check_tries(struct trie_ctx trie_ctx[CLS_MAX_TRIES], unsigned int n_tries,
+                  * than this subtable would otherwise. */
+                 if (ctx->maskbits <= field_plen[j]) {
+                     /* Unwildcard the bits and skip the rest. */
+-                    mask_set_prefix_bits(wc, ctx_field->flow_be32ofs,
+-                                         ctx->maskbits);
++                    mask_set_prefix_bits(wc, ctx->be32ofs, ctx->maskbits);
+                     /* Note: Prerequisite already unwildcarded, as the only
+                      * prerequisite of the supported trie lookup fields is
+                      * the ethertype, which is always unwildcarded. */
+                     return true;
+                 }
+                 /* Can skip if the field is already unwildcarded. */
+-                if (mask_prefix_bits_set(wc, ctx_field->flow_be32ofs,
+-                                         ctx->maskbits)) {
++                if (mask_prefix_bits_set(wc, ctx->be32ofs, ctx->maskbits)) {
+                     return true;
+                 }
+             }
+@@ -1723,7 +1719,7 @@ find_match(const struct cls_subtable *subtable, ovs_version_t version,
+ static const struct cls_match *
+ find_match_wc(const struct cls_subtable *subtable, ovs_version_t version,
+               const struct flow *flow, struct trie_ctx *trie_ctx,
+-              unsigned int n_tries, struct flow_wildcards *wc)
++              uint32_t n_tries, struct flow_wildcards *wc)
+ {
+     if (OVS_UNLIKELY(!wc)) {
+         return find_match(subtable, version, flow,
+@@ -1736,7 +1732,7 @@ find_match_wc(const struct cls_subtable *subtable, ovs_version_t version,
+     unsigned int mask_offset = 0;
+     bool adjust_ports_mask = false;
+     ovs_be32 ports_mask;
+-    int i;
++    uint32_t i;
+ 
+     /* Try to finish early by checking fields in segments. */
+     for (i = 0; i < subtable->n_indices; i++) {
+@@ -1946,18 +1942,29 @@ trie_node_rcu_realloc(const struct trie_node *node)
+ }
+ 
+ static void
+-trie_destroy(rcu_trie_ptr *trie)
++trie_destroy__(rcu_trie_ptr *trie)
+ {
+     struct trie_node *node = ovsrcu_get_protected(struct trie_node *, trie);
+ 
+     if (node) {
+         ovsrcu_set_hidden(trie, NULL);
+-        trie_destroy(&node->edges[0]);
+-        trie_destroy(&node->edges[1]);
++        trie_destroy__(&node->edges[0]);
++        trie_destroy__(&node->edges[1]);
+         trie_node_destroy(node);
+     }
+ }
+ 
++static void
++trie_destroy(struct cls_trie *trie)
++{
++    if (!trie) {
++        return;
++    }
++
++    trie_destroy__(&trie->root);
++    trie->field = NULL;
++}
++
+ static bool
+ trie_is_leaf(const struct trie_node *trie)
+ {
+@@ -2066,12 +2073,12 @@ static unsigned int
+ trie_lookup(const struct cls_trie *trie, const struct flow *flow,
+             union trie_prefix *plens)
+ {
+-    const struct mf_field *mf = ovsrcu_get(struct mf_field *, &trie->field);
++    const struct mf_field *mf = trie->field;
+ 
+     /* Check that current flow matches the prerequisites for the trie
+      * field.  Some match fields are used for multiple purposes, so we
+      * must check that the trie is relevant for this flow. */
+-    if (mf && mf_are_prereqs_ok(mf, flow, NULL)) {
++    if (mf_are_prereqs_ok(mf, flow, NULL)) {
+         return trie_lookup_value(&trie->root,
+                                  &((ovs_be32 *)flow)[mf->flow_be32ofs],
+                                  &plens->be32, mf->n_bits);
+@@ -2118,9 +2125,8 @@ minimask_get_prefix_len(const struct minimask *minimask,
+  * happened to be zeros.
+  */
+ static const ovs_be32 *
+-minimatch_get_prefix(const struct minimatch *match, rcu_field_ptr *field)
++minimatch_get_prefix(const struct minimatch *match, const struct mf_field *mf)
+ {
+-    struct mf_field *mf = ovsrcu_get_protected(struct mf_field *, field);
+     size_t u64_ofs = mf->flow_be32ofs / 2;
+ 
+     return (OVS_FORCE const ovs_be32 *)miniflow_get__(match->flow, u64_ofs)
+@@ -2134,7 +2140,7 @@ static void
+ trie_insert(struct cls_trie *trie, const struct cls_rule *rule, int mlen)
+ {
+     trie_insert_prefix(&trie->root,
+-                       minimatch_get_prefix(&rule->match, &trie->field), mlen);
++                       minimatch_get_prefix(&rule->match, trie->field), mlen);
+ }
+ 
+ static void
+@@ -2189,7 +2195,7 @@ static void
+ trie_remove(struct cls_trie *trie, const struct cls_rule *rule, int mlen)
+ {
+     trie_remove_prefix(&trie->root,
+-                       minimatch_get_prefix(&rule->match, &trie->field), mlen);
++                       minimatch_get_prefix(&rule->match, trie->field), mlen);
+ }
+ 
+ /* 'mlen' must be the (non-zero) CIDR prefix length of the 'trie->field' mask
 diff --git a/lib/classifier.h b/lib/classifier.h
-index f55a2cba99..7928601e0f 100644
+index f55a2cba99..77a3ae5cfc 100644
 --- a/lib/classifier.h
 +++ b/lib/classifier.h
 @@ -165,12 +165,11 @@
@@ -1993,7 +2529,22 @@ index f55a2cba99..7928601e0f 100644
   *
   *
   * Partitioning (Lookup Time and Wildcard Optimization)
-@@ -328,7 +327,7 @@ struct cls_trie {
+@@ -315,20 +314,18 @@ extern "C" {
+ struct cls_subtable;
+ struct cls_match;
+ 
+-struct mf_field;
+-typedef OVSRCU_TYPE(struct mf_field *) rcu_field_ptr;
+ struct trie_node;
+ typedef OVSRCU_TYPE(struct trie_node *) rcu_trie_ptr;
+ 
+ /* Prefix trie for a 'field' */
+ struct cls_trie {
+-    rcu_field_ptr field;   /* Trie field, or NULL. */
+-    rcu_trie_ptr root;     /* NULL if none. */
++    const struct mf_field *field; /* Trie field, or NULL. */
++    rcu_trie_ptr root;            /* NULL if none. */
+ };
  
  enum {
      CLS_MAX_INDICES = 3,   /* Maximum number of lookup indices per subtable. */
@@ -2002,8 +2553,19 @@ index f55a2cba99..7928601e0f 100644
  };
  
  /* A flow classifier. */
+@@ -341,7 +338,9 @@ struct classifier {
+     struct pvector subtables;
+     struct cmap partitions;         /* Contains "struct cls_partition"s. */
+     struct cls_trie tries[CLS_MAX_TRIES]; /* Prefix tries. */
+-    unsigned int n_tries;
++    atomic_uint32_t n_tries;        /* Number of tries.  Also serves as a
++                                     * memory synchronization point for trie
++                                     * configuration. */
+     bool publish;                   /* Make changes visible to lookups? */
+ };
+ 
 diff --git a/lib/conntrack.c b/lib/conntrack.c
-index 013709bd62..7faf8be362 100644
+index 013709bd62..c330cccacb 100644
 --- a/lib/conntrack.c
 +++ b/lib/conntrack.c
 @@ -22,7 +22,6 @@
@@ -2024,7 +2586,43 @@ index 013709bd62..7faf8be362 100644
  #include "openvswitch/vlog.h"
  #include "ovs-rcu.h"
  #include "ovs-thread.h"
-@@ -941,6 +942,18 @@ conn_not_found(struct conntrack *ct, struct dp_packet *pkt,
+@@ -47,7 +48,9 @@
+ VLOG_DEFINE_THIS_MODULE(conntrack);
+ 
+ COVERAGE_DEFINE(conntrack_full);
++COVERAGE_DEFINE(conntrack_l3csum_checked);
+ COVERAGE_DEFINE(conntrack_l3csum_err);
++COVERAGE_DEFINE(conntrack_l4csum_checked);
+ COVERAGE_DEFINE(conntrack_l4csum_err);
+ COVERAGE_DEFINE(conntrack_lookup_natted_miss);
+ 
+@@ -776,6 +779,7 @@ nat_inner_packet(struct dp_packet *pkt, struct conn_key *key,
+     const char *inner_l4 = NULL;
+     uint16_t orig_l3_ofs = pkt->l3_ofs;
+     uint16_t orig_l4_ofs = pkt->l4_ofs;
++    uint64_t orig_ol_flags = *dp_packet_ol_flags_ptr(pkt);
+ 
+     void *l3 = dp_packet_l3(pkt);
+     void *l4 = dp_packet_l4(pkt);
+@@ -794,6 +798,9 @@ nat_inner_packet(struct dp_packet *pkt, struct conn_key *key,
+     }
+     pkt->l3_ofs += (char *) inner_l3 - (char *) l3;
+     pkt->l4_ofs += inner_l4 - (char *) l4;
++    /* Drop any offloads to force below helpers to calculate checksums
++     * if needed. */
++    *dp_packet_ol_flags_ptr(pkt) &= ~DP_PACKET_OL_TX_ANY_CKSUM;
+ 
+     /* Reverse the key for inner packet. */
+     struct conn_key rev_key = *key;
+@@ -819,6 +826,7 @@ nat_inner_packet(struct dp_packet *pkt, struct conn_key *key,
+ 
+     pkt->l3_ofs = orig_l3_ofs;
+     pkt->l4_ofs = orig_l4_ofs;
++    *dp_packet_ol_flags_ptr(pkt) = orig_ol_flags;
+ }
+ 
+ static void
+@@ -941,6 +949,18 @@ conn_not_found(struct conntrack *ct, struct dp_packet *pkt,
              nc->parent_key = alg_exp->parent_key;
          }
  
@@ -2043,7 +2641,7 @@ index 013709bd62..7faf8be362 100644
          if (nat_action_info) {
              nc->nat_action = nat_action_info->nat_action;
  
-@@ -965,21 +978,15 @@ conn_not_found(struct conntrack *ct, struct dp_packet *pkt,
+@@ -965,21 +985,15 @@ conn_not_found(struct conntrack *ct, struct dp_packet *pkt,
              cmap_insert(&ct->conns, &rev_key_node->cm_node, rev_hash);
          }
  
@@ -2068,7 +2666,7 @@ index 013709bd62..7faf8be362 100644
      }
  
      return nc;
-@@ -1332,11 +1339,20 @@ conntrack_execute(struct conntrack *ct, struct dp_packet_batch *pkt_batch,
+@@ -1332,11 +1346,20 @@ conntrack_execute(struct conntrack *ct, struct dp_packet_batch *pkt_batch,
                    const struct nat_action_info_t *nat_action_info,
                    long long now, uint32_t tp_id)
  {
@@ -2091,7 +2689,7 @@ index 013709bd62..7faf8be362 100644
  
      DP_PACKET_BATCH_FOR_EACH (i, packet, pkt_batch) {
          struct conn *conn = packet->md.conn;
-@@ -1362,7 +1378,7 @@ conntrack_execute(struct conntrack *ct, struct dp_packet_batch *pkt_batch,
+@@ -1362,7 +1385,7 @@ conntrack_execute(struct conntrack *ct, struct dp_packet_batch *pkt_batch,
          }
      }
  
@@ -2100,7 +2698,87 @@ index 013709bd62..7faf8be362 100644
  
      return 0;
  }
-@@ -2290,7 +2306,9 @@ find_addr(const struct conn_key *key, union ct_addr *min,
+@@ -1531,9 +1554,12 @@ extract_l3_ipv4(struct conn_key *key, const void *data, size_t size,
+         return false;
+     }
+ 
+-    if (validate_checksum && csum(data, ip_len) != 0) {
+-        COVERAGE_INC(conntrack_l3csum_err);
+-        return false;
++    if (validate_checksum) {
++        COVERAGE_INC(conntrack_l3csum_checked);
++        if (csum(data, ip_len)) {
++            COVERAGE_INC(conntrack_l3csum_err);
++            return false;
++        }
+     }
+ 
+     if (new_data) {
+@@ -1600,6 +1626,7 @@ checksum_valid(const struct conn_key *key, const void *data, size_t size,
+         valid = false;
+     }
+ 
++    COVERAGE_INC(conntrack_l4csum_checked);
+     if (!valid) {
+         COVERAGE_INC(conntrack_l4csum_err);
+     }
+@@ -1612,19 +1639,19 @@ sctp_checksum_valid(const void *data, size_t size)
+ {
+     struct sctp_header *sctp = (struct sctp_header *) data;
+     ovs_be32 rcvd_csum, csum;
+-    bool ret;
+ 
+     rcvd_csum = get_16aligned_be32(&sctp->sctp_csum);
+     put_16aligned_be32(&sctp->sctp_csum, 0);
+     csum = crc32c(data, size);
+     put_16aligned_be32(&sctp->sctp_csum, rcvd_csum);
+ 
+-    ret = (rcvd_csum == csum);
+-    if (!ret) {
++    COVERAGE_INC(conntrack_l4csum_checked);
++    if (rcvd_csum != csum) {
+         COVERAGE_INC(conntrack_l4csum_err);
++        return false;
+     }
+ 
+-    return ret;
++    return true;
+ }
+ 
+ static inline bool
+@@ -1707,12 +1734,15 @@ check_l4_sctp(const void *data, size_t size, bool validate_checksum)
+ static inline bool
+ check_l4_icmp(const void *data, size_t size, bool validate_checksum)
+ {
+-    if (validate_checksum && csum(data, size) != 0) {
+-        COVERAGE_INC(conntrack_l4csum_err);
+-        return false;
+-    } else {
+-        return true;
++    if (validate_checksum) {
++        COVERAGE_INC(conntrack_l4csum_checked);
++        if (csum(data, size)) {
++            COVERAGE_INC(conntrack_l4csum_err);
++            return false;
++        }
+     }
++
++    return true;
+ }
+ 
+ static inline bool
+@@ -2061,8 +2091,8 @@ conn_key_extract(struct conntrack *ct, struct dp_packet *pkt, ovs_be16 dl_type,
+             /* Validate the checksum only when hwol is not supported and the
+              * packet's checksum status is not known. */
+             ok = extract_l3_ipv4(&ctx->key, l3, dp_packet_l3_size(pkt), NULL,
+-                                 !dp_packet_hwol_is_ipv4(pkt) &&
+-                                 !dp_packet_ip_checksum_good(pkt));
++                                 !dp_packet_hwol_l3_csum_ipv4_ol(pkt)
++                                 && !dp_packet_ip_checksum_good(pkt));
+         }
+     } else if (ctx->key.dl_type == htons(ETH_TYPE_IPV6)) {
+         ok = extract_l3_ipv6(&ctx->key, l3, dp_packet_l3_size(pkt), NULL);
+@@ -2290,7 +2320,9 @@ find_addr(const struct conn_key *key, union ct_addr *min,
            uint32_t hash, bool ipv4,
            const struct nat_action_info_t *nat_info)
  {
@@ -2111,7 +2789,7 @@ index 013709bd62..7faf8be362 100644
  
      /* All-zero case. */
      if (!memcmp(min, &zero_ip, sizeof *min)) {
-@@ -2382,14 +2400,18 @@ nat_get_unique_tuple(struct conntrack *ct, struct conn *conn,
+@@ -2382,14 +2414,18 @@ nat_get_unique_tuple(struct conntrack *ct, struct conn *conn,
  {
      struct conn_key *fwd_key = &conn->key_node[CT_DIR_FWD].key;
      struct conn_key *rev_key = &conn->key_node[CT_DIR_REV].key;
@@ -2131,7 +2809,7 @@ index 013709bd62..7faf8be362 100644
      hash = nat_range_hash(fwd_key, ct->hash_basis, nat_info);
      min_addr = nat_info->min_addr;
      max_addr = nat_info->max_addr;
-@@ -2572,7 +2594,9 @@ tuple_to_conn_key(const struct ct_dpif_tuple *tuple, uint16_t zone,
+@@ -2572,7 +2608,9 @@ tuple_to_conn_key(const struct ct_dpif_tuple *tuple, uint16_t zone,
          key->src.icmp_type = tuple->icmp_type;
          key->src.icmp_code = tuple->icmp_code;
          key->dst.icmp_id = tuple->icmp_id;
@@ -2142,7 +2820,7 @@ index 013709bd62..7faf8be362 100644
          key->dst.icmp_code = tuple->icmp_code;
      } else {
          key->src.port = tuple->src_port;
-@@ -2637,25 +2661,19 @@ conntrack_dump_start(struct conntrack *ct, struct conntrack_dump *dump,
+@@ -2637,25 +2675,19 @@ conntrack_dump_start(struct conntrack *ct, struct conntrack_dump *dump,
  
      dump->ct = ct;
      *ptot_bkts = 1; /* Need to clean up the callers. */
@@ -2240,7 +2918,7 @@ index 305822293b..df7bf8e6b3 100644
  
      if (dp_packet_hwol_tx_ip_csum(p)) {
 diff --git a/lib/dp-packet.h b/lib/dp-packet.h
-index 2fa17d8140..e816b9f20b 100644
+index 2fa17d8140..40a3175b23 100644
 --- a/lib/dp-packet.h
 +++ b/lib/dp-packet.h
 @@ -529,6 +529,16 @@ dp_packet_inner_l3(const struct dp_packet *b)
@@ -2326,7 +3004,29 @@ index 2fa17d8140..e816b9f20b 100644
  /* Mark packet 'b' as a tunnel packet with outer IPv4 header. */
  static inline void
  dp_packet_hwol_set_tx_outer_ipv4(struct dp_packet *b)
-@@ -1419,11 +1400,26 @@ dp_packet_hwol_l3_ipv4(const struct dp_packet *b)
+@@ -1376,7 +1357,6 @@ dp_packet_ol_reset_ip_csum_good(struct dp_packet *p)
+     *dp_packet_ol_flags_ptr(p) &= ~DP_PACKET_OL_RX_IP_CKSUM_GOOD;
+ }
+ 
+-/* Marks packet 'p' with bad IPv4 checksum. */
+ static inline bool
+ dp_packet_ip_checksum_bad(const struct dp_packet *p)
+ {
+@@ -1384,6 +1364,13 @@ dp_packet_ip_checksum_bad(const struct dp_packet *p)
+             DP_PACKET_OL_RX_IP_CKSUM_BAD;
+ }
+ 
++static inline void
++dp_packet_ol_set_ip_csum_bad(struct dp_packet *p)
++{
++    *dp_packet_ol_flags_ptr(p) &= ~DP_PACKET_OL_RX_IP_CKSUM_GOOD;
++    *dp_packet_ol_flags_ptr(p) |= DP_PACKET_OL_RX_IP_CKSUM_BAD;
++}
++
+ /* Return 'true' is packet 'b' is not encapsulated and is marked for IPv4
+  * checksum offload, or if 'b' is encapsulated and the outer layer is marked
+  * for IPv4 checksum offload. IPv6 packets, non offloaded packets, and IPv4
+@@ -1419,11 +1406,26 @@ dp_packet_hwol_l3_ipv4(const struct dp_packet *b)
  static inline void
  dp_packet_ip_set_header_csum(struct dp_packet *p, bool inner)
  {
@@ -2356,6 +3056,20 @@ index 2fa17d8140..e816b9f20b 100644
  }
  
  /* Returns 'true' if the packet 'p' has good integrity and the
+@@ -1476,6 +1478,13 @@ dp_packet_ol_reset_l4_csum_good(struct dp_packet *p)
+     }
+ }
+ 
++static inline void
++dp_packet_ol_set_l4_csum_bad(struct dp_packet *p)
++{
++    *dp_packet_ol_flags_ptr(p) &= ~DP_PACKET_OL_RX_L4_CKSUM_GOOD;
++    *dp_packet_ol_flags_ptr(p) |= DP_PACKET_OL_RX_L4_CKSUM_BAD;
++}
++
+ /* Marks packet 'p' with good integrity if checksum offload locations
+  * were provided. In the case of encapsulated packets, these values may
+  * be deeper into the packet than OVS might expect. But the packet
 diff --git a/lib/dpctl.c b/lib/dpctl.c
 index 34ee7d0e2d..cdff4206e2 100644
 --- a/lib/dpctl.c
@@ -2514,7 +3228,7 @@ index 5788294ae0..f7035333e6 100644
          }
  
 diff --git a/lib/flow.c b/lib/flow.c
-index 8e3402388c..68d6731239 100644
+index 8e3402388c..e741e589d3 100644
 --- a/lib/flow.c
 +++ b/lib/flow.c
 @@ -402,18 +402,25 @@ parse_ethertype(const void **datap, size_t *sizep)
@@ -2581,6 +3295,15 @@ index 8e3402388c..68d6731239 100644
   *
   * The caller must ensure that 'packet' is at least ETH_HEADER_LEN bytes
   * long.'*/
+@@ -3373,7 +3389,7 @@ flow_compose(struct dp_packet *p, const struct flow *flow,
+              * bit.
+              */
+             ip->ip_csum ^= (OVS_FORCE ovs_be16) 0x1;
+-            dp_packet_ip_checksum_bad(p);
++            dp_packet_ol_set_ip_csum_bad(p);
+         } else {
+             dp_packet_ol_set_ip_csum_good(p);
+         }
 @@ -3420,6 +3436,24 @@ flow_compose(struct dp_packet *p, const struct flow *flow,
              arp->ar_sha = flow->arp_sha;
              arp->ar_tha = flow->arp_tha;
@@ -2631,10 +3354,10 @@ index c722f3c3cc..3d574de9b4 100644
  
      if (n) {
 diff --git a/lib/ipf.c b/lib/ipf.c
-index 7d74e2c131..1e87577eba 100644
+index 7d74e2c131..a39fb5efbc 100644
 --- a/lib/ipf.c
 +++ b/lib/ipf.c
-@@ -29,12 +29,14 @@
+@@ -29,13 +29,16 @@
  #include "latch.h"
  #include "openvswitch/hmap.h"
  #include "openvswitch/poll-loop.h"
@@ -2647,9 +3370,11 @@ index 7d74e2c131..1e87577eba 100644
  VLOG_DEFINE_THIS_MODULE(ipf);
 +COVERAGE_DEFINE(ipf_stuck_frag_list_expired);
  COVERAGE_DEFINE(ipf_stuck_frag_list_purged);
++COVERAGE_DEFINE(ipf_l3csum_checked);
  COVERAGE_DEFINE(ipf_l3csum_err);
  
-@@ -77,7 +79,7 @@ enum {
+ enum {
+@@ -77,7 +80,7 @@ enum {
  enum ipf_counter_type {
      IPF_NFRAGS_ACCEPTED,
      IPF_NFRAGS_COMPL_SENT,
@@ -2658,7 +3383,7 @@ index 7d74e2c131..1e87577eba 100644
      IPF_NFRAGS_TOO_SMALL,
      IPF_NFRAGS_OVERLAP,
      IPF_NFRAGS_PURGED,
-@@ -410,11 +412,12 @@ ipf_reassemble_v4_frags(struct ipf_list *ipf_list)
+@@ -410,11 +413,12 @@ ipf_reassemble_v4_frags(struct ipf_list *ipf_list)
      dp_packet_set_size(pkt, dp_packet_size(pkt) - dp_packet_l2_pad_size(pkt));
      struct ip_header *l3 = dp_packet_l3(pkt);
      int len = ntohs(l3->ip_tot_len);
@@ -2672,7 +3397,7 @@ index 7d74e2c131..1e87577eba 100644
          ipf_print_reass_packet(
              "Unsupported big reassembled v4 packet; v4 hdr:", l3);
          dp_packet_delete(pkt);
-@@ -459,11 +462,12 @@ ipf_reassemble_v6_frags(struct ipf_list *ipf_list)
+@@ -459,11 +463,12 @@ ipf_reassemble_v6_frags(struct ipf_list *ipf_list)
      dp_packet_set_size(pkt, dp_packet_size(pkt) - dp_packet_l2_pad_size(pkt));
      struct  ovs_16aligned_ip6_hdr *l3 = dp_packet_l3(pkt);
      int pl = ntohs(l3->ip6_plen) - sizeof(struct ovs_16aligned_ip6_frag);
@@ -2686,7 +3411,7 @@ index 7d74e2c131..1e87577eba 100644
          ipf_print_reass_packet(
               "Unsupported big reassembled v6 packet; v6 hdr:", l3);
          dp_packet_delete(pkt);
-@@ -506,13 +510,15 @@ ipf_reassemble_v6_frags(struct ipf_list *ipf_list)
+@@ -506,13 +511,15 @@ ipf_reassemble_v6_frags(struct ipf_list *ipf_list)
  }
  
  /* Called when a frag list state transitions to another state. This is
@@ -2704,7 +3429,7 @@ index 7d74e2c131..1e87577eba 100644
      enum ipf_list_state next_state;
      switch (curr_state) {
      case IPF_LIST_STATE_UNUSED:
-@@ -562,12 +568,15 @@ ipf_list_state_transition(struct ipf *ipf, struct ipf_list *ipf_list,
+@@ -562,12 +569,15 @@ ipf_list_state_transition(struct ipf *ipf, struct ipf_list *ipf_list,
                  ipf_reassembled_list_add(&ipf->reassembled_pkt_list, rp);
                  ipf_expiry_list_remove(ipf_list);
                  next_state = IPF_LIST_STATE_COMPLETED;
@@ -2720,6 +3445,33 @@ index 7d74e2c131..1e87577eba 100644
  }
  
  /* Some sanity checks are redundant, but prudent, in case code paths for
+@@ -576,11 +586,6 @@ ipf_list_state_transition(struct ipf *ipf, struct ipf_list *ipf_list,
+ static bool
+ ipf_is_valid_v4_frag(struct ipf *ipf, struct dp_packet *pkt)
+ {
+-    if (OVS_UNLIKELY(dp_packet_ip_checksum_bad(pkt))) {
+-        COVERAGE_INC(ipf_l3csum_err);
+-        goto invalid_pkt;
+-    }
+-
+     const struct eth_header *l2 = dp_packet_eth(pkt);
+     const struct ip_header *l3 = dp_packet_l3(pkt);
+ 
+@@ -610,8 +615,12 @@ ipf_is_valid_v4_frag(struct ipf *ipf, struct dp_packet *pkt)
+         goto invalid_pkt;
+     }
+ 
+-    if (OVS_UNLIKELY(!dp_packet_ip_checksum_good(pkt)
+-                     && csum(l3, ip_hdr_len) != 0)) {
++    bool bad_csum = dp_packet_ip_checksum_bad(pkt);
++    if (OVS_UNLIKELY(!bad_csum && !dp_packet_ip_checksum_good(pkt))) {
++        COVERAGE_INC(ipf_l3csum_checked);
++        bad_csum = csum(l3, ip_hdr_len);
++    }
++    if (OVS_UNLIKELY(bad_csum)) {
+         COVERAGE_INC(ipf_l3csum_err);
+         goto invalid_pkt;
+     }
 @@ -799,7 +808,8 @@ ipf_is_frag_duped(const struct ipf_frag *frag_list, int last_inuse_idx,
  static bool
  ipf_process_frag(struct ipf *ipf, struct ipf_list *ipf_list,
@@ -3193,7 +3945,7 @@ index 8596741aa1..6e3091b939 100644
  
      return af_inet_ifreq_ioctl(name, &ifr, SIOCSIFFLAGS, "SIOCSIFFLAGS");
 diff --git a/lib/netdev-dpdk.c b/lib/netdev-dpdk.c
-index 45f61930d4..489a85f224 100644
+index 45f61930d4..a3496ef19e 100644
 --- a/lib/netdev-dpdk.c
 +++ b/lib/netdev-dpdk.c
 @@ -464,9 +464,8 @@ struct netdev_dpdk {
@@ -3410,14 +4162,14 @@ index 45f61930d4..489a85f224 100644
 -            return false;
 -        }
 +    ovs_assert(l4);
++
++    mbuf->l2_len = (char *) l3 - (char *) l2;
++    mbuf->l3_len = (char *) l4 - (char *) l3;
  
 -        if (mbuf->ol_flags & (RTE_MBUF_F_TX_TUNNEL_GENEVE |
 -            RTE_MBUF_F_TX_TUNNEL_VXLAN)) {
 -            mbuf->tso_segsz = dev->mtu - mbuf->l2_len - mbuf->l3_len -
 -                              mbuf->l4_len - mbuf->outer_l3_len;
-+    mbuf->l2_len = (char *) l3 - (char *) l2;
-+    mbuf->l3_len = (char *) l4 - (char *) l3;
-+
 +    if (mbuf->ol_flags & RTE_MBUF_F_TX_TCP_SEG) {
 +        struct tcp_header *th = l4;
 +        uint16_t link_tso_segsz;
@@ -3513,7 +4265,25 @@ index 45f61930d4..489a85f224 100644
      }
  
      while (nb_tx != nb_tx_prep) {
-@@ -4523,10 +4624,11 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
+@@ -3627,15 +3728,12 @@ netdev_dpdk_vhost_get_custom_stats(const struct netdev *netdev,
+         stat_offset += vhost_txq_stats_count;
+     }
+ 
+-    free(vhost_stats_names);
+-    vhost_stats_names = NULL;
+-    free(vhost_stats);
+-    vhost_stats = NULL;
+-
+ out:
+     ovs_mutex_unlock(&dev->mutex);
+ 
+     custom_stats->size = stat_offset;
++    free(vhost_stats_names);
++    free(vhost_stats);
+ 
+     return 0;
+ }
+@@ -4523,10 +4621,11 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
                               int argc, const char *argv[],
                               void *aux OVS_UNUSED)
  {
@@ -3528,7 +4298,7 @@ index 45f61930d4..489a85f224 100644
  
      if (argc == 2) {
          netdev = netdev_from_name(argv[1]);
-@@ -4550,10 +4652,14 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
+@@ -4550,10 +4649,14 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
          ovs_mutex_lock(&dev->mutex);
          ovs_mutex_lock(&dpdk_mp_mutex);
  
@@ -3547,7 +4317,7 @@ index 45f61930d4..489a85f224 100644
  
          ovs_mutex_unlock(&dpdk_mp_mutex);
          ovs_mutex_unlock(&dev->mutex);
-@@ -4565,7 +4671,11 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
+@@ -4565,7 +4668,11 @@ netdev_dpdk_get_mempool_info(struct unixctl_conn *conn,
  
      fclose(stream);
  
@@ -3560,7 +4330,7 @@ index 45f61930d4..489a85f224 100644
  out:
      free(response);
      netdev_close(netdev);
-@@ -5965,6 +6075,7 @@ static int
+@@ -5965,6 +6072,7 @@ static int
  netdev_dpdk_reconfigure(struct netdev *netdev)
  {
      struct netdev_dpdk *dev = netdev_dpdk_cast(netdev);
@@ -3568,7 +4338,7 @@ index 45f61930d4..489a85f224 100644
      bool try_rx_steer;
      int err = 0;
  
-@@ -5976,6 +6087,9 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
+@@ -5976,6 +6084,9 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
          dev->requested_n_rxq += 1;
      }
  
@@ -3578,7 +4348,7 @@ index 45f61930d4..489a85f224 100644
      if (netdev->n_txq == dev->requested_n_txq
          && netdev->n_rxq == dev->requested_n_rxq
          && dev->rx_steer_flags == dev->requested_rx_steer_flags
-@@ -5985,7 +6099,7 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
+@@ -5985,7 +6096,7 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
          && dev->txq_size == dev->requested_txq_size
          && eth_addr_equals(dev->hwaddr, dev->requested_hwaddr)
          && dev->socket_id == dev->requested_socket_id
@@ -3587,7 +4357,7 @@ index 45f61930d4..489a85f224 100644
          /* Reconfiguration is unnecessary */
  
          goto out;
-@@ -5994,10 +6108,14 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
+@@ -5994,10 +6105,14 @@ netdev_dpdk_reconfigure(struct netdev *netdev)
  retry:
      dpdk_rx_steer_unconfigure(dev);
  
@@ -3605,7 +4375,7 @@ index 45f61930d4..489a85f224 100644
          rte_eth_dev_stop(dev->port_id);
      }
 diff --git a/lib/netdev-dummy.c b/lib/netdev-dummy.c
-index cd7e85a818..e8bbf8d514 100644
+index cd7e85a818..a54083ccd2 100644
 --- a/lib/netdev-dummy.c
 +++ b/lib/netdev-dummy.c
 @@ -39,6 +39,7 @@
@@ -3616,7 +4386,240 @@ index cd7e85a818..e8bbf8d514 100644
  #include "sset.h"
  #include "stream.h"
  #include "unaligned.h"
-@@ -2084,11 +2085,20 @@ netdev_dummy_ip4addr(struct unixctl_conn *conn, int argc OVS_UNUSED,
+@@ -149,10 +150,26 @@ struct netdev_dummy {
+     int requested_n_rxq OVS_GUARDED;
+     int requested_numa_id OVS_GUARDED;
+ 
+-    /* Enable netdev IP csum offload. */
+-    bool ol_ip_csum OVS_GUARDED;
+-    /* Flag RX packet with good csum. */
+-    bool ol_ip_csum_set_good OVS_GUARDED;
++    /* Force IP Rx csum good. */
++    bool ol_ip_rx_csum_set_good OVS_GUARDED;
++    /* Force IP Rx csum bad. */
++    bool ol_ip_rx_csum_set_bad OVS_GUARDED;
++    /* Announce netdev IP Tx csum offload. */
++    bool ol_ip_tx_csum OVS_GUARDED;
++    /* Disable IP Tx csum offload. */
++    bool ol_ip_tx_csum_disabled OVS_GUARDED;
++
++    /* Force L4 Rx csum good. */
++    bool ol_l4_rx_csum_set_good OVS_GUARDED;
++    /* Force L4 Rx csum bad. */
++    bool ol_l4_rx_csum_set_bad OVS_GUARDED;
++    /* Force L4 Rx csum partial. */
++    bool ol_l4_rx_csum_set_partial OVS_GUARDED;
++    /* Announce netdev L4 Tx csum offload. */
++    bool ol_l4_tx_csum OVS_GUARDED;
++    /* Disable L4 Tx csum offload. */
++    bool ol_l4_tx_csum_disabled OVS_GUARDED;
++
+     /* Set the segment size for netdev TSO support. */
+     int ol_tso_segsz OVS_GUARDED;
+ };
+@@ -801,12 +818,33 @@ netdev_dummy_get_config(const struct netdev *dev, struct smap *args)
+     /* pcap, rxq_pcap and tx_pcap cannot be recovered because filenames have
+      * been discarded after opening file descriptors */
+ 
+-    if (netdev->ol_ip_csum) {
+-        smap_add_format(args, "ol_ip_csum", "%s", "true");
++    if (netdev->ol_ip_rx_csum_set_good) {
++        smap_add_format(args, "ol_ip_rx_csum_set_good", "%s", "true");
++    }
++    if (netdev->ol_ip_rx_csum_set_bad) {
++        smap_add_format(args, "ol_ip_rx_csum_set_bad", "%s", "true");
++    }
++    if (netdev->ol_ip_tx_csum) {
++        smap_add_format(args, "ol_ip_tx_csum", "%s", "true");
++        if (netdev->ol_ip_tx_csum_disabled) {
++            smap_add_format(args, "ol_ip_tx_csum_disabled", "%s", "true");
++        }
+     }
+ 
+-    if (netdev->ol_ip_csum_set_good) {
+-        smap_add_format(args, "ol_ip_csum_set_good", "%s", "true");
++    if (netdev->ol_l4_rx_csum_set_good) {
++        smap_add_format(args, "ol_l4_rx_csum_set_good", "%s", "true");
++    }
++    if (netdev->ol_l4_rx_csum_set_bad) {
++        smap_add_format(args, "ol_l4_rx_csum_set_bad", "%s", "true");
++    }
++    if (netdev->ol_l4_rx_csum_set_partial) {
++        smap_add_format(args, "ol_l4_rx_csum_set_partial", "%s", "true");
++    }
++    if (netdev->ol_l4_tx_csum) {
++        smap_add_format(args, "ol_l4_tx_csum", "%s", "true");
++        if (netdev->ol_l4_tx_csum_disabled) {
++            smap_add_format(args, "ol_l4_tx_csum_disabled", "%s", "true");
++        }
+     }
+ 
+     if (netdev->ol_tso_segsz && userspace_tso_enabled()) {
+@@ -937,11 +975,36 @@ netdev_dummy_set_config(struct netdev *netdev_, const struct smap *args,
+         }
+     }
+ 
+-    netdev->ol_ip_csum_set_good = smap_get_bool(args, "ol_ip_csum_set_good",
+-                                                false);
+-    netdev->ol_ip_csum = smap_get_bool(args, "ol_ip_csum", false);
+-    if (netdev->ol_ip_csum) {
++    netdev->ol_ip_rx_csum_set_good =
++        smap_get_bool(args, "ol_ip_rx_csum_set_good", false);
++    netdev->ol_ip_rx_csum_set_bad =
++        smap_get_bool(args, "ol_ip_rx_csum_set_bad", false);
++    netdev->ol_ip_tx_csum = smap_get_bool(args, "ol_ip_tx_csum", false);
++    if (netdev->ol_ip_tx_csum) {
+         netdev_->ol_flags |= NETDEV_TX_OFFLOAD_IPV4_CKSUM;
++        netdev->ol_ip_tx_csum_disabled =
++            smap_get_bool(args, "ol_ip_tx_csum_disabled", false);
++    } else {
++        netdev_->ol_flags &= ~NETDEV_TX_OFFLOAD_IPV4_CKSUM;
++        netdev->ol_ip_tx_csum_disabled = true;
++    }
++
++    netdev->ol_l4_rx_csum_set_good =
++        smap_get_bool(args, "ol_l4_rx_csum_set_good", false);
++    netdev->ol_l4_rx_csum_set_bad =
++        smap_get_bool(args, "ol_l4_rx_csum_set_bad", false);
++    netdev->ol_l4_rx_csum_set_partial =
++        smap_get_bool(args, "ol_l4_rx_csum_set_partial", false);
++    netdev->ol_l4_tx_csum = smap_get_bool(args, "ol_l4_tx_csum", false);
++    if (netdev->ol_l4_tx_csum) {
++        netdev_->ol_flags |= NETDEV_TX_OFFLOAD_TCP_CKSUM;
++        netdev_->ol_flags |= NETDEV_TX_OFFLOAD_UDP_CKSUM;
++        netdev->ol_l4_tx_csum_disabled =
++            smap_get_bool(args, "ol_l4_tx_csum_disabled", false);
++    } else {
++        netdev_->ol_flags &= ~NETDEV_TX_OFFLOAD_TCP_CKSUM;
++        netdev_->ol_flags &= ~NETDEV_TX_OFFLOAD_UDP_CKSUM;
++        netdev->ol_l4_tx_csum_disabled = true;
+     }
+ 
+     if (userspace_tso_enabled()) {
+@@ -1130,9 +1193,23 @@ netdev_dummy_rxq_recv(struct netdev_rxq *rxq_, struct dp_packet_batch *batch,
+     netdev->rxq_stats[rxq_->queue_id].bytes += dp_packet_size(packet);
+     netdev->custom_stats[0].value++;
+     netdev->custom_stats[1].value++;
+-    if (netdev->ol_ip_csum_set_good) {
+-        /* The netdev hardware sets the flag when the packet has good csum. */
++
++    if (netdev->ol_ip_rx_csum_set_good) {
+         dp_packet_ol_set_ip_csum_good(packet);
++    } else if (netdev->ol_ip_rx_csum_set_bad) {
++        dp_packet_ol_set_ip_csum_bad(packet);
++    } else {
++        dp_packet_ol_reset_ip_csum_good(packet);
++    }
++
++    if (netdev->ol_l4_rx_csum_set_good) {
++        dp_packet_ol_set_l4_csum_good(packet);
++    } else if (netdev->ol_l4_rx_csum_set_bad) {
++        dp_packet_ol_set_l4_csum_bad(packet);
++    } else if (netdev->ol_l4_rx_csum_set_partial) {
++        dp_packet_ol_set_l4_csum_partial(packet);
++    } else {
++        dp_packet_ol_reset_l4_csum_good(packet);
+     }
+ 
+     if (userspace_tso_enabled() && netdev->ol_tso_segsz) {
+@@ -1141,6 +1218,28 @@ netdev_dummy_rxq_recv(struct netdev_rxq *rxq_, struct dp_packet_batch *batch,
+         dp_packet_hwol_set_csum_tcp(packet);
+     }
+ 
++    if (VLOG_IS_DBG_ENABLED()) {
++        bool ip_csum_good;
++        bool l4_csum_good;
++        bool ip_csum_bad;
++        bool l4_csum_bad;
++
++        ip_csum_good = !!(*dp_packet_ol_flags_ptr(packet)
++                          & DP_PACKET_OL_RX_IP_CKSUM_GOOD);
++        ip_csum_bad = !!(*dp_packet_ol_flags_ptr(packet)
++                         & DP_PACKET_OL_RX_IP_CKSUM_BAD);
++        l4_csum_good = !!(*dp_packet_ol_flags_ptr(packet)
++                          & DP_PACKET_OL_RX_L4_CKSUM_GOOD);
++        l4_csum_bad = !!(*dp_packet_ol_flags_ptr(packet)
++                         & DP_PACKET_OL_RX_L4_CKSUM_BAD);
++        VLOG_DBG("Rx: packet with csum IP %s, L4 %s, segsz %"PRIu16,
++                 ip_csum_good ? (ip_csum_bad ? "good+bad" : "good")
++                              : (ip_csum_bad ? "bad" : "unknown"),
++                 l4_csum_good ? (l4_csum_bad ? "partial" : "good")
++                              : (l4_csum_bad ? "bad" : "unknown"),
++                 dp_packet_get_tso_segsz(packet));
++    }
++
+     ovs_mutex_unlock(&netdev->mutex);
+ 
+     dp_packet_batch_init_packet(batch, packet);
+@@ -1196,9 +1295,18 @@ netdev_dummy_send(struct netdev *netdev, int qid,
+     DP_PACKET_BATCH_FOR_EACH(i, packet, batch) {
+         const void *buffer = dp_packet_data(packet);
+         size_t size = dp_packet_size(packet);
++        uint64_t flags;
+         bool is_tso;
+ 
+         ovs_mutex_lock(&dev->mutex);
++        flags = netdev->ol_flags;
++        if (!dev->ol_ip_tx_csum_disabled) {
++            flags &= ~NETDEV_TX_OFFLOAD_IPV4_CKSUM;
++        }
++        if (!dev->ol_l4_tx_csum_disabled) {
++            flags &= ~NETDEV_TX_OFFLOAD_TCP_CKSUM;
++            flags &= ~NETDEV_TX_OFFLOAD_UDP_CKSUM;
++        }
+         is_tso = userspace_tso_enabled() && dev->ol_tso_segsz &&
+                  dp_packet_hwol_is_tso(packet);
+         ovs_mutex_unlock(&dev->mutex);
+@@ -1228,10 +1336,44 @@ netdev_dummy_send(struct netdev *netdev, int qid,
+             }
+         }
+ 
+-        if (dp_packet_hwol_tx_ip_csum(packet) &&
+-            !dp_packet_ip_checksum_good(packet)) {
+-            dp_packet_ip_set_header_csum(packet, false);
+-            dp_packet_ol_set_ip_csum_good(packet);
++        if (VLOG_IS_DBG_ENABLED()) {
++            bool ip_csum_good;
++            bool l4_csum_good;
++            bool ip_csum_bad;
++            bool l4_csum_bad;
++
++            ip_csum_good = !!(*dp_packet_ol_flags_ptr(packet)
++                              & DP_PACKET_OL_RX_IP_CKSUM_GOOD);
++            ip_csum_bad = !!(*dp_packet_ol_flags_ptr(packet)
++                             & DP_PACKET_OL_RX_IP_CKSUM_BAD);
++            l4_csum_good = !!(*dp_packet_ol_flags_ptr(packet)
++                              & DP_PACKET_OL_RX_L4_CKSUM_GOOD);
++            l4_csum_bad = !!(*dp_packet_ol_flags_ptr(packet)
++                             & DP_PACKET_OL_RX_L4_CKSUM_BAD);
++            VLOG_DBG("Tx: packet with csum IP %s, L4 %s, segsz %"PRIu16
++                     ", Tx flags %s, %s, %s",
++                     ip_csum_good ? (ip_csum_bad ? "good+bad" : "good")
++                                  : (ip_csum_bad ? "bad" : "unknown"),
++                     l4_csum_good ? (l4_csum_bad ? "partial" : "good")
++                                  : (l4_csum_bad ? "bad" : "unknown"),
++                     dp_packet_get_tso_segsz(packet),
++                     dp_packet_hwol_tx_ip_csum(packet) ? "ip_csum" : "none",
++                     dp_packet_hwol_tx_l4_checksum(packet) ? "l4_csum"
++                                                           : "none",
++                     dp_packet_hwol_is_tso(packet) ? "tso" : "none");
++        }
++
++        if (dp_packet_hwol_tx_ip_csum(packet)
++            && !dp_packet_ip_checksum_good(packet)) {
++            dp_packet_ol_send_prepare(packet, flags);
++        }
++        if (dp_packet_hwol_l4_is_tcp(packet)
++            && !dp_packet_l4_checksum_good(packet)) {
++            dp_packet_ol_send_prepare(packet, flags);
++        }
++        if (dp_packet_hwol_l4_is_udp(packet)
++            && !dp_packet_l4_checksum_good(packet)) {
++            dp_packet_ol_send_prepare(packet, flags);
+         }
+ 
+         ovs_mutex_lock(&dev->mutex);
+@@ -2084,11 +2226,20 @@ netdev_dummy_ip4addr(struct unixctl_conn *conn, int argc OVS_UNUSED,
  
      if (netdev && is_dummy_class(netdev->netdev_class)) {
          struct in_addr ip, mask;
@@ -3638,7 +4641,7 @@ index cd7e85a818..e8bbf8d514 100644
              unixctl_command_reply(conn, "OK");
          } else {
              unixctl_command_reply_error(conn, error);
-@@ -2118,6 +2128,11 @@ netdev_dummy_ip6addr(struct unixctl_conn *conn, int argc OVS_UNUSED,
+@@ -2118,6 +2269,11 @@ netdev_dummy_ip6addr(struct unixctl_conn *conn, int argc OVS_UNUSED,
  
              mask = ipv6_create_mask(plen);
              netdev_dummy_add_in6(netdev, &ip6, &mask);
@@ -3651,7 +4654,7 @@ index cd7e85a818..e8bbf8d514 100644
          } else {
              unixctl_command_reply_error(conn, error);
 diff --git a/lib/netdev-linux.c b/lib/netdev-linux.c
-index bf91ef462e..fb18defa0d 100644
+index bf91ef462e..a72b025116 100644
 --- a/lib/netdev-linux.c
 +++ b/lib/netdev-linux.c
 @@ -1029,6 +1029,8 @@ netdev_linux_construct_tap(struct netdev *netdev_)
@@ -3817,14 +4820,45 @@ index bf91ef462e..fb18defa0d 100644
      } else if (dp_packet_hwol_tx_l4_checksum(b)) {
          /* The csum calculation is offloaded. */
          if (dp_packet_hwol_l4_is_tcp(b)) {
+@@ -7264,7 +7275,7 @@ netdev_linux_prepend_vnet_hdr(struct dp_packet *b, int mtu)
+                 const struct ip_header *ip_hdr = l3_off;
+                 csum = ~csum_finish(packet_csum_pseudoheader(ip_hdr));
+             } else if (dp_packet_hwol_tx_ipv6(b)) {
+-                const struct ovs_16aligned_ip6_hdr *ip6_hdr = l4_off;
++                const struct ovs_16aligned_ip6_hdr *ip6_hdr = l3_off;
+                 csum = ~csum_finish(packet_csum_pseudoheader6(ip6_hdr));
+             }
+ 
 diff --git a/lib/netdev-native-tnl.c b/lib/netdev-native-tnl.c
-index dee9ab344e..a9c950db3f 100644
+index dee9ab344e..8be43f8fc1 100644
 --- a/lib/netdev-native-tnl.c
 +++ b/lib/netdev-native-tnl.c
-@@ -61,6 +61,27 @@ static struct vlog_rate_limit err_rl = VLOG_RATE_LIMIT_INIT(60, 5);
+@@ -33,6 +33,7 @@
+ #include <sys/time.h>
+ 
+ #include "byte-order.h"
++#include "coverage.h"
+ #include "csum.h"
+ #include "dp-packet.h"
+ #include "netdev.h"
+@@ -49,6 +50,11 @@
+ VLOG_DEFINE_THIS_MODULE(native_tnl);
+ static struct vlog_rate_limit err_rl = VLOG_RATE_LIMIT_INIT(60, 5);
+ 
++COVERAGE_DEFINE(native_tnl_l3csum_checked);
++COVERAGE_DEFINE(native_tnl_l3csum_err);
++COVERAGE_DEFINE(native_tnl_l4csum_checked);
++COVERAGE_DEFINE(native_tnl_l4csum_err);
++
+ #define VXLAN_HLEN   (sizeof(struct udp_header) +         \
+                       sizeof(struct vxlanhdr))
+ 
+@@ -61,8 +67,29 @@ static struct vlog_rate_limit err_rl = VLOG_RATE_LIMIT_INIT(60, 5);
  uint16_t tnl_udp_port_min = 32768;
  uint16_t tnl_udp_port_max = 61000;
  
+-void *
+-netdev_tnl_ip_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
 +ovs_be16
 +netdev_tnl_get_src_port(struct dp_packet *packet)
 +{
@@ -3846,10 +4880,76 @@ index dee9ab344e..a9c950db3f 100644
 +    return htons(hash + tnl_udp_port_min);
 +}
 +
- void *
- netdev_tnl_ip_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
++static void *
++ip_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
                    unsigned int *hlen)
-@@ -240,71 +261,31 @@ udp_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
+ {
+     void *nh;
+@@ -86,16 +113,20 @@ netdev_tnl_ip_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
+               ((char *)nh - (char *)dp_packet_data(packet));
+ 
+     if (IP_VER(ip->ip_ihl_ver) == 4) {
+-
++        bool bad_csum = dp_packet_ip_checksum_bad(packet);
+         ovs_be32 ip_src, ip_dst;
+ 
+         /* A packet coming from a network device might have the
+          * csum already checked. In this case, skip the check. */
+-        if (OVS_UNLIKELY(!dp_packet_hwol_l3_csum_ipv4_ol(packet))) {
+-            if (csum(ip, IP_IHL(ip->ip_ihl_ver) * 4)) {
+-                VLOG_WARN_RL(&err_rl, "ip packet has invalid checksum");
+-                return NULL;
+-            }
++        if (OVS_UNLIKELY(!bad_csum
++                         && !dp_packet_hwol_l3_csum_ipv4_ol(packet))) {
++            COVERAGE_INC(native_tnl_l3csum_checked);
++            bad_csum = csum(ip, IP_IHL(ip->ip_ihl_ver) * 4);
++        }
++        if (OVS_UNLIKELY(bad_csum)) {
++            COVERAGE_INC(native_tnl_l3csum_err);
++            VLOG_WARN_RL(&err_rl, "ip packet has invalid checksum");
++            return NULL;
+         }
+ 
+         if (ntohs(ip->ip_tot_len) > l3_size) {
+@@ -208,15 +239,18 @@ udp_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
+ {
+     struct udp_header *udp;
+ 
+-    udp = netdev_tnl_ip_extract_tnl_md(packet, tnl, hlen);
++    udp = ip_extract_tnl_md(packet, tnl, hlen);
+     if (!udp) {
+         return NULL;
+     }
+ 
+     if (udp->udp_csum) {
+-        if (OVS_LIKELY(!dp_packet_ol_l4_csum_partial(packet)) &&
+-            OVS_UNLIKELY(!dp_packet_l4_checksum_good(packet))) {
++        bool bad_csum = dp_packet_l4_checksum_bad(packet);
++
++        if (OVS_LIKELY(!bad_csum && !dp_packet_ol_l4_csum_partial(packet))
++            && OVS_UNLIKELY(!dp_packet_l4_checksum_good(packet))) {
+             uint32_t csum;
++            COVERAGE_INC(native_tnl_l4csum_checked);
+             if (netdev_tnl_is_header_ipv6(dp_packet_data(packet))) {
+                 csum = packet_csum_pseudoheader6(dp_packet_l3(packet));
+             } else {
+@@ -227,9 +261,11 @@ udp_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
+                                  ((const unsigned char *)udp -
+                                   (const unsigned char *)dp_packet_eth(packet)
+                                  ));
+-            if (csum_finish(csum)) {
+-                return NULL;
+-            }
++            bad_csum = csum_finish(csum);
++        }
++        if (OVS_UNLIKELY(bad_csum)) {
++            COVERAGE_INC(native_tnl_l4csum_err);
++            return NULL;
+         }
+         tnl->flags |= FLOW_TNL_F_CSUM;
+     }
+@@ -240,71 +276,31 @@ udp_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
      return udp + 1;
  }
  
@@ -3927,7 +5027,7 @@ index dee9ab344e..a9c950db3f 100644
      }
  }
  
-@@ -316,14 +297,18 @@ netdev_tnl_push_udp_header(const struct netdev *netdev OVS_UNUSED,
+@@ -316,14 +312,18 @@ netdev_tnl_push_udp_header(const struct netdev *netdev OVS_UNUSED,
      uint16_t l3_ofs = packet->l3_ofs;
      uint16_t l4_ofs = packet->l4_ofs;
      struct udp_header *udp;
@@ -3948,7 +5048,25 @@ index dee9ab344e..a9c950db3f 100644
      udp->udp_len = htons(ip_tot_size);
  
      if (udp->udp_csum) {
-@@ -871,13 +856,18 @@ netdev_gtpu_push_header(const struct netdev *netdev,
+@@ -461,7 +461,7 @@ parse_gre_header(struct dp_packet *packet,
+     unsigned int ulen;
+     uint16_t greh_protocol;
+ 
+-    greh = netdev_tnl_ip_extract_tnl_md(packet, tnl, &ulen);
++    greh = ip_extract_tnl_md(packet, tnl, &ulen);
+     if (!greh) {
+         return -EINVAL;
+     }
+@@ -642,7 +642,7 @@ netdev_erspan_pop_header(struct dp_packet *packet)
+         goto err;
+     }
+ 
+-    greh = netdev_tnl_ip_extract_tnl_md(packet, tnl, &ulen);
++    greh = ip_extract_tnl_md(packet, tnl, &ulen);
+     if (!greh) {
+         goto err;
+     }
+@@ -871,13 +871,18 @@ netdev_gtpu_push_header(const struct netdev *netdev,
      struct netdev_vport *dev = netdev_vport_cast(netdev);
      struct udp_header *udp;
      struct gtpuhdr *gtpuh;
@@ -3968,7 +5086,7 @@ index dee9ab344e..a9c950db3f 100644
      udp->udp_len = htons(ip_tot_size);
      /* Postpone checksum to the egress netdev. */
      dp_packet_hwol_set_csum_udp(packet);
-@@ -932,9 +922,9 @@ netdev_srv6_build_header(const struct netdev *netdev,
+@@ -932,9 +937,9 @@ netdev_srv6_build_header(const struct netdev *netdev,
                           const struct netdev_tnl_build_header_params *params)
  {
      const struct netdev_tunnel_config *tnl_cfg;
@@ -3979,7 +5097,7 @@ index dee9ab344e..a9c950db3f 100644
      ovs_be16 dl_type;
      int nr_segs;
      int i;
-@@ -978,8 +968,7 @@ netdev_srv6_build_header(const struct netdev *netdev,
+@@ -978,8 +983,7 @@ netdev_srv6_build_header(const struct netdev *netdev,
          return EOPNOTSUPP;
      }
  
@@ -3989,12 +5107,12 @@ index dee9ab344e..a9c950db3f 100644
      for (i = 0; i < nr_segs; i++) {
          /* Segment list is written to the header in reverse order. */
          memcpy(s, &segs[nr_segs - i - 1], sizeof *s);
-@@ -1068,7 +1057,10 @@ netdev_srv6_pop_header(struct dp_packet *packet)
+@@ -1068,7 +1072,10 @@ netdev_srv6_pop_header(struct dp_packet *packet)
      }
  
      pkt_metadata_init_tnl(md);
 -    netdev_tnl_ip_extract_tnl_md(packet, tnl, &hlen);
-+    if (!netdev_tnl_ip_extract_tnl_md(packet, tnl, &hlen)) {
++    if (!ip_extract_tnl_md(packet, tnl, &hlen)) {
 +        goto err;
 +    }
 +
@@ -4002,10 +5120,10 @@ index dee9ab344e..a9c950db3f 100644
  
      return packet;
 diff --git a/lib/netdev-native-tnl.h b/lib/netdev-native-tnl.h
-index eb55dd0417..5d8f1672a8 100644
+index eb55dd0417..47d6b6bbcf 100644
 --- a/lib/netdev-native-tnl.h
 +++ b/lib/netdev-native-tnl.h
-@@ -123,16 +123,7 @@ netdev_tnl_ip_build_header(struct ovs_action_push_tnl *data,
+@@ -123,20 +123,8 @@ netdev_tnl_ip_build_header(struct ovs_action_push_tnl *data,
  extern uint16_t tnl_udp_port_min;
  extern uint16_t tnl_udp_port_max;
  
@@ -4015,14 +5133,18 @@ index eb55dd0417..5d8f1672a8 100644
 -    uint32_t hash;
 -
 -    hash = dp_packet_get_rss_hash(packet);
--
++ovs_be16 netdev_tnl_get_src_port(struct dp_packet *);
+ 
 -    return htons((((uint64_t) hash * (tnl_udp_port_max - tnl_udp_port_min)) >> 32) +
 -                 tnl_udp_port_min);
 -}
-+ovs_be16 netdev_tnl_get_src_port(struct dp_packet *);
- 
+-
+-void *
+-netdev_tnl_ip_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
+-                             unsigned int *hlen);
  void *
- netdev_tnl_ip_extract_tnl_md(struct dp_packet *packet, struct flow_tnl *tnl,
+ netdev_tnl_push_ip_header(struct dp_packet *packet, const void *header,
+                           int size, int *ip_tot_size, ovs_be32 ipv6_label);
 diff --git a/lib/netdev-offload-tc.c b/lib/netdev-offload-tc.c
 index 921d523177..31f3726509 100644
 --- a/lib/netdev-offload-tc.c
@@ -7356,10 +8478,22 @@ index caab2817bd..8e1a56efb0 100755
 +done
 +AT_CLEANUP
 diff --git a/tests/classifier.at b/tests/classifier.at
-index 93a13f32b1..05e82ea968 100644
+index 93a13f32b1..ef85a67c85 100644
 --- a/tests/classifier.at
 +++ b/tests/classifier.at
-@@ -180,8 +180,8 @@ Datapath actions: drop
+@@ -17,6 +17,11 @@ m4_foreach(
+    AT_CHECK([ovstest test-classifier m4_bpatsubst(testname, [versioned], [--versioned])], [0], [], [])
+    AT_CLEANUP])])
+ 
++AT_BANNER([flow classifier stress tests])
++AT_SETUP([flow classifier - prefixes reconfiguration stress test])
++AT_CHECK([ovstest test-classifier stress-prefixes], [0], [stdout])
++AT_CLEANUP
++
+ AT_BANNER([miniflow unit tests])
+ m4_foreach(
+   [testname],
+@@ -180,8 +185,8 @@ Datapath actions: drop
  ])
  
  AT_CHECK([ovs-vsctl set Flow_Table t0 prefixes=ipv6_label], [0])
@@ -7371,7 +8505,7 @@ index 93a13f32b1..05e82ea968 100644
  AT_CHECK([ovs-vsctl set Flow_Table t0 prefixes=nw_dst,nw_dst], [1], [],
  [ovs-vsctl: nw_dst,nw_dst: set contains duplicate value
 diff --git a/tests/dpif-netdev.at b/tests/dpif-netdev.at
-index 790b5a43af..ad97e8fe96 100644
+index 790b5a43af..7cc8c6ead6 100644
 --- a/tests/dpif-netdev.at
 +++ b/tests/dpif-netdev.at
 @@ -230,6 +230,7 @@ m4_define([DPIF_NETDEV_MISS_FLOW_DUMP],
@@ -7382,10 +8516,146 @@ index 790b5a43af..ad97e8fe96 100644
  
     AT_CHECK([ovs-ofctl add-flow br0 action=normal])
     AT_CHECK([ovs-appctl netdev-dummy/receive p1 'in_port(1),packet_type(ns=0,id=0),eth(src=50:54:00:00:00:09,dst=50:54:00:00:00:0a),eth_type(0x0800),ipv4(src=10.0.0.2,dst=10.0.0.1,proto=1,tos=0,ttl=64,frag=no),icmp(type=8,code=0)'])
-@@ -807,6 +808,41 @@ AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
- AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
- AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
- ])
+@@ -743,70 +744,1042 @@ OVS_VSWITCHD_START(
+    add-port br1 p2 -- \
+        set Interface p2 type=dummy --])
+ 
+-# Modify the ip_dst addr to force changing the IP csum.
++AT_CHECK([ovs-appctl vlog/set netdev_dummy:file:dbg])
++
++dnl Modify the ip_dst addr to force changing the IP csum.
+ AT_CHECK([ovs-ofctl add-flow br1 in_port=p1,actions=mod_nw_dst:192.168.1.1,output:p2])
+ 
+ flow_s="\
+-  eth_src=8a:bf:7e:2f:05:84,eth_dst=0a:8f:39:4f:e0:73,dl_type=0x0800,\
+-  nw_src=192.168.123.2,nw_dst=192.168.123.1,nw_proto=6,nw_ttl=64,nw_frag=no,\
+-  tp_src=54392,tp_dst=5201,tcp_flags=ack"
++  eth_src=8a:bf:7e:2f:05:84,eth_dst=0a:8f:39:4f:e0:73,\
++  tcp,ip_src=192.168.123.2,ip_dst=192.168.123.1,ip_frag=no,\
++  tcp_src=54392,tcp_dst=5201,tcp_flags=ack"
++
++good_frame=$(ovs-ofctl compose-packet --bare "${flow_s}")
++
++AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap])
++
++dnl Checks for good packet (Tx offloads disabled).
++flow_expected=$(echo "${flow_s}" | sed 's/192.168.123.1/192.168.1.1/g')
++good_expected=$(ovs-ofctl compose-packet --bare "${flow_expected}")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Checks for bad packet (Tx offloads disabled).
++bad_frame=$(ovs-ofctl compose-packet --bare --bad-csum "${flow_s}")
++bad_expected=$(ovs-ofctl compose-packet --bare --bad-csum "${flow_expected}")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++dnl In this case, datapath will fix the csum as it trusts the Rx status.
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Checks for good packet (Tx offloads enabled).
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_ip_tx_csum=true])
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Checks for bad packet (Tx offloads enabled).
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++dnl In this case, datapath will fix the csum as it trusts the Rx status.
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Special case, to check if Tx offload did happen in the driver.
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_ip_tx_csum_disabled=true])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
++
++dnl The bad IP checksum is left untouched but the IP address and the TCP.
++dnl checksum got updated.
++first_part_bad=$(echo $bad_frame | sed -ne "s/^\(.*\)c0a87b02c0a87b01.*$/\1/p")
++second_part_good=$(echo $good_expected | sed -ne "s/^.*\(c0a87b02c0a80101.*$\)/\1/p")
++
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${first_part_bad}${second_part_good}
++])
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_ip_tx_csum_disabled=false])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
 +
 +dnl Test with IP optional fields in a valid packet.  Note that neither this
 +dnl packet nor the following one contain a correct checksum.  OVS is
@@ -7408,8 +8678,8 @@ index 790b5a43af..ad97e8fe96 100644
 +dnl ipv4(dst=10.0.0.2,src=10.0.0.1,proto=1,len=60,tot_len=68,csum=0xeeee)
 +[4f000044abab00004001eeee0a0000010a000002]))
 +
-+AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum=true])
-+AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum_set_good=true])
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_ip_tx_csum=true])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
 +AT_CHECK([ovs-appctl netdev-dummy/receive p1 OPT_PKT])
 +AT_CHECK([ovs-appctl netdev-dummy/receive p1 MICROGRAM])
 +AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
@@ -7421,10 +8691,934 @@ index 790b5a43af..ad97e8fe96 100644
 +AT_CHECK([echo "MICROGRAM" >> expout])
 +AT_CHECK([tail -n 2 p2.pcap.txt], [0], [expout])
 +
++OVS_VSWITCHD_STOP
++AT_CLEANUP
++
++AT_SETUP([userspace offload - tcp csum offload])
++OVS_VSWITCHD_START(
++  [add-br br1 -- set bridge br1 datapath-type=dummy -- \
++   add-port br1 p1 -- \
++       set Interface p1 type=dummy -- \
++   add-port br1 p2 -- \
++       set Interface p2 type=dummy --])
++
++AT_CHECK([ovs-appctl vlog/set netdev_dummy:file:dbg])
++
++dnl Modify the tcp_dst port to force changing the TCP csum.
++AT_CHECK([ovs-ofctl add-flow br1 in_port=p1,tcp,actions=mod_tp_dst:2222,output:p2])
++
++flow_s="\
++  eth_src=8a:bf:7e:2f:05:84,eth_dst=0a:8f:39:4f:e0:73,\
++  tcp,ip_src=192.168.123.2,ip_dst=192.168.123.1,ip_frag=no,\
++  tcp_src=54392,tcp_dst=5201,tcp_flags=ack"
++
++good_frame=$(ovs-ofctl compose-packet --bare "${flow_s}")
++
++AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap])
++
++dnl Checks for good packet (Tx offloads disabled).
++flow_expected=$(echo "${flow_s}" | sed 's/5201/2222/g')
++good_expected=$(ovs-ofctl compose-packet --bare "${flow_expected}")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for bad packet (Tx offloads disabled).
++bad_frame=$(echo $good_frame | sed -e "s/6b72/dead/")
++dnl 0x6b72 + (5201-2222) == 0x7715
++dnl 0xdead + (5201-2222) == 0xea50
++bad_expected=$(echo $good_expected | sed -e "s/7715/ea50/")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for good packet (Tx offloads enabled).
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum=true])
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for bad packet (Tx offloads enabled).
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Special case, to check if Tx offload did happen in the driver.
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=true])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++
++dnl The bad TCP checksum is left untouched.
++bad_updated=$(echo $good_expected | sed -e "s/7715/dead/")
++
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_updated}
++])
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=false])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++OVS_VSWITCHD_STOP
++AT_CLEANUP
++
++AT_SETUP([userspace offload - udp csum offload])
++OVS_VSWITCHD_START(
++  [add-br br1 -- set bridge br1 datapath-type=dummy -- \
++   add-port br1 p1 -- \
++       set Interface p1 type=dummy -- \
++   add-port br1 p2 -- \
++       set Interface p2 type=dummy --])
++
++AT_CHECK([ovs-appctl vlog/set netdev_dummy:file:dbg])
++
++dnl Modify the udp_dst port to force changing the UDP csum.
++AT_CHECK([ovs-ofctl add-flow br1 in_port=p1,udp,actions=mod_tp_dst:2222,output:p2])
++
++flow_s="\
++  eth_src=8a:bf:7e:2f:05:84,eth_dst=0a:8f:39:4f:e0:73,\
++  udp,ip_src=192.168.123.2,ip_dst=192.168.123.1,ip_frag=no,\
++  udp_src=54392,udp_dst=5201"
++
++good_frame=$(ovs-ofctl compose-packet --bare "${flow_s}")
++
++AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap])
++
++dnl Checks for good packet (Tx offloads disabled).
++flow_expected=$(echo "${flow_s}" | sed 's/5201/2222/g')
++good_expected=$(ovs-ofctl compose-packet --bare "${flow_expected}")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for bad packet (Tx offloads disabled).
++bad_frame=$(echo $good_frame | sed -e "s/bb3b/dead/")
++dnl 0xbb3b + (5201-2222) == 0xc6de
++dnl 0xdead + (5201-2222) == 0xea50
++bad_expected=$(echo $good_expected | sed -e "s/c6de/ea50/")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for good packet (Tx offloads enabled).
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum=true])
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for bad packet (Tx offloads enabled).
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Special case, to check if Tx offload did happen in the driver.
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=true])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++
++dnl The bad UDP checksum is left untouched.
++bad_updated=$(echo $good_expected | sed -e "s/c6de/dead/")
++
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_updated}
++])
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=false])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++OVS_VSWITCHD_STOP
++AT_CLEANUP
++
++AT_SETUP([userspace offload - IPv6 tcp csum offload])
++OVS_VSWITCHD_START(
++  [add-br br1 -- set bridge br1 datapath-type=dummy -- \
++   add-port br1 p1 -- \
++       set Interface p1 type=dummy -- \
++   add-port br1 p2 -- \
++       set Interface p2 type=dummy --])
++
++AT_CHECK([ovs-appctl vlog/set netdev_dummy:file:dbg])
++
++dnl Modify the tcp_dst port to force changing the TCP csum.
++AT_CHECK([ovs-ofctl add-flow br1 in_port=p1,tcp6,actions=mod_tp_dst:2222,output:p2])
++
++flow_s="\
++  eth_src=8a:bf:7e:2f:05:84,eth_dst=0a:8f:39:4f:e0:73,\
++  tcp6,ipv6_src=fe80::2,ipv6_dst=fe80::1,\
++  tcp_src=54392,tcp_dst=5201,tcp_flags=ack"
++
++good_frame=$(ovs-ofctl compose-packet --bare "${flow_s}")
++
++AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap])
++
++dnl Checks for good packet (Tx offloads disabled).
++flow_expected=$(echo "${flow_s}" | sed 's/5201/2222/g')
++good_expected=$(ovs-ofctl compose-packet --bare "${flow_expected}")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for bad packet (Tx offloads disabled).
++bad_frame=$(echo $good_frame | sed -e "s/e5c2/dead/")
++dnl 0xe5c2 + (5201-2222) == 0xf165
++dnl 0xdead + (5201-2222) == 0xea50
++bad_expected=$(echo $good_expected | sed -e "s/f165/ea50/")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for good packet (Tx offloads enabled).
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum=true])
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for bad packet (Tx offloads enabled).
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Special case, to check if Tx offload did happen in the driver.
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=true])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++
++dnl The bad TCP checksum is left untouched.
++bad_updated=$(echo $good_expected | sed -e "s/f165/dead/")
++
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_updated}
++])
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=false])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++OVS_VSWITCHD_STOP
++AT_CLEANUP
++
++AT_SETUP([userspace offload - IPv6 udp csum offload])
++OVS_VSWITCHD_START(
++  [add-br br1 -- set bridge br1 datapath-type=dummy -- \
++   add-port br1 p1 -- \
++       set Interface p1 type=dummy -- \
++   add-port br1 p2 -- \
++       set Interface p2 type=dummy --])
++
++AT_CHECK([ovs-appctl vlog/set netdev_dummy:file:dbg])
++
++dnl Modify the udp_dst port to force changing the UDP csum.
++AT_CHECK([ovs-ofctl add-flow br1 in_port=p1,udp6,actions=mod_tp_dst:2222,output:p2])
++
++flow_s="\
++  eth_src=8a:bf:7e:2f:05:84,eth_dst=0a:8f:39:4f:e0:73,\
++  udp6,ipv6_src=fe80::2,ipv6_dst=fe80::1,\
++  udp_src=54392,udp_dst=5201"
+ 
+ good_frame=$(ovs-ofctl compose-packet --bare "${flow_s}")
+ 
+-# Check if no offload remains ok.
+ AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap])
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum=false])
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum_set_good=false])
++
++dnl Checks for good packet (Tx offloads disabled).
++flow_expected=$(echo "${flow_s}" | sed 's/5201/2222/g')
++good_expected=$(ovs-ofctl compose-packet --bare "${flow_expected}")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for bad packet (Tx offloads disabled).
++bad_frame=$(echo $good_frame | sed -e "s/358c/dead/")
++dnl 0x358c + (5201-2222) == 0x412f
++dnl 0xdead + (5201-2222) == 0xea50
++bad_expected=$(echo $good_expected | sed -e "s/412f/ea50/")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for good packet (Tx offloads enabled).
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum=true])
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
+ AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Checks for bad packet (Tx offloads enabled).
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++
++dnl Special case, to check if Tx offload did happen in the driver.
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=true])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++
++dnl The bad UDP checksum is left untouched.
++bad_updated=$(echo $good_expected | sed -e "s/412f/dead/")
++
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_updated}
++])
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=false])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++OVS_VSWITCHD_STOP
++AT_CLEANUP
++
++AT_SETUP([userspace offload - conntrack])
++OVS_VSWITCHD_START(
++  [add-br br1 -- set bridge br1 datapath-type=dummy -- \
++   add-port br1 p1 -- \
++       set Interface p1 type=dummy -- \
++   add-port br1 p2 -- \
++       set Interface p2 type=dummy --])
++
++AT_CHECK([ovs-appctl vlog/set netdev_dummy:file:dbg])
++
++dnl Modify the ip_dst addr to force changing the IP csum.
++AT_CHECK([ovs-ofctl add-flow br1 'in_port=p1,ip,ct_state=-trk,actions=ct(commit,nat(dst=192.168.1.1),table=0),p2'])
++
++flow_s="\
++  eth_src=8a:bf:7e:2f:05:84,eth_dst=0a:8f:39:4f:e0:73,\
++  tcp,ip_src=192.168.123.2,ip_dst=192.168.123.1,ip_frag=no,\
++  tcp_src=54392,tcp_dst=5201,tcp_flags=ack"
++
++good_frame=$(ovs-ofctl compose-packet --bare "${flow_s}")
++
++AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap])
++
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [0
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [0
++])
+ 
+-# Checksum should change to 0x990 with ip_dst changed to 192.168.1.1
+-# by the datapath while processing the packet.
++dnl Checks for good packet (Tx offloads disabled).
+ flow_expected=$(echo "${flow_s}" | sed 's/192.168.123.1/192.168.1.1/g')
+ good_expected=$(ovs-ofctl compose-packet --bare "${flow_expected}")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [1
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [0
++])
+ AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
+ AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
+ ])
+ 
+-# Check if packets entering the datapath with csum offloading
+-# enabled gets the csum updated properly by egress handling
+-# in the datapath and not by the netdev.
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum=false])
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum_set_good=true])
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
+ AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [1
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [0
++])
+ AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
+ AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
+ ])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [1
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [1
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Checks for bad packet (Tx offloads disabled).
++bad_frame=$(ovs-ofctl compose-packet --bare --bad-csum "${flow_s}")
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [2
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [2
++])
+ 
+-# Check if packets entering the datapath with csum offloading
+-# enabled gets the csum updated properly by netdev and not
+-# by the datapath.
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum=true])
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum_set_good=true])
+-AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [2
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [2
+ ])
+ AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++dnl In this case, datapath will fix the csum as it trusts the Rx status.
+ AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
+ ])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
+ 
+-# Push a packet with bad csum and offloading disabled to check
+-# if the datapath updates the csum, but does not fix the issue.
+-bad_frame=$(ovs-ofctl compose-packet --bare --bad-csum "${flow_s}")
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum=false])
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum_set_good=false])
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=true])
+ AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [2
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [3
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Checks for good packet (Tx offloads enabled).
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_ip_tx_csum=true])
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [3
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [3
++])
+ AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
+-bad_expected=$(ovs-ofctl compose-packet --bare --bad-csum "${flow_expected}")
+-AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_expected}
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [3
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [3
++])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${good_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [3
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [4
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Checks for bad packet (Tx offloads enabled).
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [4
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [5
+ ])
+ 
+-# Push a packet with bad csum and offloading enabled to check
+-# if the driver updates and fixes the csum.
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum=true])
+-AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_csum_set_good=true])
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
+ AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [4
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [5
++])
+ AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++dnl In this case, datapath will fix the csum as it trusts the Rx status.
+ AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_expected}
+ ])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_checked], [0], [4
++])
++AT_CHECK([ovs-appctl coverage/read-counter conntrack_l3csum_err], [0], [6
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Special case, check natted ICMP (for traffic flagged good).
++icmp_frame="0a8f393fe0738abf7e2f05840800450000440001000040010364c0a87b02c0a87b010303746c0000000045000028000100004006037bc0a87b01c0a87b021451d4780000000000000000500220002fc40000"
++icmp_expected="0a8f393fe0738abf7e2f05840800450000440001000040017d64c0a87b02c0a801010303fa6b00000000450000280001000040067d7bc0a80101c0a87b021451d478000000000000000050022000a9c40000"
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=true])
++AT_CHECK([ovs-ofctl add-flow br1 'in_port=p1,icmp,ct_state=-trk,actions=ct(commit,nat(dst=192.168.1.1)),p2'])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${icmp_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${icmp_expected}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_ip_rx_csum_set_good=false])
++
  OVS_VSWITCHD_STOP
  AT_CLEANUP
  
-@@ -1091,3 +1127,66 @@ OVS_VSWITCHD_STOP(["dnl
+@@ -819,6 +1792,8 @@ OVS_VSWITCHD_START(
+    add-port br1 p2 -- \
+        set Interface p2 type=dummy])
+ 
++AT_CHECK([ovs-appctl vlog/set netdev_dummy:file:dbg])
++
+ dnl Simple passthrough rule.
+ AT_CHECK([ovs-ofctl add-flow br1 in_port=p1,actions=output:p2])
+ 
+@@ -832,17 +1807,13 @@ flow_s_v6="in_port(1),eth(src=8a:bf:7e:2f:05:84,dst=0a:8f:39:4f:e0:73),eth_type(
+ 
+ dnl Send from tso to no-tso.
+ AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap -- \
+-                    set Interface p1 options:ol_ip_csum=true -- \
+-                    set Interface p1 options:ol_ip_csum_set_good=false -- \
+                     set Interface p1 options:ol_tso_segsz=500])
+ 
+ AT_CHECK([ovs-appctl netdev-dummy/receive p1 "${flow_s}" --len 2054])
+ AT_CHECK([ovs-appctl netdev-dummy/receive p1 "${flow_s_v6}" --len 2074])
+ 
+ dnl Send from tso to tso.
+-AT_CHECK([ovs-vsctl set Interface p2 options:ol_ip_csum=true -- \
+-                    set Interface p2 options:ol_ip_csum_set_good=false -- \
+-                    set Interface p2 options:ol_tso_segsz=500])
++AT_CHECK([ovs-vsctl set Interface p2 options:ol_tso_segsz=500])
+ 
+ AT_CHECK([ovs-appctl netdev-dummy/receive p1 "${flow_s}" --len 2054])
+ AT_CHECK([ovs-appctl netdev-dummy/receive p1 "${flow_s_v6}" --len 2074])
+@@ -1091,3 +2062,62 @@ OVS_VSWITCHD_STOP(["dnl
  /Error: unknown miniflow extract implementation superstudy./d
  /Error: invalid study_pkt_cnt value: -pmd./d"])
  AT_CLEANUP
@@ -7445,10 +9639,6 @@ index 790b5a43af..ad97e8fe96 100644
 +])
 +AT_CHECK([ovs-ofctl del-flows br0])
 +AT_CHECK([ovs-ofctl -Oopenflow13 add-flows br0 flows.txt])
-+
-+dnl Make sure checksum won't be offloaded.
-+AT_CHECK([ovs-vsctl set Interface p0 options:ol_ip_csum=false])
-+AT_CHECK([ovs-vsctl set Interface p0 options:ol_ip_csum_set_good=false])
 +
 +AT_CHECK([ovs-vsctl set Interface p1 options:pcap=p1.pcap])
 +
@@ -9317,7 +11507,7 @@ index 1c97bf7772..e79c755657 100644
  AT_CHECK([ovs-vsctl del-port br10 dpdkvhostuserclient0], [], [stdout], [stderr])
  OVS_DPDK_STOP_VSWITCHD(["dnl
 diff --git a/tests/system-ipsec.at b/tests/system-ipsec.at
-index d3d27133b9..8e9c8d93ff 100644
+index d3d27133b9..d7ef8e331b 100644
 --- a/tests/system-ipsec.at
 +++ b/tests/system-ipsec.at
 @@ -8,6 +8,18 @@ m4_define([IPSEC_SETUP_UNDERLAY],
@@ -9403,10 +11593,100 @@ index d3d27133b9..8e9c8d93ff 100644
  
  dnl CHECK_ESP_TRAFFIC()
  dnl
-@@ -401,3 +419,302 @@ CHECK_ESP_TRAFFIC
+@@ -401,3 +419,396 @@ CHECK_ESP_TRAFFIC
  
  OVS_TRAFFIC_VSWITCHD_STOP()
  AT_CLEANUP
++
++AT_SETUP([IPsec -- Libreswan - reconciliation interval is respected - ipv4])
++AT_KEYWORDS([ipsec libreswan ipv4 geneve psk reconciliation])
++dnl Note: Geneve test may not work on older kernels due to CVE-2020-25645
++dnl https://bugzilla.redhat.com/show_bug.cgi?id=1883988
++
++CHECK_LIBRESWAN()
++OVS_TRAFFIC_VSWITCHD_START()
++IPSEC_SETUP_UNDERLAY()
++
++m4_define([PSK_OPTIONS], [options:remote_ip=$1 options:psk=swordfish])
++dnl Set up only the left host.
++IPSEC_ADD_NODE_LEFT([10.1.1.1], [10.1.1.254])
++IPSEC_ADD_TUNNEL_LEFT([geneve], PSK_OPTIONS([10.1.1.2]))
++dnl Wait for the monitor to find the new connection.
++OVS_WAIT_UNTIL([grep -q 'tun appeared' left/ovs-monitor-ipsec.log])
++
++dnl Add a few more tunels waiting for the monitor to find them too.
++m4_for([id], [1], 5, [1], [
++  OVS_VSCTL([left], add-port br-ipsec tun-id \
++                    -- set Interface tun-id type=geneve PSK_OPTIONS(10.1.2.id))
++  OVS_WAIT_UNTIL(grep -q 'tun-id appeared' left/ovs-monitor-ipsec.log)
++])
++dnl And now remove all the extra tunnels.
++m4_for([id], [1], 5, [1], [
++  OVS_VSCTL([left], del-port tun-id)
++  OVS_WAIT_UNTIL(grep -q 'tun-id disappeared' left/ovs-monitor-ipsec.log)
++])
++
++dnl Check that none of the connections were marked for reconciliation yet.
++dnl It should take at least 15 seconds for this to happen.
++AT_CHECK([grep -E 'half-loaded|defunct' left/ovs-monitor-ipsec.log], [1])
++AT_CHECK([grep 'Bringing up' left/ovs-monitor-ipsec.log], [1])
++dnl But we should eventually attempt to reconcile the original 'tun' tunnel.
++OVS_WAIT_UNTIL([grep -qE 'Bringing up ipsec connection tun-[[io]]' \
++                         left/ovs-monitor-ipsec.log])
++dnl Now add the right host and check that connection works properly.
++IPSEC_ADD_NODE_RIGHT([10.1.1.2], [10.1.1.254])
++IPSEC_ADD_TUNNEL_RIGHT([geneve], PSK_OPTIONS([10.1.1.1]))
++
++CHECK_ESP_TRAFFIC
++
++OVS_TRAFFIC_VSWITCHD_STOP()
++AT_CLEANUP
++
++AT_SETUP([IPsec -- Libreswan - reconciliation interval is respected - ipv6])
++AT_KEYWORDS([ipsec libreswan ipv6 geneve psk reconciliation])
++dnl Note: Geneve test may not work on older kernels due to CVE-2020-25645
++dnl https://bugzilla.redhat.com/show_bug.cgi?id=1883988
++
++CHECK_LIBRESWAN()
++OVS_TRAFFIC_VSWITCHD_START()
++IPSEC_SETUP_UNDERLAY()
++
++m4_define([PSK_OPTIONS], [options:remote_ip=$1 options:psk=swordfish])
++
++dnl Set up only the left host.
++IPSEC_ADD_NODE_LEFT([fd01::101], [fd01::254])
++IPSEC_ADD_TUNNEL_LEFT([geneve], PSK_OPTIONS([fd01::102]))
++dnl Wait for the monitor to find the new connection.
++OVS_WAIT_UNTIL([grep -q 'tun appeared' left/ovs-monitor-ipsec.log])
++
++dnl Add a few more tunels waiting for the monitor to find them too.
++m4_for([id], [1], 5, [1], [
++  OVS_VSCTL([left], add-port br-ipsec tun-id \
++                    -- set Interface tun-id type=geneve PSK_OPTIONS(fd02::id))
++  OVS_WAIT_UNTIL(grep -q 'tun-id appeared' left/ovs-monitor-ipsec.log)
++])
++dnl And now remove all the extra tunnels.
++m4_for([id], [1], 5, [1], [
++  OVS_VSCTL([left], del-port tun-id)
++  OVS_WAIT_UNTIL(grep -q 'tun-id disappeared' left/ovs-monitor-ipsec.log)
++])
++
++dnl Check that none of the connections were marked for reconciliation yet.
++dnl It should take at least 15 seconds for this to happen.
++AT_CHECK([grep -E 'half-loaded|defunct' left/ovs-monitor-ipsec.log], [1])
++AT_CHECK([grep 'Bringing up' left/ovs-monitor-ipsec.log], [1])
++dnl But we should eventually attempt to reconcile the original 'tun' tunnel.
++OVS_WAIT_UNTIL([grep -qE 'Bringing up ipsec connection tun-[[io]]' \
++                         left/ovs-monitor-ipsec.log])
++
++dnl Now add the right host and check that connection works properly.
++IPSEC_ADD_NODE_RIGHT([fd01::102], [fd01::254])
++IPSEC_ADD_TUNNEL_RIGHT([geneve], PSK_OPTIONS([fd01::101]))
++
++CHECK_ESP_TRAFFIC
++
++OVS_TRAFFIC_VSWITCHD_STOP()
++AT_CLEANUP
 +
 +AT_SETUP([IPsec -- Libreswan - established conns survive new additions - ipv4])
 +AT_KEYWORDS([ipsec libreswan ipv4 geneve psk persistence])
@@ -9625,6 +11905,10 @@ index d3d27133b9..8e9c8d93ff 100644
 +    auto=
 +fi
 +
++dnl Wait for the monitor to be done with all the connections.
++OVS_WAIT_UNTIL([grep -q 'all(19) configured tunnels are Up' \
++                    $ovs_base/node-1/ovs-monitor-ipsec.log])
++
 +dnl Remove connections for two tunnels.  One fully and one partially.
 +AT_CHECK([ipsec $auto --ctlsocket $ovs_base/node-1/pluto.ctl \
 +                      --config $ovs_base/node-1/ipsec.conf \
@@ -9637,7 +11921,7 @@ index d3d27133b9..8e9c8d93ff 100644
 +                      --delete tun-2-out-1], [0], [stdout])
 +
 +dnl Wait for the monitor to notice the missing connections.
-+OVS_WAIT_UNTIL([grep -q 'tun-2.*need to reconcile' \
++OVS_WAIT_UNTIL([grep -qE 'tun-[[25]] .*need to reconcile' \
 +                    $ovs_base/node-1/ovs-monitor-ipsec.log])
 +
 +dnl Wait for all the connections to be loaded back.
@@ -12191,6 +14475,232 @@ index d9b5b7e4c4..49b277a089 100644
 +[
 +    AT_SKIP_IF([:])
 +])
+diff --git a/tests/test-classifier.c b/tests/test-classifier.c
+index 2c1604a01e..6ac276d2e0 100644
+--- a/tests/test-classifier.c
++++ b/tests/test-classifier.c
+@@ -37,6 +37,7 @@
+ #include "command-line.h"
+ #include "fatal-signal.h"
+ #include "flow.h"
++#include "openvswitch/vlog.h"
+ #include "ovstest.h"
+ #include "ovs-atomic.h"
+ #include "ovs-thread.h"
+@@ -418,6 +419,7 @@ compare_classifiers(struct classifier *cls, size_t n_invisible_rules,
+         const struct cls_rule *cr0, *cr1, *cr2;
+         struct flow flow;
+         struct flow_wildcards wc;
++        uint32_t n_tries;
+         unsigned int x;
+ 
+         flow_wildcards_init_catchall(&wc);
+@@ -439,7 +441,8 @@ compare_classifiers(struct classifier *cls, size_t n_invisible_rules,
+         flow.nw_tos = nw_dscp_values[get_value(&x, N_NW_DSCP_VALUES)];
+ 
+         /* This assertion is here to suppress a GCC 4.9 array-bounds warning */
+-        ovs_assert(cls->n_tries <= CLS_MAX_TRIES);
++        atomic_read_relaxed(&cls->n_tries, &n_tries);
++        ovs_assert(n_tries <= CLS_MAX_TRIES);
+ 
+         cr0 = classifier_lookup(cls, version, &flow, &wc, NULL);
+         cr1 = tcls_lookup(tcls, &flow);
+@@ -509,15 +512,15 @@ static void
+ verify_tries(struct classifier *cls)
+     OVS_NO_THREAD_SAFETY_ANALYSIS
+ {
+-    unsigned int n_rules = 0;
+-    int i;
+-
+-    for (i = 0; i < cls->n_tries; i++) {
+-        const struct mf_field * cls_field
+-            = ovsrcu_get(struct mf_field *, &cls->tries[i].field);
+-        n_rules += trie_verify(&cls->tries[i].root, 0, cls_field->n_bits);
++    unsigned int n_rules;
++    uint32_t i, n_tries;
++
++    atomic_read_explicit(&cls->n_tries, &n_tries, memory_order_acquire);
++    for (i = 0; i < n_tries; i++) {
++        n_rules = trie_verify(&cls->tries[i].root, 0,
++                              cls->tries[i].field->n_bits);
++        assert(n_rules <= cls->n_rules);
+     }
+-    assert(n_rules <= cls->n_rules);
+ }
+ 
+ static void
+@@ -755,11 +758,22 @@ shuffle_u32s(uint32_t *p, size_t n)
+         *q = tmp;
+     }
+ }
++
++static void
++shuffle_fields(enum mf_field_id *p, size_t n)
++{
++    for (; n > 1; n--, p++) {
++        enum mf_field_id *q = &p[random_range(n)];
++        enum mf_field_id tmp = *p;
++        *p = *q;
++        *q = tmp;
++    }
++}
+ 
+ /* Classifier tests. */
+ 
+-static enum mf_field_id trie_fields[2] = {
+-    MFF_IPV4_DST, MFF_IPV4_SRC
++static enum mf_field_id trie_fields[4] = {
++    MFF_IPV4_DST, MFF_IPV4_SRC, MFF_IPV6_DST, MFF_IPV6_SRC,
+ };
+ 
+ static void
+@@ -1284,7 +1298,7 @@ static int n_tables;            /* Number of subtables. */
+ static int n_threads;           /* Number of threads to search and mutate. */
+ static int n_lookups;           /* Number of lookups each thread performs. */
+ 
+-static void benchmark(bool use_wc);
++static void benchmark(bool use_wc, bool stress_prefixes);
+ 
+ static int
+ elapsed(const struct timeval *start)
+@@ -1335,9 +1349,29 @@ run_benchmarks(struct ovs_cmdl_context *ctx)
+            n_rules, n_priorities, n_tables, n_threads, n_lookups);
+ 
+     puts("\nWithout wildcards: \n");
+-    benchmark(false);
++    benchmark(false, false);
+     puts("\nWith wildcards: \n");
+-    benchmark(true);
++    benchmark(true, false);
++}
++
++static void
++run_prefix_stress(struct ovs_cmdl_context *ctx OVS_UNUSED)
++{
++    vlog_set_levels(NULL, VLF_ANY_DESTINATION, VLL_OFF);
++    vlog_set_levels(NULL, VLF_CONSOLE, VLL_WARN);
++
++    n_rules = 10000;
++    n_priorities = 2;
++    n_tables = 30;
++    n_threads = 2;
++    n_lookups = 2000000;
++
++    printf("\nStress testing prefixes with:\n"
++           "%d rules with %d priorities in %d tables, "
++           "%d threads doing %d lookups each\n",
++           n_rules, n_priorities, n_tables, n_threads, n_lookups);
++
++    benchmark(true, true);
+ }
+ 
+ struct cls_aux {
+@@ -1345,6 +1379,7 @@ struct cls_aux {
+     size_t n_lookup_flows;
+     struct flow *lookup_flows;
+     bool use_wc;
++    bool quiesce;
+     atomic_int hits;
+     atomic_int misses;
+ };
+@@ -1380,15 +1415,47 @@ lookup_classifier(void *aux_)
+         } else {
+             misses++;
+         }
++        if (aux->quiesce) {
++            ovsrcu_quiesce();
++        }
+     }
+     atomic_add(&aux->hits, hits, &old_hits);
+     atomic_add(&aux->misses, misses, &old_misses);
+     return NULL;
+ }
+ 
++struct prefix_aux {
++    struct classifier *cls;
++    atomic_bool running;
++    size_t n_updates;
++};
++
++static void *
++update_prefixes(void *aux_)
++{
++    struct prefix_aux *aux = aux_;
++    size_t n, n_updates = 0;
++    bool running = true;
++
++    random_set_seed(1);
++
++    while (running) {
++        n_updates++;
++
++        shuffle_fields(trie_fields, ARRAY_SIZE(trie_fields));
++        n = random_range(ARRAY_SIZE(trie_fields) + 1);
++        classifier_set_prefix_fields(aux->cls, trie_fields, n);
++        verify_tries(aux->cls);
++
++        atomic_read_relaxed(&aux->running, &running);
++    }
++    aux->n_updates = n_updates;
++    return NULL;
++}
++
+ /* Benchmark classification. */
+ static void
+-benchmark(bool use_wc)
++benchmark(bool use_wc, bool stress_prefixes)
+ {
+     struct classifier cls;
+     ovs_version_t version = OVS_VERSION_MIN;
+@@ -1419,6 +1486,7 @@ benchmark(bool use_wc)
+ 
+     /* Create lookup flows. */
+     aux.use_wc = use_wc;
++    aux.quiesce = stress_prefixes;
+     aux.cls = &cls;
+     aux.n_lookup_flows = 2 * N_FLOW_VALUES;
+     aux.lookup_flows = xzalloc(aux.n_lookup_flows * sizeof *aux.lookup_flows);
+@@ -1463,6 +1531,18 @@ benchmark(bool use_wc)
+         }
+     }
+ 
++    pthread_t prefix_thread;
++    struct prefix_aux paux;
++
++    if (stress_prefixes) {
++        paux.cls = &cls;
++        paux.n_updates = 0;
++        atomic_init(&paux.running, true);
++
++        prefix_thread = ovs_thread_create("prefixes", update_prefixes, &paux);
++        ovsrcu_quiesce_start();
++    }
++
+     /* Lookup. */
+     xgettimeofday(&start);
+     threads = xmalloc(n_threads * sizeof *threads);
+@@ -1477,6 +1557,13 @@ benchmark(bool use_wc)
+ 
+     free(threads);
+ 
++    if (stress_prefixes) {
++        atomic_store_relaxed(&paux.running, false);
++        xpthread_join(prefix_thread, NULL);
++        printf("Prefixes updated %"PRIuSIZE" times.\n", paux.n_updates);
++        ovsrcu_quiesce_end();
++    }
++
+     int hits, misses;
+     atomic_read(&aux.hits, &hits);
+     atomic_read(&aux.misses, &misses);
+@@ -1850,6 +1937,7 @@ static const struct ovs_cmdl_command commands[] = {
+     {"many-rules-in-two-tables", NULL, 0, 0, test_many_rules_in_two_tables, OVS_RO },
+     {"many-rules-in-five-tables", NULL, 0, 0, test_many_rules_in_five_tables, OVS_RO },
+     {"benchmark", NULL, 0, 5, run_benchmarks, OVS_RO },
++    {"stress-prefixes", NULL, 0, 0, run_prefix_stress, OVS_RO },
+ 
+     /* Miniflow and minimask tests. */
+     {"miniflow", NULL, 0, 0, test_miniflow, OVS_RO },
 diff --git a/tests/test-multipath.c b/tests/test-multipath.c
 index 08d2cbaebf..4e9a3ab5c2 100644
 --- a/tests/test-multipath.c
@@ -12515,7 +15025,7 @@ index 7d899fbbfd..5d88d38f26 100644
  
      ovs_assert(snprintf(s, 6, "abcde") == 5);
 diff --git a/tests/tunnel-push-pop-ipv6.at b/tests/tunnel-push-pop-ipv6.at
-index a8dd28c5b5..abf9b1d64c 100644
+index a8dd28c5b5..7e3b50b664 100644
 --- a/tests/tunnel-push-pop-ipv6.at
 +++ b/tests/tunnel-push-pop-ipv6.at
 @@ -19,11 +19,12 @@ AT_CHECK([ovs-vsctl add-port int-br3 t3 -- set Interface t3 type=srv6 \
@@ -12592,7 +15102,51 @@ index a8dd28c5b5..abf9b1d64c 100644
  ])
  
  AT_CHECK([ovs-ofctl add-flow br0 action=normal])
-@@ -636,3 +642,260 @@ Listening ports:
+@@ -396,7 +402,7 @@ AT_CHECK([ovs-appctl tnl/arp/show | tail -n+3 | sort], [0], [dnl
+ 2001:cafe::92                                 f8:bc:12:44:34:c8   br0
+ ])
+ 
+-dnl Receiving Neighbot Advertisement with incorrect VLAN id should not alter tunnel neighbor cache
++dnl Receiving Neighbor Advertisement with incorrect VLAN id should not alter tunnel neighbor cache
+ AT_CHECK([ovs-vsctl set port br0 tag=10])
+ AT_CHECK([ovs-appctl netdev-dummy/receive p0 'in_port(1),eth(src=f8:bc:12:44:34:b6,dst=aa:55:aa:55:00:00),eth_type(0x8100),vlan(vid=99,pcp=7),encap(eth_type(0x86dd),ipv6(src=2001:cafe::92,dst=2001:cafe::88,label=0,proto=58,tclass=0,hlimit=255,frag=no),icmpv6(type=136,code=0),nd(target=2001:cafe::92,sll=00:00:00:00:00:00,tll=f8:bc:12:44:34:b6))'])
+ 
+@@ -581,6 +587,34 @@ AT_CHECK([tail -1 stdout], [0],
+   [Datapath actions: tnl_push(tnl_port(4789),header(size=70,type=4,eth(dst=f8:bc:12:44:ca:fe,src=aa:55:aa:55:00:00,dl_type=0x86dd),ipv6(src=2001:cafe::88,dst=2001:cafe::92,label=0,proto=17,tclass=0x0,hlimit=64),udp(src=0,dst=4789,csum=0xffff),vxlan(flags=0x8000000,vni=0x7b)),out_port(100)),1
+ ])
+ 
++dnl No drop so far.
++AT_CHECK([ovs-appctl coverage/read-counter datapath_drop_tunnel_pop_error], [0], [0
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l3csum_err], [0], [0
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l4csum_err], [0], [0
++])
++dnl Yet csum validation happened on all previous packets (with non null checksums).
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l3csum_checked], [0], [0
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l4csum_checked], [0], [1
++])
++
++
++dnl Send a VXLAN packet with bad UDP checksum.
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000f8bc1244cafe86dd60000000003a11402001cafe0000000000000000000000922001cafe000000000000000000000088c85312b5003aDEAD0c00000300007b00ffffffffffff00000000000008004500001c0001000040117cce7f0000017f0000010035003500080172'])
++
++AT_CHECK([ovs-appctl coverage/read-counter datapath_drop_tunnel_pop_error], [0], [1
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l3csum_err], [0], [0
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l4csum_err], [0], [1
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l3csum_checked], [0], [0
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l4csum_checked], [0], [2
++])
++
+ AT_CHECK([ovs-appctl tnl/arp/show | tail -n+3 | sort], [0], [dnl
+ 2001:cafe::92                                 f8:bc:12:44:ca:fe   br0
+ 2001:cafe::93                                 f8:bc:12:44:34:b7   br0
+@@ -636,3 +670,260 @@ Listening ports:
  
  OVS_VSWITCHD_STOP
  AT_CLEANUP
@@ -12854,7 +15408,7 @@ index a8dd28c5b5..abf9b1d64c 100644
 +OVS_VSWITCHD_STOP
 +AT_CLEANUP
 diff --git a/tests/tunnel-push-pop.at b/tests/tunnel-push-pop.at
-index b1440f5904..061650860d 100644
+index b1440f5904..a5196d6210 100644
 --- a/tests/tunnel-push-pop.at
 +++ b/tests/tunnel-push-pop.at
 @@ -30,17 +30,15 @@ dummy@ovs-dummy: hit:0 missed:0
@@ -12908,7 +15462,97 @@ index b1440f5904..061650860d 100644
  
  AT_CHECK([ovs-ofctl add-flow br0 action=normal])
  
-@@ -690,12 +691,12 @@ AT_CHECK([ovs-vsctl add-port int-br t2 -- set Interface t2 type=geneve \
+@@ -513,6 +514,30 @@ AT_CHECK([tail -1 stdout], [0],
+ ])
+ AT_CHECK([ovs-ofctl del-flows int-br])
+ 
++dnl Check decapsulation of VXLAN packet
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003a00000800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003a02320800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003a202e0c00000300015900fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++ovs-appctl time/warp 1000
++AT_CHECK([ovs-ofctl dump-ports int-br | grep -E 'port  [[248]]:' | sort], [0], [dnl
++  port  2: rx pkts=2, bytes=84, drop=?, errs=?, frame=?, over=?, crc=?
++  port  4: rx pkts=0, bytes=0, drop=?, errs=?, frame=?, over=?, crc=?
++  port  8: rx pkts=1, bytes=42, drop=?, errs=?, frame=?, over=?, crc=?
++])
++
++dnl Idem, with Rx cksum good
++AT_CHECK([ovs-vsctl set interface p0 options:ol_ip_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003a00000800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003a02320800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003a202e0c00000300015900fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++AT_CHECK([ovs-vsctl set interface p0 options:ol_ip_rx_csum_set_good=false])
++ovs-appctl time/warp 1000
++AT_CHECK([ovs-ofctl dump-ports int-br | grep -E 'port  [[248]]:' | sort], [0], [dnl
++  port  2: rx pkts=4, bytes=168, drop=?, errs=?, frame=?, over=?, crc=?
++  port  4: rx pkts=0, bytes=0, drop=?, errs=?, frame=?, over=?, crc=?
++  port  8: rx pkts=2, bytes=84, drop=?, errs=?, frame=?, over=?, crc=?
++])
++
+ dnl Check decapsulation of GRE packet
+ AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500007e79464000402fba550101025c0101025820006558000001c8fe71d883724fbeb6f4e1494a080045000054ba200000400184861e0000011e00000200004227e75400030af3195500000000f265010000000000101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637'])
+ AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500007e79464000402fba550101025c0101025820006558000001c8fe71d883724fbeb6f4e1494a080045000054ba200000400184861e0000011e00000200004227e75400030af3195500000000f265010000000000101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637'])
+@@ -534,14 +559,53 @@ AT_CHECK([ovs-ofctl dump-ports int-br | grep 'port  7'], [0], [dnl
+   port  7: rx pkts=3, bytes=252, drop=?, errs=?, frame=?, over=?, crc=?
+ ])
+ 
+-AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500007079464000402fba600101025c0101025820000800000001c845000054ba200000400184861e0000011e00000200004227e75400030af3195500000000f265010000000000101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637'])
++dnl No drop so far.
++AT_CHECK([ovs-appctl coverage/read-counter datapath_drop_tunnel_pop_error], [0], [0
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l3csum_err], [0], [0
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l4csum_err], [0], [0
++])
++dnl Yet csum validation happened on all previous packets.
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l3csum_checked], [0], [12
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l4csum_checked], [0], [4
++])
++
++dnl Send various incorrect bad IP checksum packets.
++dnl GRE
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500007079464000402fDEAD0101025c0101025820000800000001c845000054ba200000400184861e0000011e00000200004227e75400030af3195500000000f265010000000000101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637'])
++dnl VxLAN
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e000100004011DEAD0101025c0101025812b512b5003a00000800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++dnl VxLAN-GPE
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e000100004011DEAD0101025c0101025812b512b5003a202e0c00000300015900fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++
++dnl Idem, with Rx cksum bad but with a valid and an invalid packet.
++AT_CHECK([ovs-vsctl set interface p0 options:ol_ip_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003a02320800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500007079464000402fDEAD0101025c0101025820000800000001c845000054ba200000400184861e0000011e00000200004227e75400030af3195500000000f265010000000000101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637'])
++AT_CHECK([ovs-vsctl set interface p0 options:ol_ip_rx_csum_set_bad=false])
++
++dnl Send various incorrect bad UDP checksum packets.
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003aDEAD0800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++
++dnl Idem, with Rx cksum bad but with a valid and an invalid packet.
++AT_CHECK([ovs-vsctl set interface p0 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003a02320800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004500004e00010000401173e90101025c0101025812b512b5003aDEAD0800000000007b00fe71d883724fbeb6f4e1494a08004500001c0001000040013ede1e0000011e0000020000ffff00000000'])
++AT_CHECK([ovs-vsctl set interface p0 options:ol_l4_rx_csum_set_bad=false])
+ 
+ ovs-appctl time/warp 5000
+ 
+-AT_CHECK([
+-ovs-appctl coverage/read-counter datapath_drop_tunnel_pop_error
+-], [0], [dnl
+-1
++AT_CHECK([ovs-appctl coverage/read-counter datapath_drop_tunnel_pop_error], [0], [8
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l3csum_err], [0], [5
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l4csum_err], [0], [3
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l3csum_checked], [0], [18
++])
++AT_CHECK([ovs-appctl coverage/read-counter native_tnl_l4csum_checked], [0], [5
+ ])
+ 
+ AT_CHECK([ovs-appctl netdev-dummy/receive p0 'aa55aa550000001b213cab6408004503007079464000402fba600101025c0101025820000800000001c845000054ba200000400184861e0000011e00000200004227e75400030af3195500000000f265010000000000101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334353637'])
+@@ -690,12 +754,12 @@ AT_CHECK([ovs-vsctl add-port int-br t2 -- set Interface t2 type=geneve \
                         options:remote_ip=1.1.2.92 options:key=123 ofport_request=2 \
                         ])
  
@@ -12925,7 +15569,7 @@ index b1440f5904..061650860d 100644
  ])
  
  AT_CHECK([ovs-ofctl add-flow br0 action=normal])
-@@ -731,11 +732,12 @@ AT_CHECK([ovs-vsctl add-port int-br t2 dnl
+@@ -731,11 +795,12 @@ AT_CHECK([ovs-vsctl add-port int-br t2 dnl
            -- set Interface t2 type=geneve options:remote_ip=1.1.2.92 dnl
                                options:key=123 ofport_request=2])
  
@@ -12941,7 +15585,7 @@ index b1440f5904..061650860d 100644
  ])
  AT_CHECK([ovs-ofctl add-flow br0 action=normal])
  
-@@ -765,6 +767,16 @@ dnl Sending again to exercise the non-miss upcall path.
+@@ -765,6 +830,16 @@ dnl Sending again to exercise the non-miss upcall path.
  AT_CHECK([ovs-appctl netdev-dummy/receive int-br "${packet}4"])
  OVS_WAIT_UNTIL([test `ovs-pcap p0.pcap | grep -E "${encap}${packet}4" | wc -l` -ge 2])
  
@@ -12958,7 +15602,7 @@ index b1440f5904..061650860d 100644
  dnl Output to tunnel from the controller.
  AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out int-br CONTROLLER "debug_slow,output:2" "${packet}5"])
  OVS_WAIT_UNTIL([test `ovs-pcap p0.pcap | grep -E "${encap}${packet}5" | wc -l` -ge 1])
-@@ -777,6 +789,88 @@ AT_CHECK([ovs-appctl dpctl/dump-flows | grep -q 'slow_path(action)'], [0])
+@@ -777,6 +852,88 @@ AT_CHECK([ovs-appctl dpctl/dump-flows | grep -q 'slow_path(action)'], [0])
  OVS_VSWITCHD_STOP
  AT_CLEANUP
  
@@ -13047,7 +15691,7 @@ index b1440f5904..061650860d 100644
  AT_SETUP([tunnel_push_pop - underlay bridge match])
  
  OVS_VSWITCHD_START([add-port br0 p0 -- set Interface p0 type=dummy ofport_request=1 other-config:hwaddr=aa:55:aa:55:00:00])
-@@ -796,8 +890,11 @@ dummy@ovs-dummy: hit:0 missed:0
+@@ -796,8 +953,11 @@ dummy@ovs-dummy: hit:0 missed:0
  
  AT_CHECK([ovs-appctl netdev-dummy/ip4addr br0 1.1.2.88/24], [0], [OK
  ])
@@ -13060,7 +15704,7 @@ index b1440f5904..061650860d 100644
  AT_CHECK([ovs-ofctl add-flow br0 'arp,priority=1,action=normal'])
  
  dnl Use arp reply to achieve tunnel next hop mac binding
-@@ -840,11 +937,12 @@ AT_CHECK([ovs-vsctl add-port int-br t2 dnl
+@@ -840,11 +1000,12 @@ AT_CHECK([ovs-vsctl add-port int-br t2 dnl
            -- set Interface t2 type=geneve options:remote_ip=1.1.2.92 dnl
                                options:key=123 ofport_request=2])
  
@@ -13076,7 +15720,7 @@ index b1440f5904..061650860d 100644
  ])
  AT_CHECK([ovs-ofctl add-flow br0 action=normal])
  
-@@ -908,10 +1006,12 @@ AT_CHECK([ovs-vsctl set port p8  tag=42 dnl
+@@ -908,10 +1069,12 @@ AT_CHECK([ovs-vsctl set port p8  tag=42 dnl
                   -- set port br0 tag=42 dnl
                   -- set port p7  tag=200])
  
@@ -13091,7 +15735,7 @@ index b1440f5904..061650860d 100644
  ])
  
  dnl Send an ARP reply to port b8 on br0, so that packets will be forwarded
-@@ -953,10 +1053,12 @@ AT_CHECK([ovs-vsctl add-port ovs-tun0 tun0 dnl
+@@ -953,10 +1116,12 @@ AT_CHECK([ovs-vsctl add-port ovs-tun0 tun0 dnl
            -- add-port ovs-tun0 p7 dnl
            -- set interface p7 type=dummy ofport_request=7])
  
@@ -13106,7 +15750,7 @@ index b1440f5904..061650860d 100644
  ])
  
  dnl Send an ARP reply to port b8 on br0, so that packets will be forwarded
-@@ -993,3 +1095,249 @@ udp(src=0,dst=4789,csum=0x0),vxlan(flags=0x8000000,vni=0x0)),out_port(100)),8),7
+@@ -993,3 +1158,249 @@ udp(src=0,dst=4789,csum=0x0),vxlan(flags=0x8000000,vni=0x0)),out_port(100)),8),7
  
  OVS_VSWITCHD_STOP
  AT_CLEANUP
