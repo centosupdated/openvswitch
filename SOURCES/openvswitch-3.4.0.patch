@@ -2502,7 +2502,7 @@ index f0594e5f5c..d4bdadc42d 100644
                                                numa_cur->numa_id);
              if (!numa_est) {
 diff --git a/lib/flow.c b/lib/flow.c
-index 9be4375246..e741e589d3 100644
+index 9be4375246..471495cccd 100644
 --- a/lib/flow.c
 +++ b/lib/flow.c
 @@ -402,6 +402,14 @@ parse_ethertype(const void **datap, size_t *sizep)
@@ -2556,7 +2556,61 @@ index 9be4375246..e741e589d3 100644
   *
   * The caller must ensure that 'packet' is at least ETH_HEADER_LEN bytes
   * long.'*/
-@@ -3374,7 +3389,7 @@ flow_compose(struct dp_packet *p, const struct flow *flow,
+@@ -1233,6 +1248,10 @@ parse_tcp_flags(struct dp_packet *packet,
+ 
+         size = tot_len;   /* Never pull padding. */
+         data_pull(&data, &size, ip_len);
++        dp_packet_hwol_set_tx_ipv4(packet);
++        if (dp_packet_ip_checksum_good(packet)) {
++            dp_packet_hwol_set_tx_ip_csum(packet);
++        }
+     } else if (dl_type == htons(ETH_TYPE_IPV6)) {
+         const struct ovs_16aligned_ip6_hdr *nh = data;
+         uint16_t plen;
+@@ -1245,6 +1264,7 @@ parse_tcp_flags(struct dp_packet *packet,
+         }
+         data_pull(&data, &size, sizeof *nh);
+ 
++        dp_packet_hwol_set_tx_ipv6(packet);
+         plen = ntohs(nh->ip6_plen); /* Never pull padding. */
+         dp_packet_set_l2_pad_size(packet, size - plen);
+         size = plen;
+@@ -1262,11 +1282,29 @@ parse_tcp_flags(struct dp_packet *packet,
+     }
+ 
+     packet->l4_ofs = (uint16_t)((char *)data - frame);
+-    if (!(nw_frag & FLOW_NW_FRAG_LATER) && nw_proto == IPPROTO_TCP &&
+-        size >= TCP_HEADER_LEN) {
+-        const struct tcp_header *tcp = data;
+-
+-        return TCP_FLAGS(tcp->tcp_ctl);
++    if (!(nw_frag & FLOW_NW_FRAG_LATER)) {
++        if (nw_proto == IPPROTO_TCP && size >= TCP_HEADER_LEN) {
++            const struct tcp_header *tcp = data;
++
++            dp_packet_ol_l4_csum_check_partial(packet);
++            if (dp_packet_l4_checksum_good(packet)
++                || dp_packet_ol_l4_csum_partial(packet)) {
++                dp_packet_hwol_set_csum_tcp(packet);
++            }
++            return TCP_FLAGS(tcp->tcp_ctl);
++        } else if (nw_proto == IPPROTO_UDP && size >= UDP_HEADER_LEN) {
++            dp_packet_ol_l4_csum_check_partial(packet);
++            if (dp_packet_l4_checksum_good(packet)
++                || dp_packet_ol_l4_csum_partial(packet)) {
++                dp_packet_hwol_set_csum_udp(packet);
++            }
++        } else if (nw_proto == IPPROTO_SCTP && size >= SCTP_HEADER_LEN) {
++            dp_packet_ol_l4_csum_check_partial(packet);
++            if (dp_packet_l4_checksum_good(packet)
++                || dp_packet_ol_l4_csum_partial(packet)) {
++                dp_packet_hwol_set_csum_sctp(packet);
++            }
++        }
+     }
+ 
+     return 0;
+@@ -3374,7 +3412,7 @@ flow_compose(struct dp_packet *p, const struct flow *flow,
               * bit.
               */
              ip->ip_csum ^= (OVS_FORCE ovs_be16) 0x1;
@@ -3072,7 +3126,7 @@ index 7cced0f226..22e51c7b4c 100644
      return 0;
  }
 diff --git a/lib/netdev-dummy.c b/lib/netdev-dummy.c
-index e8bbf8d514..a54083ccd2 100644
+index e8bbf8d514..7d5abb87e3 100644
 --- a/lib/netdev-dummy.c
 +++ b/lib/netdev-dummy.c
 @@ -150,10 +150,26 @@ struct netdev_dummy {
@@ -3185,12 +3239,14 @@ index e8bbf8d514..a54083ccd2 100644
      }
  
      if (userspace_tso_enabled()) {
-@@ -1131,9 +1193,23 @@ netdev_dummy_rxq_recv(struct netdev_rxq *rxq_, struct dp_packet_batch *batch,
+@@ -1131,15 +1193,52 @@ netdev_dummy_rxq_recv(struct netdev_rxq *rxq_, struct dp_packet_batch *batch,
      netdev->rxq_stats[rxq_->queue_id].bytes += dp_packet_size(packet);
      netdev->custom_stats[0].value++;
      netdev->custom_stats[1].value++;
 -    if (netdev->ol_ip_csum_set_good) {
 -        /* The netdev hardware sets the flag when the packet has good csum. */
++
++    *dp_packet_ol_flags_ptr(packet) &= ~DP_PACKET_OL_TX_ANY_CKSUM;
 +
 +    if (netdev->ol_ip_rx_csum_set_good) {
          dp_packet_ol_set_ip_csum_good(packet);
@@ -3211,10 +3267,11 @@ index e8bbf8d514..a54083ccd2 100644
      }
  
      if (userspace_tso_enabled() && netdev->ol_tso_segsz) {
-@@ -1142,6 +1218,28 @@ netdev_dummy_rxq_recv(struct netdev_rxq *rxq_, struct dp_packet_batch *batch,
-         dp_packet_hwol_set_csum_tcp(packet);
-     }
- 
+         dp_packet_set_tso_segsz(packet, netdev->ol_tso_segsz);
+         dp_packet_hwol_set_tcp_seg(packet);
+-        dp_packet_hwol_set_csum_tcp(packet);
++    }
++
 +    if (VLOG_IS_DBG_ENABLED()) {
 +        bool ip_csum_good;
 +        bool l4_csum_good;
@@ -3235,12 +3292,10 @@ index e8bbf8d514..a54083ccd2 100644
 +                 l4_csum_good ? (l4_csum_bad ? "partial" : "good")
 +                              : (l4_csum_bad ? "bad" : "unknown"),
 +                 dp_packet_get_tso_segsz(packet));
-+    }
-+
-     ovs_mutex_unlock(&netdev->mutex);
+     }
  
-     dp_packet_batch_init_packet(batch, packet);
-@@ -1197,9 +1295,18 @@ netdev_dummy_send(struct netdev *netdev, int qid,
+     ovs_mutex_unlock(&netdev->mutex);
+@@ -1197,9 +1296,18 @@ netdev_dummy_send(struct netdev *netdev, int qid,
      DP_PACKET_BATCH_FOR_EACH(i, packet, batch) {
          const void *buffer = dp_packet_data(packet);
          size_t size = dp_packet_size(packet);
@@ -3259,7 +3314,7 @@ index e8bbf8d514..a54083ccd2 100644
          is_tso = userspace_tso_enabled() && dev->ol_tso_segsz &&
                   dp_packet_hwol_is_tso(packet);
          ovs_mutex_unlock(&dev->mutex);
-@@ -1229,10 +1336,44 @@ netdev_dummy_send(struct netdev *netdev, int qid,
+@@ -1229,10 +1337,44 @@ netdev_dummy_send(struct netdev *netdev, int qid,
              }
          }
  
@@ -3309,7 +3364,7 @@ index e8bbf8d514..a54083ccd2 100644
  
          ovs_mutex_lock(&dev->mutex);
 diff --git a/lib/netdev-linux.c b/lib/netdev-linux.c
-index 0cd0850a31..a89f7b8a21 100644
+index 0cd0850a31..af7438f1ee 100644
 --- a/lib/netdev-linux.c
 +++ b/lib/netdev-linux.c
 @@ -1028,6 +1028,8 @@ netdev_linux_construct_tap(struct netdev *netdev_)
@@ -3386,7 +3441,79 @@ index 0cd0850a31..a89f7b8a21 100644
      ovs_strzcpy(ifr.ifr_name, netdev_name, sizeof ifr.ifr_name);
      COVERAGE_INC(netdev_get_ifindex);
  
-@@ -7259,7 +7272,7 @@ netdev_linux_prepend_vnet_hdr(struct dp_packet *b, int mtu)
+@@ -7025,55 +7038,6 @@ af_packet_sock(void)
+     return sock;
+ }
+ 
+-static int
+-netdev_linux_parse_l2(struct dp_packet *b, uint16_t *l4proto)
+-{
+-    struct eth_header *eth_hdr;
+-    ovs_be16 eth_type;
+-    int l2_len;
+-
+-    eth_hdr = dp_packet_at(b, 0, ETH_HEADER_LEN);
+-    if (!eth_hdr) {
+-        return -EINVAL;
+-    }
+-
+-    l2_len = ETH_HEADER_LEN;
+-    eth_type = eth_hdr->eth_type;
+-    if (eth_type_vlan(eth_type)) {
+-        struct vlan_header *vlan = dp_packet_at(b, l2_len, VLAN_HEADER_LEN);
+-
+-        if (!vlan) {
+-            return -EINVAL;
+-        }
+-
+-        eth_type = vlan->vlan_next_type;
+-        l2_len += VLAN_HEADER_LEN;
+-    }
+-
+-    if (eth_type == htons(ETH_TYPE_IP)) {
+-        struct ip_header *ip_hdr = dp_packet_at(b, l2_len, IP_HEADER_LEN);
+-
+-        if (!ip_hdr) {
+-            return -EINVAL;
+-        }
+-
+-        *l4proto = ip_hdr->ip_proto;
+-        dp_packet_hwol_set_tx_ipv4(b);
+-    } else if (eth_type == htons(ETH_TYPE_IPV6)) {
+-        struct ovs_16aligned_ip6_hdr *nh6;
+-
+-        nh6 = dp_packet_at(b, l2_len, IPV6_HEADER_LEN);
+-        if (!nh6) {
+-            return -EINVAL;
+-        }
+-
+-        *l4proto = nh6->ip6_ctlun.ip6_un1.ip6_un1_nxt;
+-        dp_packet_hwol_set_tx_ipv6(b);
+-    }
+-
+-    return 0;
+-}
+-
+ /* Initializes packet 'b' with features enabled in the prepended
+  * struct virtio_net_hdr.  Returns 0 if successful, otherwise a
+  * positive errno value. */
+@@ -7091,15 +7055,6 @@ netdev_linux_parse_vnet_hdr(struct dp_packet *b)
+     }
+ 
+     if (vnet->flags == VIRTIO_NET_HDR_F_NEEDS_CSUM) {
+-        uint16_t l4proto = 0;
+-
+-        if (netdev_linux_parse_l2(b, &l4proto)) {
+-            return EINVAL;
+-        }
+-
+-        if (l4proto == IPPROTO_UDP) {
+-            dp_packet_hwol_set_csum_udp(b);
+-        }
+         /* The packet has offloaded checksum. However, there is no
+          * additional information like the protocol used, so it would
+          * require to parse the packet here. The checksum starting point
+@@ -7259,7 +7214,7 @@ netdev_linux_prepend_vnet_hdr(struct dp_packet *b, int mtu)
                  const struct ip_header *ip_hdr = l3_off;
                  csum = ~csum_finish(packet_csum_pseudoheader(ip_hdr));
              } else if (dp_packet_hwol_tx_ipv6(b)) {
@@ -4850,7 +4977,7 @@ index 93a13f32b1..ef85a67c85 100644
  AT_CHECK([ovs-vsctl set Flow_Table t0 prefixes=nw_dst,nw_dst], [1], [],
  [ovs-vsctl: nw_dst,nw_dst: set contains duplicate value
 diff --git a/tests/dpif-netdev.at b/tests/dpif-netdev.at
-index c16bdd0326..7cc8c6ead6 100644
+index c16bdd0326..f06a14e22d 100644
 --- a/tests/dpif-netdev.at
 +++ b/tests/dpif-netdev.at
 @@ -230,6 +230,7 @@ m4_define([DPIF_NETDEV_MISS_FLOW_DUMP],
@@ -4861,7 +4988,7 @@ index c16bdd0326..7cc8c6ead6 100644
  
     AT_CHECK([ovs-ofctl add-flow br0 action=normal])
     AT_CHECK([ovs-appctl netdev-dummy/receive p1 'in_port(1),packet_type(ns=0,id=0),eth(src=50:54:00:00:00:09,dst=50:54:00:00:00:0a),eth_type(0x0800),ipv4(src=10.0.0.2,dst=10.0.0.1,proto=1,tos=0,ttl=64,frag=no),icmp(type=8,code=0)'])
-@@ -743,104 +744,1041 @@ OVS_VSWITCHD_START(
+@@ -743,104 +744,1117 @@ OVS_VSWITCHD_START(
     add-port br1 p2 -- \
         set Interface p2 type=dummy --])
  
@@ -5209,6 +5336,82 @@ index c16bdd0326..7cc8c6ead6 100644
 +])
 +AT_CHECK([ovs-vsctl set Interface p2 options:ol_l4_tx_csum_disabled=false])
 +AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++
++OVS_VSWITCHD_STOP
++AT_CLEANUP
++
++AT_SETUP([userspace offload - tcp csum offload (simple match)])
++OVS_VSWITCHD_START(
++  [add-br br1 -- set bridge br1 datapath-type=dummy -- \
++   add-port br1 p1 -- \
++       set Interface p1 type=dummy -- \
++   add-port br1 p2 -- \
++       set Interface p2 type=dummy --])
++
++AT_CHECK([ovs-appctl vlog/set netdev_dummy:file:dbg])
++
++AT_CHECK([ovs-ofctl add-flow br1 in_port=p1,actions=output:p2])
++
++flow_s="\
++  eth_src=8a:bf:7e:2f:05:84,eth_dst=0a:8f:39:4f:e0:73,\
++  tcp,ip_src=192.168.123.2,ip_dst=192.168.123.1,ip_frag=no,\
++  tcp_src=54392,tcp_dst=5201,tcp_flags=ack"
++
++good_frame=$(ovs-ofctl compose-packet --bare "${flow_s}")
++bad_frame=$(echo $good_frame | sed -e "s/6b72/dead/")
++
++AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap])
++
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_frame}
++])
++dnl First packet, no simple matching.
++AT_CHECK([ovs-appctl dpif-netdev/pmd-stats-show | grep 'simple match hits'], [0], [dnl
++  simple match hits: 0
++])
++
++dnl No Rx flag.
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_frame}
++])
++AT_CHECK([ovs-appctl dpif-netdev/pmd-stats-show | grep 'simple match hits'], [0], [dnl
++  simple match hits: 1
++])
++
++dnl Flag as Rx good.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_frame}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_good=false])
++AT_CHECK([ovs-appctl dpif-netdev/pmd-stats-show | grep 'simple match hits'], [0], [dnl
++  simple match hits: 2
++])
++
++dnl Flag as Rx bad.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${bad_frame}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_bad=false])
++AT_CHECK([ovs-appctl dpif-netdev/pmd-stats-show | grep 'simple match hits'], [0], [dnl
++  simple match hits: 3
++])
++
++dnl Flag as Rx partial.
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=true])
++AT_CHECK([ovs-appctl netdev-dummy/receive p1 ${bad_frame}])
++AT_CHECK([ovs-pcap p2.pcap > p2.pcap.txt 2>&1])
++AT_CHECK_UNQUOTED([tail -n 1 p2.pcap.txt], [0], [${good_frame}
++])
++AT_CHECK([ovs-vsctl set Interface p1 options:ol_l4_rx_csum_set_partial=false])
++AT_CHECK([ovs-appctl dpif-netdev/pmd-stats-show | grep 'simple match hits'], [0], [dnl
++  simple match hits: 4
++])
 +
 +OVS_VSWITCHD_STOP
 +AT_CLEANUP
@@ -5964,7 +6167,7 @@ index c16bdd0326..7cc8c6ead6 100644
  
  OVS_VSWITCHD_STOP
  AT_CLEANUP
-@@ -854,6 +1792,8 @@ OVS_VSWITCHD_START(
+@@ -854,6 +1868,8 @@ OVS_VSWITCHD_START(
     add-port br1 p2 -- \
         set Interface p2 type=dummy])
  
@@ -5973,7 +6176,7 @@ index c16bdd0326..7cc8c6ead6 100644
  dnl Simple passthrough rule.
  AT_CHECK([ovs-ofctl add-flow br1 in_port=p1,actions=output:p2])
  
-@@ -867,17 +1807,13 @@ flow_s_v6="in_port(1),eth(src=8a:bf:7e:2f:05:84,dst=0a:8f:39:4f:e0:73),eth_type(
+@@ -867,17 +1883,13 @@ flow_s_v6="in_port(1),eth(src=8a:bf:7e:2f:05:84,dst=0a:8f:39:4f:e0:73),eth_type(
  
  dnl Send from tso to no-tso.
  AT_CHECK([ovs-vsctl set Interface p2 options:tx_pcap=p2.pcap -- \
@@ -5992,7 +6195,7 @@ index c16bdd0326..7cc8c6ead6 100644
  
  AT_CHECK([ovs-appctl netdev-dummy/receive p1 "${flow_s}" --len 2054])
  AT_CHECK([ovs-appctl netdev-dummy/receive p1 "${flow_s_v6}" --len 2074])
-@@ -1144,10 +2080,6 @@ AT_DATA([flows.txt], [dnl
+@@ -1144,10 +2156,6 @@ AT_DATA([flows.txt], [dnl
  AT_CHECK([ovs-ofctl del-flows br0])
  AT_CHECK([ovs-ofctl -Oopenflow13 add-flows br0 flows.txt])
  
