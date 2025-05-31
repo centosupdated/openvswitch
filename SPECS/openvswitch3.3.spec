@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.4
-Release: 61%{?dist}
+Release: 62%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -794,6 +794,12 @@ exit 0
 %endif
 
 %changelog
+* Fri May 30 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-62
+- Merging upstream branch-3.3 [RH git: fc55488216]
+    Commit list:
+    2beb8dae61 flow: Fix checksum offloads with simple match.
+
+
 * Fri May 30 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.4-61
 - Merging upstream branch-3.3 [RH git: eecbd0cc9a]
     Commit list:
