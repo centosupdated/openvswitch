@@ -1177,7 +1177,7 @@ index 23d8fde4f1..231f61e30c 100644
  #define OVS_LIB_VERSION     @LT_CURRENT@
  #define OVS_LIB_REVISION    @LT_REVISION@
 diff --git a/include/sparse/automake.mk b/include/sparse/automake.mk
-index c1229870bb..45e6202c52 100644
+index c1229870bb..898c610fd9 100644
 --- a/include/sparse/automake.mk
 +++ b/include/sparse/automake.mk
 @@ -1,5 +1,6 @@
@@ -1187,6 +1187,14 @@ index c1229870bb..45e6202c52 100644
          include/sparse/xmmintrin.h \
          include/sparse/arpa/inet.h \
          include/sparse/bits/floatn.h \
+@@ -10,6 +11,7 @@ noinst_HEADERS += \
+         include/sparse/netinet/in.h \
+         include/sparse/netinet/ip6.h \
+         include/sparse/netpacket/packet.h \
++        include/sparse/openssl/configuration.h \
+         include/sparse/pthread.h \
+         include/sparse/rte_atomic.h \
+         include/sparse/rte_mbuf.h \
 diff --git a/include/sparse/immintrin.h b/include/sparse/immintrin.h
 new file mode 100644
 index 0000000000..9a23d7f746
@@ -1227,6 +1235,42 @@ index 0000000000..9a23d7f746
 +#define _AVX512FP16INTRIN_H_INCLUDED
 +
 +#include_next <immintrin.h>
+diff --git a/include/sparse/openssl/configuration.h b/include/sparse/openssl/configuration.h
+new file mode 100644
+index 0000000000..691bf9d817
+--- /dev/null
++++ b/include/sparse/openssl/configuration.h
+@@ -0,0 +1,30 @@
++/*
++ * Copyright (c) 2025, Red Hat, Inc.
++ *
++ * Licensed under the Apache License, Version 2.0 (the "License");
++ * you may not use this file except in compliance with the License.
++ * You may obtain a copy of the License at:
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++
++#ifndef __CHECKER__
++#error "Use this header only with sparse.  It is not a correct implementation."
++#endif
++
++#ifndef __OPENSSL_CONFIGURATION_SPARSE
++#define __OPENSSL_CONFIGURATION_SPARSE
++
++#ifndef __has_include
++#define __has_include(x) 0
++#endif
++
++#include_next <openssl/configuration.h>
++
++#endif /* <openssl/configuration.h> sparse */
 diff --git a/ipsec/ovs-monitor-ipsec.in b/ipsec/ovs-monitor-ipsec.in
 index 7945162f9f..b14a0ed8e6 100755
 --- a/ipsec/ovs-monitor-ipsec.in
