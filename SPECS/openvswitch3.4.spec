@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.3
-Release: 77%{?dist}
+Release: 78%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -795,6 +795,158 @@ exit 0
 %endif
 
 %changelog
+* Fri Jun 06 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.3-78
+- Merging dpdk subtree [RH git: dbdb103e4e]
+    Commit list:
+    a8498fbe4e Merge tag 'v23.11.4' into 23.11
+    83a7a64834 version: 23.11.4
+    c4b6f6ff54 version: 23.11.4-rc5
+    1c0e1ffcf9 test/crypto: fix callback setup tests
+    8a0c9b37c2 version: 23.11.4-rc4
+    7499f9a589 update version to v23.11.4
+    07dfc0a1af net/mlx5/hws: fix DV FT type convert
+    c540b8ff89 net/mlx5: fix actions translation error overwrite
+    6c29741614 doc: update ionic driver guide
+    01e066b316 test/crypto: fix backport merge
+    669ba8067b fix ptp
+    aca75f1cb9 net/gve: allocate Rx QPL pages using malloc
+    973f287b20 net/nfp: fix VF link speed problem
+    1f52611f51 examples/ptpclient: fix message parsing
+    5a9b12d3dc eal: fix undetected NUMA nodes
+    d25bda3cf7 examples/ipsec-secgw: fix cryptodev and eventdev IDs
+    7390205d13 pdump: clear statistics when enabled
+    d73bb7acd4 net/mlx5: fix GRE matching on root table
+    83a85b7ef9 net/mlx5: fix IPIP tunnel verification
+    3003a65e36 net/mlx5/hws: fix GTP flags matching
+    6135fd39aa net/mlx5/hws: fix crash using represented port without ID
+    2da1209fe4 net/mlx5: fix LACP packet handling in isolated mode
+    59d1fbfd97 net/mlx5: fix hairpin queue release
+    0316705217 net/iavf: fix crash on app exit on FreeBSD
+    48a73ea8dc net/iavf: check interrupt registration failure
+    98daa1ca26 net/ice: fix dropped packets when using VRRP
+    e42c10138e net/ice: fix flow engines order
+    407880c33e net/iavf: fix mbuf release in Arm multi-process
+    e640e4a1f0 test/dma: fix pointers in IOVA as PA mode
+    aaef87c762 crypto/qat: fix SM3 state size
+    923c56406f test/crypto: fix check for OOP header data
+    1beaef965d crypto/openssl: validate incorrect RSA signature
+    e94b87d237 test/crypto: remove unused variable
+    e570e9f5e6 crypto/cnxk: fix asymmetric operation status code
+    0ac73425a8 examples/ipsec-secgw: fix IV length in CTR 192/256
+    6302c79699 test/crypto: fix AES-ECB test lengths
+    ed66387d30 stack: fix pop in C11 implementation
+    f7d5fbc759 common/cnxk: fix inbound IPsec SA setup
+    08042c8a0f net/mlx5: fix hardware packet type translation
+    c544957af5 net/mlx5: fix leak in HWS flow counter action
+    9cdc6c49e8 net/mlx5/hws: fix fragmented packet type matching
+    05298e9879 net/ixgbe: fix minimum Rx/Tx descriptors
+    3adf29498e net/ixgbe: fix crashes in secondary processes
+    63e8bec024 net/e1000: fix crashes in secondary processes
+    ffe74d1130 test/event: fix number of queues in eventdev conf
+    b66b990532 test/bbdev: update FFT test vectors
+    15b6460353 vhost: check descriptor chains length
+    223162169d examples/vhost_crypto: fix user callbacks
+    2d91d69fb5 vhost/crypto: skip fetch before vring init
+    a1fa35eb45 bus/pci: fix registered device name
+    3c97e2b5f5 net/txgbe: remove useless condition for SW-FW sync
+    ee6a1cdc5a app/testpmd: fix out-of-bound reference in offload config
+    60357a01f1 net/mana: fix multi-process tracking
+    afcc3d9375 app/testpmd: avoid crash in DCB config
+    c3a4115601 app/testpmd: show all DCB priority TC map
+    72c75dbc79 doc: fix feature flags for queue start/stop
+    8848621c74 net/netvsc: remove device if its net devices removed
+    8ba3b764b2 net/netvsc: scan all net devices under the PCI device
+    ad0280c3e3 ci: build with MSVC in GHA
+    5a7e0e1cfe mempool: fix errno in empty create
+    2a8873d4ce eal/linux: remove useless assignments
+    b1f0f150ca common/cnxk: fix null check
+    69dc0d8ed2 examples/l3fwd: fix socket ID check
+    14ee2e3549 net/qede: fix nested loops
+    6fc5a6901a net/dpaa2: fix bitmask truncation
+    e32bf2b781 net/dpaa: fix bitmask truncation
+    0c943314f2 event/dpaa: fix bitmask truncation
+    2327043ff4 crypto/dpaa_sec: fix bitmask truncation
+    ea50d3b95b crypto/dpaa2_sec: fix bitmask truncation
+    c7fe575456 net/hinic: fix flow type bitmask overflow
+    2ee76ce248 net/qede: fix debug messages array
+    248cf72eda eal: fix devargs layers parsing out of bounds
+    377196266e raw/cnxk_gpio: fix file descriptor leak
+    b72de1a305 net/cpfl: fix representor parsing log
+    d6d17fcb1e net/hns3: fix reset timeout
+    e0999f7794 net/hns3: fix copper port initialization
+    9c13d0d07a net/intel: fix build with icx
+    774b751b98 net/intel: fix void functions returning a value
+    b60a546487 common/idpf: fix void function returning a value
+    79196f75ab net/e1000/base: skip management check for 82575
+    5e89940b48 net/e1000/base: fix unchecked return
+    c1bf1797d4 net/e1000/base: fix reset for 82580
+    7b701f1df0 net/e1000/base: fix NVM data type in bit shift
+    e9e13a7032 net/e1000/base: fix bitwise operation type
+    ab2ad1b126 net/e1000/base: fix uninitialized variable
+    aa5d1f8824 net/e1000/base: fix data type in MAC hash
+    5b1825dc24 net/e1000/base: fix MAC address hash bit shift
+    44d281ffbc net/e1000/base: fix iterator type
+    5ea60d834c net/e1000/base: correct mPHY access logic
+    7379e53203 net/e1000/base: fix semaphore timeout value
+    fed480fbad net/igc/base: fix NVM data type in bit shift
+    e5a7115f56 net/igc/base: fix data type in MAC hash
+    a9583ad550 net/igc/base: fix MAC address hash bit shift
+    6268d4391b net/igc/base: fix iterator type
+    1bede44e32 net/igc/base: fix semaphore timeout value
+    ef2e66caed net/igc/base: fix unused value
+    705c1170bc net/igc/base: fix typo in LTR calculation
+    c6cf6d3f97 net/igc/base: fix LTR for i225
+    d50c5a9ace net/igc/base: reset loop variable
+    57259a1012 net/igc/base: increase PHY power up delay
+    db6aeefc21 net/igc/base: fix bitwise operation type
+    5509313e7a net/igc/base: fix infinite loop
+    c18541adee net/igc/base: fix deadlock when writing i225 register
+    b81990ea04 net/mlx5: fix GRE flow match with SWS
+    ef46fae0d4 net/mlx5: fix flush of non-template flow rules
+    191a7d7a49 net/mlx5: adjust actions per rule limitation
+    e0ddea4241 net/mlx5: fix Netlink socket leak
+    5bdead1155 net/bnxt: fix crash when representor is re-attached
+    378ab42db9 net/bnxt: fix indication of allocation
+    9fa42e1aec build: force GCC 15 to initialize padding bits
+    c452aa7dc0 vhost: add null callback checks
+    c1c2fd8405 ethdev: fix functions available in new device event
+    6594bba195 net/af_packet: fix socket close on device stop
+    837d7d50fc use Python raw string notation
+    d139f13116 buildtools: fix some Python regex syntax warnings
+    a242697f14 eal/linux: fix memseg length in legacy mem init
+    d3e164cbd7 gro: fix unprocessed IPv4 packets
+    0de3886c84 net/cnxk: fix NIX send header L3 type
+    03db2facc3 net/ice: fix flows handling
+    92bddea79d net/nfp: fix multi-PF control flag
+    01778ceb37 net/nfp: fix misuse of function return values
+    b96c0c90f6 net/nfp: fix multiple PFs check from NSP
+    f8e1bf5b56 net/enetfec: remove useless assignment
+    8be7239b2e net/octeon_ep: remove useless assignment
+    4ab8b71371 crypto/virtio: fix data queues iteration
+    73730daf59 crypto/openssl: fix CMAC auth context update
+    90eb624eb6 crypto/virtio: fix redundant queue free
+    f8a34a1712 eventdev: fix format string data type in log messages
+    ab740bf72a common/cnxk: fix DPI mailbox structure
+    3d543686ef common/cnxk: fix atomic load in batch ops
+    fb6aaabf79 net/ice: fix memory leak in scalar Rx
+    f5753bf087 net/iavf: remove reset of Tx prepare function pointer
+    ffb0f31822 net/mlx5: fix polling CQEs
+    d3699f97a7 net/sfc: remove unnecessary assignment
+    edb45840ef net/hns3: rename RAS module
+    a3acd55cd4 net/hns3: remove PVID info dump for VF
+    bf37bccae0 net/hns3: fix mbuf freeing in simple Tx path
+    eb465c251e net/bonding: fix dedicated queue setup
+    d0d04dead1 test/bonding: fix active backup receive test
+    0608e13c57 eal/x86: fix some intrinsics header include for Windows
+    68dee34412 net/thunderx/base: fix build with GCC 15
+    448898cf70 crypto/cnxk: fix build with GCC 15
+    d1e77f1581 vhost: reset packets count when not ready
+    e099c1e17e vhost: fix log when setting max queue num
+    6bce3ec356 vhost: check GSO size validity
+    9148bf9355 vhost: clear ring addresses when getting vring base
+    8c0b8af3bd test/ring: fix init with custom number of lcores
+
+
 * Mon Jun 02 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.3-77
 - Merging upstream branch-3.4 [RH git: ca4b42806a]
     Commit list:
