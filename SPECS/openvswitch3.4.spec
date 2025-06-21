@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.4.3
-Release: 78%{?dist}
+Release: 80%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -795,6 +795,20 @@ exit 0
 %endif
 
 %changelog
+* Fri Jun 20 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.3-80
+- Merging upstream branch-3.4 [RH git: e9c16e72d0]
+    Commit list:
+    04e96b0bfc python: idl: Don't notify the application on _Server database updates.
+
+
+* Mon Jun 16 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.3-79
+- Merging upstream branch-3.4 [RH git: 5eb9403788]
+    Commit list:
+    d5796b17b5 lldp: Fix out of bound write in chassisid_to_string.
+    682a9c4613 conntrack: Allow inner NAT of related fragments. (FDP-136)
+    533ff75523 sparse: Define new AVX10 includes added in GCC >= 15.
+
+
 * Fri Jun 06 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.4.3-78
 - Merging dpdk subtree [RH git: dbdb103e4e]
     Commit list:

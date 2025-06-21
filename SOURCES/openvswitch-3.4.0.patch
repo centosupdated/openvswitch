@@ -902,6 +902,18 @@ index 87a2a1d97c..0000000000
 +++ /dev/null
 @@ -1 +0,0 @@
 -ovs-ctl-ipsec.patch
+diff --git a/include/openvswitch/dynamic-string.h b/include/openvswitch/dynamic-string.h
+index 1c262b0494..8ca327dbc4 100644
+--- a/include/openvswitch/dynamic-string.h
++++ b/include/openvswitch/dynamic-string.h
+@@ -59,6 +59,7 @@ void ds_put_format_valist(struct ds *, const char *, va_list)
+     OVS_PRINTF_FORMAT(2, 0);
+ void ds_put_printable(struct ds *, const char *, size_t);
+ void ds_put_hex(struct ds *ds, const void *buf, size_t size);
++void ds_put_hex_with_delimiter(struct ds *, const void *, size_t, char *);
+ void ds_put_hex_dump(struct ds *ds, const void *buf_, size_t size,
+                      uintptr_t ofs, bool ascii);
+ void ds_put_sparse_hex_dump(struct ds *ds, const void *buf_, size_t size,
 diff --git a/include/openvswitch/meta-flow.h b/include/openvswitch/meta-flow.h
 index aff917bcf6..875f122c5f 100644
 --- a/include/openvswitch/meta-flow.h
@@ -939,6 +951,28 @@ index 45e6202c52..898c610fd9 100644
          include/sparse/pthread.h \
          include/sparse/rte_atomic.h \
          include/sparse/rte_mbuf.h \
+diff --git a/include/sparse/immintrin.h b/include/sparse/immintrin.h
+index 9a23d7f746..dfe1a2a423 100644
+--- a/include/sparse/immintrin.h
++++ b/include/sparse/immintrin.h
+@@ -30,5 +30,17 @@
+  * underscore.  We need both to keep compatibility between various GCC
+  * versions. */
+ #define _AVX512FP16INTRIN_H_INCLUDED
++/* GCC >= 15 adds AVX10 which introduced new types unknown to sparse. */
++#define __AVX10_2_512CONVERTINTRIN_H_INCLUDED
++#define _AVX10_2_512BF16INTRIN_H_INCLUDED
++#define _AVX10_2_512MEDIAINTRIN_H_INCLUDED
++#define _AVX10_2_512MINMAXINTRIN_H_INCLUDED
++#define _AVX10_2_512SATCVTINTRIN_H_INCLUDED
++#define _AVX10_2BF16INTRIN_H_INCLUDED
++#define _AVX10_2CONVERTINTRIN_H_INCLUDED
++#define _AVX10_2COPYINTRIN_H_INCLUDED
++#define _AVX10_2MEDIAINTRIN_H_INCLUDED
++#define _AVX10_2MINMAXINTRIN_H_INCLUDED
++#define _AVX10_2SATCVTINTRIN_H_INCLUDED
+ 
+ #include_next <immintrin.h>
 diff --git a/include/sparse/openssl/configuration.h b/include/sparse/openssl/configuration.h
 new file mode 100644
 index 0000000000..691bf9d817
@@ -2268,7 +2302,7 @@ index f55a2cba99..77a3ae5cfc 100644
  };
  
 diff --git a/lib/conntrack.c b/lib/conntrack.c
-index db44f82374..1c46a313ef 100644
+index db44f82374..c584c3d29a 100644
 --- a/lib/conntrack.c
 +++ b/lib/conntrack.c
 @@ -22,7 +22,6 @@
@@ -2357,7 +2391,12 @@ index db44f82374..1c46a313ef 100644
  
      return 0;
  }
-@@ -1545,9 +1562,12 @@ extract_l3_ipv4(struct conn_key *key, const void *data, size_t size,
+@@ -1541,13 +1558,16 @@ extract_l3_ipv4(struct conn_key *key, const void *data, size_t size,
+         return false;
+     }
+ 
+-    if (IP_IS_FRAGMENT(ip->ip_frag_off)) {
++    if (IP_IS_LATER_FRAG(ip->ip_frag_off)) {
          return false;
      }
  
@@ -2559,6 +2598,32 @@ index f0594e5f5c..d4bdadc42d 100644
              numa_est = sched_numa_list_lookup(&numa_list_est,
                                                numa_cur->numa_id);
              if (!numa_est) {
+diff --git a/lib/dynamic-string.c b/lib/dynamic-string.c
+index 8e9555a630..494b826b26 100644
+--- a/lib/dynamic-string.c
++++ b/lib/dynamic-string.c
+@@ -389,6 +389,21 @@ ds_put_hex(struct ds *ds, const void *buf_, size_t size)
+     }
+ }
+ 
++void
++ds_put_hex_with_delimiter(struct ds *ds, const void *buf_, size_t size,
++                          char *delimiter)
++{
++    const uint8_t *buf = buf_;
++    size_t i;
++
++    for (i = 0; i < size; i++) {
++        if (i && delimiter) {
++            ds_put_format(ds, "%s", delimiter);
++        }
++        ds_put_format(ds, "%02" PRIx8, buf[i]);
++    }
++}
++
+ static void
+ ds_put_hex_dump__(struct ds *ds, const void *buf_, size_t size,
+                   uintptr_t ofs, bool ascii, bool skip_zero_lines)
 diff --git a/lib/flow.c b/lib/flow.c
 index 9be4375246..471495cccd 100644
 --- a/lib/flow.c
@@ -3917,10 +3982,38 @@ index 234a4ebe12..2c07d34c04 100644
                 tunnel port's 'options' column. 'ovs-vswitchd' does not directly
                 use them, but they are read by 'ovs-monitor-ipsec'. In order to
 diff --git a/lib/ofp-actions.c b/lib/ofp-actions.c
-index fe6a17b6da..8a05f7c9c8 100644
+index fe6a17b6da..d5cbb8e670 100644
 --- a/lib/ofp-actions.c
 +++ b/lib/ofp-actions.c
-@@ -3402,21 +3402,21 @@ ofpact_put_set_field(struct ofpbuf *ofpacts, const struct mf_field *field,
+@@ -1023,17 +1023,6 @@ parse_CONTROLLER(char *arg, const struct ofpact_parse_params *pp)
+     return NULL;
+ }
+ 
+-static void
+-format_hex_arg(struct ds *s, const uint8_t *data, size_t len)
+-{
+-    for (size_t i = 0; i < len; i++) {
+-        if (i) {
+-            ds_put_char(s, '.');
+-        }
+-        ds_put_format(s, "%02"PRIx8, data[i]);
+-    }
+-}
+-
+ static void
+ format_CONTROLLER(const struct ofpact_controller *a,
+                   const struct ofpact_format_params *fp)
+@@ -1063,7 +1052,8 @@ format_CONTROLLER(const struct ofpact_controller *a,
+         }
+         if (a->userdata_len) {
+             ds_put_format(fp->s, "%suserdata=%s", colors.param, colors.end);
+-            format_hex_arg(fp->s, a->userdata, a->userdata_len);
++            ds_put_hex_with_delimiter(fp->s, a->userdata, a->userdata_len,
++                                      ".");
+             ds_put_char(fp->s, ',');
+         }
+         if (a->pause) {
+@@ -3402,21 +3392,21 @@ ofpact_put_set_field(struct ofpbuf *ofpacts, const struct mf_field *field,
      struct ofpact_set_field *sf = ofpact_put_SET_FIELD(ofpacts);
      sf->field = field;
  
@@ -3949,6 +4042,115 @@ index fe6a17b6da..8a05f7c9c8 100644
      /* Update length. */
      ofpact_finish_SET_FIELD(ofpacts, &sf);
  
+@@ -5960,7 +5950,7 @@ format_NOTE(const struct ofpact_note *a,
+             const struct ofpact_format_params *fp)
+ {
+     ds_put_format(fp->s, "%snote:%s", colors.param, colors.end);
+-    format_hex_arg(fp->s, a->data, a->length);
++    ds_put_hex_with_delimiter(fp->s, a->data, a->length, ".");
+ }
+ 
+ static enum ofperr
+diff --git a/lib/ofp-packet.c b/lib/ofp-packet.c
+index 9485ddfc93..0236aaaf80 100644
+--- a/lib/ofp-packet.c
++++ b/lib/ofp-packet.c
+@@ -916,17 +916,6 @@ ofputil_decode_packet_in_private(const struct ofp_header *oh, bool loose,
+     return error;
+ }
+ 
+-static void
+-format_hex_arg(struct ds *s, const uint8_t *data, size_t len)
+-{
+-    for (size_t i = 0; i < len; i++) {
+-        if (i) {
+-            ds_put_char(s, '.');
+-        }
+-        ds_put_format(s, "%02"PRIx8, data[i]);
+-    }
+-}
+-
+ void
+ ofputil_packet_in_private_format(struct ds *s,
+                                  const struct ofputil_packet_in_private *pin,
+@@ -973,7 +962,8 @@ ofputil_packet_in_private_format(struct ds *s,
+ 
+     if (public->userdata_len) {
+         ds_put_cstr(s, " userdata=");
+-        format_hex_arg(s, pin->base.userdata, pin->base.userdata_len);
++        ds_put_hex_with_delimiter(s, pin->base.userdata,
++                                  pin->base.userdata_len, ".");
+         ds_put_char(s, '\n');
+     }
+ 
+diff --git a/lib/ovs-lldp.c b/lib/ovs-lldp.c
+index 2d13e971ed..ab80e09c41 100644
+--- a/lib/ovs-lldp.c
++++ b/lib/ovs-lldp.c
+@@ -101,21 +101,6 @@ static struct hmap *const all_mappings OVS_GUARDED_BY(mutex) = &all_mappings__;
+ 
+ static struct lldp_aa_element_system_id system_id_null;
+ 
+-/* Convert an LLDP chassis ID to a string.
+- */
+-static void
+-chassisid_to_string(uint8_t *array, size_t len, char **str)
+-{
+-    unsigned int i;
+-
+-    *str = xmalloc(len * 3);
+-
+-    for (i = 0; i < len; i++) {
+-        snprintf(&(*str)[i * 3], 4, "%02x:", array[i]);
+-    }
+-    (*str)[(i * 3) - 1] = '\0';
+-}
+-
+ /* Find an Auto Attach mapping keyed by I-SID.
+  */
+ static struct aa_mapping_internal *
+@@ -204,30 +189,31 @@ aa_print_element_status_port(struct ds *ds, struct lldpd_hardware *hw)
+                    sizeof port->p_element.system_id)) {
+             const char *none_str = "<None>";
+             const char *descr = NULL;
+-            char *id = NULL;
+-            char *system;
++            struct ds id = DS_EMPTY_INITIALIZER;
++            struct ds system = DS_EMPTY_INITIALIZER;
+ 
+             if (port->p_chassis) {
+                 if (port->p_chassis->c_id_len > 0) {
+-                    chassisid_to_string(port->p_chassis->c_id,
+-                                        port->p_chassis->c_id_len, &id);
++                    ds_put_hex_with_delimiter(&id, port->p_chassis->c_id,
++                                   port->p_chassis->c_id_len, ":");
+                 }
+ 
+                 descr = port->p_chassis->c_descr;
+             }
+ 
+-            chassisid_to_string((uint8_t *) &port->p_element.system_id,
+-                sizeof port->p_element.system_id, &system);
++            ds_put_hex_with_delimiter(&system,
++                                      (uint8_t *) &port->p_element.system_id,
++                                      sizeof port->p_element.system_id, ":");
+ 
+             ds_put_format(ds, "  Auto Attach Primary Server Id: %s\n",
+-                          id ? id : none_str);
++                          id.length ? ds_cstr_ro(&id) : none_str);
+             ds_put_format(ds, "  Auto Attach Primary Server Descr: %s\n",
+                           descr ? descr : none_str);
+             ds_put_format(ds, "  Auto Attach Primary Server System Id: %s\n",
+-                          system);
++                          id.length ? ds_cstr_ro(&system) : none_str);
+ 
+-            free(id);
+-            free(system);
++            ds_destroy(&id);
++            ds_destroy(&system);
+         }
+     }
+ }
 diff --git a/lib/ovsdb-idl.c b/lib/ovsdb-idl.c
 index ba720474b6..4c2a3e3aa9 100644
 --- a/lib/ovsdb-idl.c
@@ -3985,6 +4187,19 @@ index 197cee1c67..69f1325972 100644
          break;
  
      case OVSDB_N_TYPES:
+diff --git a/lib/packets.h b/lib/packets.h
+index a102f81634..d687fa999d 100644
+--- a/lib/packets.h
++++ b/lib/packets.h
+@@ -736,6 +736,8 @@ IP_ECN_is_ce(uint8_t dsfield)
+ #define IP_FRAG_OFF_MASK  0x1fff /* Fragment offset. */
+ #define IP_IS_FRAGMENT(ip_frag_off) \
+         ((ip_frag_off) & htons(IP_MORE_FRAGMENTS | IP_FRAG_OFF_MASK))
++#define IP_IS_LATER_FRAG(ip_frag_off) \
++        ((ip_frag_off) & htons(IP_FRAG_OFF_MASK))
+ 
+ #define IP_HEADER_LEN 20
+ struct ip_header {
 diff --git a/lib/stream-replay.c b/lib/stream-replay.c
 index 21da5220ef..eb552a529e 100644
 --- a/lib/stream-replay.c
@@ -4743,7 +4958,7 @@ index 9c3c351b5b..7d78f710ef 100644
      raft_put_sid("Leader", &raft->leader_sid, raft, &s);
      raft_put_sid("Vote", &raft->vote, raft, &s);
 diff --git a/python/ovs/db/idl.py b/python/ovs/db/idl.py
-index c8cc543465..f01e21b5e9 100644
+index c8cc543465..0029ecc968 100644
 --- a/python/ovs/db/idl.py
 +++ b/python/ovs/db/idl.py
 @@ -796,7 +796,7 @@ class Idl(object):
@@ -4755,6 +4970,24 @@ index c8cc543465..f01e21b5e9 100644
  
          self.cond_seqno = 0
  
+@@ -962,7 +962,7 @@ class Idl(object):
+ 
+                 if version in (OVSDB_UPDATE2, OVSDB_UPDATE3):
+                     changes = self.__process_update2(table, uuid, row_update)
+-                    if changes:
++                    if changes and tables is not self.server_tables:
+                         notices.append(changes)
+                         self.change_seqno += 1
+                     continue
+@@ -977,7 +977,7 @@ class Idl(object):
+                                       '"new" members', row_update)
+ 
+                 changes = self.__process_update(table, uuid, old, new)
+-                if changes:
++                if changes and tables is not self.server_tables:
+                     notices.append(changes)
+                     self.change_seqno += 1
+         for notice in notices:
 @@ -1731,7 +1731,7 @@ class Transaction(object):
                      and ovs.ovsuuid.is_valid_string(json[1])):
                  uuid = ovs.ovsuuid.from_string(json[1])
@@ -6265,7 +6498,7 @@ index c16bdd0326..f06a14e22d 100644
  
  dnl IPv4 packet with values that will trigger carry-over addition for checksum.
 diff --git a/tests/ofproto-dpif.at b/tests/ofproto-dpif.at
-index 42fb66de68..7f25fcec6c 100644
+index 42fb66de68..b232545bdd 100644
 --- a/tests/ofproto-dpif.at
 +++ b/tests/ofproto-dpif.at
 @@ -351,6 +351,49 @@ recirc_id(0),in_port(4),packet_type(ns=0,id=0),eth(src=50:54:00:00:00:0b,dst=ff:
@@ -6830,7 +7063,46 @@ index 42fb66de68..7f25fcec6c 100644
     func=`printf '%s_' "$1" | cut -c 4-`
     add_${func}of_ports br0 1 2
     AT_DATA([flows.txt], [dnl
-@@ -12606,58 +13119,47 @@ Datapath actions: psample(group=42,cookie=0x64000000c8),drop
+@@ -11042,6 +11555,38 @@ udp,orig=(src=10.1.1.2,dst=10.1.1.1,sport=4,dport=3),reply=(src=10.1.1.1,dst=10.
+ OVS_VSWITCHD_STOP
+ AT_CLEANUP
+ 
++AT_SETUP([ofproto-dpif - conntrack - related nat])
++OVS_VSWITCHD_START
++
++add_of_ports --pcap br0 1 2
++
++AT_DATA([flows.txt], [dnl
++table=0,priority=100,arp,action=normal
++table=0,priority=10,ip,in_port=1,udp,action=ct(commit,table=1,nat(dst=1.2.3.4:10000-10000))
++table=0,priority=10,ip,in_port=2,action=ct(nat,table=1)
++table=0,priority=1,action=drop
++table=1,priority=10,in_port=1,ct_state=+trk,action=2
++table=1,priority=10,in_port=2,ct_state=+trk,action=1
++table=1,priority=1,action=drop
++])
++
++AT_CHECK([ovs-ofctl add-flows br0 flows.txt])
++
++dnl 1. Send and UDP packet to port 5555.
++packet1=c6f94ecb72dbe64c473528c9080045000021317040004011b138ac100001ac100002a28e15b3000d20966369616f0a
++AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out br0 "in_port=1 packet=$packet1 actions=resubmit(,0)"])
++
++dnl 2. Send an fragmented ICMP related reply from 1.2.3.4:10000.
++packet2=e64c473528c9c6f94ecb72db080045c000382e87000040019b6701020304ac1000010303ad2d000000004500001c317020004011794aac10000101020304a28e2710000d8623
++AT_CHECK([ovs-ofctl -O OpenFlow13 packet-out br0 "in_port=2 packet=$packet2 actions=resubmit(,0)"])
++
++dnl 3. Check that the inner packet is translated.
++packet3=e64c473528c9c6f94ecb72db080045c000382e8700004001f35aac100002ac1000010303553a000000004500001c317020004011d13dac100001ac100002a28e15b3000def73
++OVS_WAIT_UNTIL([ovs-pcap p1-tx.pcap | grep -q "$packet3"])
++
++OVS_VSWITCHD_STOP
++AT_CLEANUP
++
+ AT_SETUP([ofproto-dpif - conntrack - ipv6])
+ OVS_VSWITCHD_START
+ 
+@@ -12606,58 +13151,47 @@ Datapath actions: psample(group=42,cookie=0x64000000c8),drop
  OVS_VSWITCHD_STOP("/Enabling an unsupported feature is very dangerous/d")
  AT_CLEANUP
  
@@ -7221,7 +7493,7 @@ index 9d8b4d06a4..91a76cb813 100644
  
  
 diff --git a/tests/ovsdb-idl.at b/tests/ovsdb-idl.at
-index 9070ea051a..825af89307 100644
+index 9070ea051a..3c4a180152 100644
 --- a/tests/ovsdb-idl.at
 +++ b/tests/ovsdb-idl.at
 @@ -494,6 +494,15 @@ OVSDB_CHECK_IDL([simple idl, writing via IDL with unicode],
@@ -7320,7 +7592,124 @@ index 9070ea051a..825af89307 100644
  ]])
  
  OVSDB_CHECK_IDL_PY([partial-set idl],
-@@ -2741,6 +2759,7 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link1],
+@@ -1994,13 +2012,11 @@ OVSDB_CHECK_IDL_NOTIFY([simple link idl verify notify],
+        "uuid-name": "l2row",
+        "row": {"i": 2, "l1": ["set", [["named-uuid", "l1row"]]]}}]']],
+ [[000: empty
+-000: event:create, row={}, uuid=<0>, updates=None
+-000: event:create, row={}, uuid=<1>, updates=None
+-001: {"error":null,"result":[{"uuid":["uuid","<2>"]},{"uuid":["uuid","<3>"]}]}
+-002: event:create, row={i=1 l2=[<3>]}, uuid=<2>, updates=None
+-002: event:create, row={i=2 l1=[<2>]}, uuid=<3>, updates=None
+-002: table link1: i=1 k=1 ka=[] l2=2 uuid=<2>
+-002: table link2: i=2 l1=1 uuid=<3>
++001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]}]}
++002: event:create, row={i=1 l2=[<1>]}, uuid=<0>, updates=None
++002: event:create, row={i=2 l1=[<0>]}, uuid=<1>, updates=None
++002: table link1: i=1 k=1 ka=[] l2=2 uuid=<0>
++002: table link2: i=2 l1=1 uuid=<1>
+ 003: done
+ ]])
+ 
+@@ -2056,44 +2072,40 @@ OVSDB_CHECK_IDL_NOTIFY([simple idl verify notify],
+        "where": [["i", "==", 0]]}]' \
+     'reconnect']],
+   [[000: empty
+-000: event:create, row={}, uuid=<0>, updates=None
+-000: event:create, row={}, uuid=<1>, updates=None
+-001: {"error":null,"result":[{"uuid":["uuid","<2>"]},{"uuid":["uuid","<3>"]}]}
+-002: event:create, row={i=0 r=0 b=false s= u=<4> ia=[] ra=[] ba=[] sa=[] ua=[]}, uuid=<3>, updates=None
+-002: event:create, row={i=1 r=2 b=true s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>]}, uuid=<2>, updates=None
+-002: table simple: i=0 r=0 b=false s= u=<4> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
+-002: table simple: i=1 r=2 b=true s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>] uuid=<2>
++001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]}]}
++002: event:create, row={i=0 r=0 b=false s= u=<2> ia=[] ra=[] ba=[] sa=[] ua=[]}, uuid=<1>, updates=None
++002: event:create, row={i=1 r=2 b=true s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>]}, uuid=<0>, updates=None
++002: table simple: i=0 r=0 b=false s= u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<1>
++002: table simple: i=1 r=2 b=true s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>] uuid=<0>
+ 003: {"error":null,"result":[{"count":2}]}
+-004: event:update, row={i=1 r=2 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>]}, uuid=<2>, updates={b=true}
+-004: table simple: i=0 r=0 b=false s= u=<4> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
+-004: table simple: i=1 r=2 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>] uuid=<2>
++004: event:update, row={i=1 r=2 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>]}, uuid=<0>, updates={b=true}
++004: table simple: i=0 r=0 b=false s= u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<1>
++004: table simple: i=1 r=2 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>] uuid=<0>
+ 005: {"error":null,"result":[{"count":2}]}
+-006: event:update, row={i=0 r=123.5 b=false s= u=<4> ia=[] ra=[] ba=[] sa=[] ua=[]}, uuid=<3>, updates={r=0}
+-006: event:update, row={i=1 r=123.5 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>]}, uuid=<2>, updates={r=2}
+-006: table simple: i=0 r=123.5 b=false s= u=<4> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
+-006: table simple: i=1 r=123.5 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>] uuid=<2>
+-007: {"error":null,"result":[{"uuid":["uuid","<8>"]}]}
+-008: event:create, row={i=-1 r=125 b=false s= u=<4> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[]}, uuid=<8>, updates=None
+-008: table simple: i=-1 r=125 b=false s= u=<4> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[] uuid=<8>
+-008: table simple: i=0 r=123.5 b=false s= u=<4> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
+-008: table simple: i=1 r=123.5 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>] uuid=<2>
++006: event:update, row={i=0 r=123.5 b=false s= u=<2> ia=[] ra=[] ba=[] sa=[] ua=[]}, uuid=<1>, updates={r=0}
++006: event:update, row={i=1 r=123.5 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>]}, uuid=<0>, updates={r=2}
++006: table simple: i=0 r=123.5 b=false s= u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<1>
++006: table simple: i=1 r=123.5 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>] uuid=<0>
++007: {"error":null,"result":[{"uuid":["uuid","<6>"]}]}
++008: event:create, row={i=-1 r=125 b=false s= u=<2> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[]}, uuid=<6>, updates=None
++008: table simple: i=-1 r=125 b=false s= u=<2> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[] uuid=<6>
++008: table simple: i=0 r=123.5 b=false s= u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<1>
++008: table simple: i=1 r=123.5 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>] uuid=<0>
+ 009: {"error":null,"result":[{"count":2}]}
+-010: event:update, row={i=-1 r=125 b=false s=newstring u=<4> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[]}, uuid=<8>, updates={s=}
+-010: event:update, row={i=0 r=123.5 b=false s=newstring u=<4> ia=[] ra=[] ba=[] sa=[] ua=[]}, uuid=<3>, updates={s=}
+-010: table simple: i=-1 r=125 b=false s=newstring u=<4> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[] uuid=<8>
+-010: table simple: i=0 r=123.5 b=false s=newstring u=<4> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<3>
+-010: table simple: i=1 r=123.5 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>] uuid=<2>
++010: event:update, row={i=-1 r=125 b=false s=newstring u=<2> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[]}, uuid=<6>, updates={s=}
++010: event:update, row={i=0 r=123.5 b=false s=newstring u=<2> ia=[] ra=[] ba=[] sa=[] ua=[]}, uuid=<1>, updates={s=}
++010: table simple: i=-1 r=125 b=false s=newstring u=<2> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[] uuid=<6>
++010: table simple: i=0 r=123.5 b=false s=newstring u=<2> ia=[] ra=[] ba=[] sa=[] ua=[] uuid=<1>
++010: table simple: i=1 r=123.5 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>] uuid=<0>
+ 011: {"error":null,"result":[{"count":1}]}
+-012: event:delete, row={i=0 r=123.5 b=false s=newstring u=<4> ia=[] ra=[] ba=[] sa=[] ua=[]}, uuid=<3>, updates=None
+-012: table simple: i=-1 r=125 b=false s=newstring u=<4> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[] uuid=<8>
+-012: table simple: i=1 r=123.5 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>] uuid=<2>
++012: event:delete, row={i=0 r=123.5 b=false s=newstring u=<2> ia=[] ra=[] ba=[] sa=[] ua=[]}, uuid=<1>, updates=None
++012: table simple: i=-1 r=125 b=false s=newstring u=<2> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[] uuid=<6>
++012: table simple: i=1 r=123.5 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>] uuid=<0>
+ 013: reconnect
+-014: event:create, row={i=-1 r=125 b=false s=newstring u=<4> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[]}, uuid=<8>, updates=None
+-014: event:create, row={i=1 r=123.5 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>]}, uuid=<2>, updates=None
+-014: event:create, row={}, uuid=<0>, updates=None
+-014: event:create, row={}, uuid=<1>, updates=None
+-014: table simple: i=-1 r=125 b=false s=newstring u=<4> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[] uuid=<8>
+-014: table simple: i=1 r=123.5 b=false s=mystring u=<5> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<6> <7>] uuid=<2>
++014: event:create, row={i=-1 r=125 b=false s=newstring u=<2> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[]}, uuid=<6>, updates=None
++014: event:create, row={i=1 r=123.5 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>]}, uuid=<0>, updates=None
++014: table simple: i=-1 r=125 b=false s=newstring u=<2> ia=[1] ra=[1.5] ba=[false] sa=[] ua=[] uuid=<6>
++014: table simple: i=1 r=123.5 b=false s=mystring u=<3> ia=[1 2 3] ra=[-0.5] ba=[true] sa=[abc def] ua=[<4> <5>] uuid=<0>
+ 015: done
+ ]])
+ 
+@@ -2113,17 +2125,15 @@ OVSDB_CHECK_IDL_NOTIFY([indexed idl, modification and removal notify],
+        "table": "indexed",
+        "where": [["i", "==", 456]]}]']],
+   [[000: empty
+-000: event:create, row={}, uuid=<0>, updates=None
+-000: event:create, row={}, uuid=<1>, updates=None
+-001: {"error":null,"result":[{"uuid":["uuid","<2>"]}]}
+-002: event:create, row={i=123}, uuid=<2>, updates=None
+-002: table indexed: i=123 uuid=<2>
++001: {"error":null,"result":[{"uuid":["uuid","<0>"]}]}
++002: event:create, row={i=123}, uuid=<0>, updates=None
++002: table indexed: i=123 uuid=<0>
+ 003: {"error":null,"result":[{"count":1}]}
+-004: event:update, row={i=456}, uuid=<2>, updates={i=123}
+-004: table indexed: i=456 uuid=<2>
++004: event:update, row={i=456}, uuid=<0>, updates={i=123}
++004: table indexed: i=456 uuid=<0>
+ 005: {"error":null,"result":[{"count":1}]}
+ 006: empty
+-006: event:delete, row={i=456}, uuid=<2>, updates=None
++006: event:delete, row={i=456}, uuid=<0>, updates=None
+ 007: done
+ ]])
+ 
+@@ -2741,6 +2751,7 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link1],
         "table": "link2",
         "where": [["i", "==", 2]]}
         ]' \
@@ -7328,7 +7717,7 @@ index 9070ea051a..825af89307 100644
      '["idltest",
        {"op": "delete",
         "table": "link2",
-@@ -2750,15 +2769,16 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link1],
+@@ -2750,15 +2761,16 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link1],
    [[000: empty
  001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]},{"uuid":["uuid","<2>"]}]}
  002: {"error":null,"result":[{"count":1}]}
@@ -7354,7 +7743,7 @@ index 9070ea051a..825af89307 100644
  ]])
  OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
    [],
-@@ -2784,6 +2804,7 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
+@@ -2784,6 +2796,7 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
         "table": "link1",
         "where": [["i", "==", 2]]}
         ]' \
@@ -7362,7 +7751,7 @@ index 9070ea051a..825af89307 100644
      '["idltest",
        {"op": "delete",
         "table": "link1",
-@@ -2793,15 +2814,16 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
+@@ -2793,15 +2806,16 @@ OVSDB_CHECK_IDL_TRACK([track, insert and delete, refs to link2],
    [[000: empty
  001: {"error":null,"result":[{"uuid":["uuid","<0>"]},{"uuid":["uuid","<1>"]},{"uuid":["uuid","<2>"]}]}
  002: {"error":null,"result":[{"count":1}]}
@@ -7388,7 +7777,7 @@ index 9070ea051a..825af89307 100644
  ]])
  
  m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
-@@ -2812,7 +2834,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
+@@ -2812,7 +2826,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_C],
              [0], [stdout], [stderr])
     AT_CHECK([sort stdout],
              [0], [$3])
@@ -7397,7 +7786,7 @@ index 9070ea051a..825af89307 100644
     OVSDB_SERVER_SHUTDOWN
     AT_CLEANUP])
  
-@@ -2824,7 +2846,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_PY],
+@@ -2824,7 +2838,7 @@ m4_define([OVSDB_CHECK_IDL_PERS_UUID_INSERT_PY],
              [0], [stdout], [stderr])
     AT_CHECK([sort stdout],
              [0], [$3])
@@ -7406,7 +7795,7 @@ index 9070ea051a..825af89307 100644
     OVSDB_SERVER_SHUTDOWN
     AT_CLEANUP])
  
-@@ -2862,6 +2884,14 @@ OVSDB_CHECK_IDL_PERS_UUID_INSERT([simple idl, persistent uuid insert],
+@@ -2862,6 +2876,14 @@ OVSDB_CHECK_IDL_PERS_UUID_INSERT([simple idl, persistent uuid insert],
  ]],
    [['This UUID would duplicate a UUID already present within the table or deleted within the same transaction']])
  
