@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.1
-Release: 28%{?dist}
+Release: 29%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -796,6 +796,13 @@ exit 0
 %endif
 
 %changelog
+* Wed Jun 25 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.1-29
+- Merging upstream branch-3.5 [RH git: f0d81238cb]
+    Commit list:
+    5fdde7c491 tests: ipsec: Adjust status checks for upcoming Libreswan 5.3.
+    ee4bfd352b ipsec: libreswan: Remove old certs before importing new ones. (FDP-1473)
+
+
 * Mon Jun 23 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.1-28
 - Merging upstream branch-3.5 [RH git: cec8bdc9fa]
     Commit list:
