@@ -57,7 +57,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.2.0
-Release: 138%{?dist}
+Release: 139%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -763,6 +763,12 @@ exit 0
 %endif
 
 %changelog
+* Tue Jul 01 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-139
+- Merging upstream branch-3.2 [RH git: 10c6048788]
+    Commit list:
+    b081a3f3bf netdev-dpdk: Remove unused macro for TSO offloads.
+
+
 * Wed Jun 25 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.2.0-138
 - Merging upstream branch-3.2 [RH git: fcc9ec73c0]
     Commit list:
