@@ -3251,10 +3251,28 @@ index 8596741aa1..6e3091b939 100644
  
      return af_inet_ifreq_ioctl(name, &ifr, SIOCSIFFLAGS, "SIOCSIFFLAGS");
 diff --git a/lib/netdev-dpdk.c b/lib/netdev-dpdk.c
-index 7cced0f226..22e51c7b4c 100644
+index 7cced0f226..9ab389b876 100644
 --- a/lib/netdev-dpdk.c
 +++ b/lib/netdev-dpdk.c
-@@ -1353,14 +1353,12 @@ dpdk_eth_dev_init(struct netdev_dpdk *dev)
+@@ -155,17 +155,6 @@ typedef uint16_t dpdk_port_t;
+ 
+ #define IF_NAME_SZ (PATH_MAX > IFNAMSIZ ? PATH_MAX : IFNAMSIZ)
+ 
+-/* List of required flags advertised by the hardware that will be used
+- * if TSO is enabled. Ideally this should include
+- * RTE_ETH_TX_OFFLOAD_SCTP_CKSUM. However, very few drivers support that
+- * at the moment and SCTP is not a widely used protocol like TCP and UDP,
+- * so it's optional. */
+-#define DPDK_TX_TSO_OFFLOAD_FLAGS (RTE_ETH_TX_OFFLOAD_TCP_TSO        \
+-                                   | RTE_ETH_TX_OFFLOAD_TCP_CKSUM    \
+-                                   | RTE_ETH_TX_OFFLOAD_UDP_CKSUM    \
+-                                   | RTE_ETH_TX_OFFLOAD_IPV4_CKSUM)
+-
+-
+ static const struct rte_eth_conf port_conf = {
+     .rxmode = {
+         .offloads = 0,
+@@ -1353,14 +1342,12 @@ dpdk_eth_dev_init(struct netdev_dpdk *dev)
          info.tx_offload_capa &= ~RTE_ETH_TX_OFFLOAD_TCP_CKSUM;
      }
  
@@ -3271,7 +3289,7 @@ index 7cced0f226..22e51c7b4c 100644
                    netdev_get_name(&dev->up));
          info.tx_offload_capa &= ~RTE_ETH_TX_OFFLOAD_OUTER_UDP_CKSUM;
          info.tx_offload_capa &= ~RTE_ETH_TX_OFFLOAD_VXLAN_TNL_TSO;
-@@ -2303,7 +2301,6 @@ netdev_dpdk_set_config(struct netdev *netdev, const struct smap *args,
+@@ -2303,7 +2290,6 @@ netdev_dpdk_set_config(struct netdev *netdev, const struct smap *args,
      const char *new_devargs;
      const char *vf_mac;
      int err = 0;
@@ -3279,7 +3297,7 @@ index 7cced0f226..22e51c7b4c 100644
  
      ovs_mutex_lock(&dpdk_mutex);
      ovs_mutex_lock(&dev->mutex);
-@@ -2367,10 +2364,15 @@ netdev_dpdk_set_config(struct netdev *netdev, const struct smap *args,
+@@ -2367,10 +2353,15 @@ netdev_dpdk_set_config(struct netdev *netdev, const struct smap *args,
          goto out;
      }
  
@@ -3298,7 +3316,7 @@ index 7cced0f226..22e51c7b4c 100644
  
      vf_mac = smap_get(args, "dpdk-vf-mac");
      if (vf_mac) {
-@@ -3741,15 +3743,12 @@ netdev_dpdk_vhost_get_custom_stats(const struct netdev *netdev,
+@@ -3741,15 +3732,12 @@ netdev_dpdk_vhost_get_custom_stats(const struct netdev *netdev,
          stat_offset += vhost_txq_stats_count;
      }
  
