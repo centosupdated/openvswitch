@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.5
-Release: 71%{?dist}
+Release: 72%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -794,6 +794,12 @@ exit 0
 %endif
 
 %changelog
+* Fri Jul 04 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.5-72
+- Merging upstream branch-3.3 [RH git: 985dbfa590]
+    Commit list:
+    b385acc433 seq: Fix deadlock with the time_init. (FDP-1493)
+
+
 * Tue Jul 01 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.5-71
 - Merging upstream branch-3.3 [RH git: 42057bf998]
     Commit list:
