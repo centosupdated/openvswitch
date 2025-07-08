@@ -3053,7 +3053,7 @@ index 6ac91b2708..7324a1704a 100644
  int ipf_set_enabled(struct ipf *ipf, bool v6, bool enable);
  int ipf_set_min_frag(struct ipf *ipf, bool v6, uint32_t value);
 diff --git a/lib/mcast-snooping.c b/lib/mcast-snooping.c
-index dc5164b41c..bf25e6f20a 100644
+index dc5164b41c..d133e983cf 100644
 --- a/lib/mcast-snooping.c
 +++ b/lib/mcast-snooping.c
 @@ -432,7 +432,9 @@ mcast_snooping_add_group(struct mcast_snooping *ms,
@@ -3067,6 +3067,21 @@ index dc5164b41c..bf25e6f20a 100644
              mcast_snooping_flush_group(ms, grp);
          }
  
+@@ -541,6 +543,14 @@ mcast_snooping_add_mld(struct mcast_snooping *ms,
+     offset += MLD_HEADER_LEN;
+     addr = dp_packet_at(p, offset, sizeof(struct in6_addr));
+ 
++    if (!addr) {
++        /* We error out if the provided packet is not large enough to handle
++         * the mld->type values below.  Note that whenever a new type gets
++         * added, its data should be equal to or larger than the size of
++         * struct in6_addr. */
++        return 0;
++    }
++
+     switch (mld->type) {
+     case MLD_REPORT:
+         ret = mcast_snooping_add_group(ms, addr, vlan, port,
 diff --git a/lib/meta-flow.c b/lib/meta-flow.c
 index 499be04b60..2595fd634b 100644
 --- a/lib/meta-flow.c
@@ -4274,7 +4289,7 @@ index 197cee1c67..69f1325972 100644
  
      case OVSDB_N_TYPES:
 diff --git a/lib/packets.h b/lib/packets.h
-index a102f81634..d687fa999d 100644
+index a102f81634..6eba07700a 100644
 --- a/lib/packets.h
 +++ b/lib/packets.h
 @@ -736,6 +736,8 @@ IP_ECN_is_ce(uint8_t dsfield)
@@ -4286,6 +4301,15 @@ index a102f81634..d687fa999d 100644
  
  #define IP_HEADER_LEN 20
  struct ip_header {
+@@ -977,6 +979,8 @@ union ovs_16aligned_in6_addr {
+     ovs_be16 be16[8];
+     ovs_16aligned_be32 be32[4];
+ };
++BUILD_ASSERT_DECL(sizeof(union ovs_16aligned_in6_addr)
++                  == sizeof(struct in6_addr));
+ 
+ /* Like struct ip6_hdr, but whereas that struct requires 32-bit alignment, this
+  * one only requires 16-bit alignment. */
 diff --git a/lib/seq.c b/lib/seq.c
 index 7c2fa0c69f..b0e6d5ce42 100644
 --- a/lib/seq.c
