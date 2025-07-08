@@ -5201,7 +5201,7 @@ index 0b9dc4278c..9b7e06e0c7 100644
          if (!wc->masks.vlans[i].tci) {
              break;
 diff --git a/lib/mcast-snooping.c b/lib/mcast-snooping.c
-index 029ca28558..98ec67281b 100644
+index 029ca28558..6b9079dabe 100644
 --- a/lib/mcast-snooping.c
 +++ b/lib/mcast-snooping.c
 @@ -407,7 +407,9 @@ mcast_snooping_add_group(struct mcast_snooping *ms,
@@ -5215,7 +5215,22 @@ index 029ca28558..98ec67281b 100644
              mcast_snooping_flush_group(ms, grp);
          }
  
-@@ -946,8 +948,9 @@ mcast_snooping_wait(struct mcast_snooping *ms)
+@@ -511,6 +513,14 @@ mcast_snooping_add_mld(struct mcast_snooping *ms,
+     offset += MLD_HEADER_LEN;
+     addr = dp_packet_at(p, offset, sizeof(struct in6_addr));
+ 
++    if (!addr) {
++        /* We error out if the provided packet is not large enough to handle
++         * the mld->type values below.  Note that whenever a new type gets
++         * added, its data should be equal to or larger than the size of
++         * struct in6_addr. */
++        return 0;
++    }
++
+     switch (mld->type) {
+     case MLD_REPORT:
+         ret = mcast_snooping_add_group(ms, addr, vlan, port);
+@@ -946,8 +956,9 @@ mcast_snooping_wait(struct mcast_snooping *ms)
  void
  mcast_snooping_flush_bundle(struct mcast_snooping *ms, void *port)
  {
@@ -5226,7 +5241,7 @@ index 029ca28558..98ec67281b 100644
  
      if (!mcast_snooping_enabled(ms)) {
          return;
-@@ -971,5 +974,19 @@ mcast_snooping_flush_bundle(struct mcast_snooping *ms, void *port)
+@@ -971,5 +982,19 @@ mcast_snooping_flush_bundle(struct mcast_snooping *ms, void *port)
          }
      }
  
@@ -6542,7 +6557,7 @@ index 462b51f92d..15733fdd9c 100644
  {
      ovs_be32 old_label = get_16aligned_be32(flow_label);
 diff --git a/lib/packets.h b/lib/packets.h
-index 12245b7649..85cb89b106 100644
+index 12245b7649..f3fef47658 100644
 --- a/lib/packets.h
 +++ b/lib/packets.h
 @@ -736,6 +736,8 @@ IP_ECN_is_ce(uint8_t dsfield)
@@ -6554,7 +6569,16 @@ index 12245b7649..85cb89b106 100644
  
  #define IP_HEADER_LEN 20
  struct ip_header {
-@@ -1635,6 +1637,7 @@ void packet_set_ipv6_addr(struct dp_packet *packet, uint8_t proto,
+@@ -977,6 +979,8 @@ union ovs_16aligned_in6_addr {
+     ovs_be16 be16[8];
+     ovs_16aligned_be32 be32[4];
+ };
++BUILD_ASSERT_DECL(sizeof(union ovs_16aligned_in6_addr)
++                  == sizeof(struct in6_addr));
+ 
+ /* Like struct ip6_hdr, but whereas that struct requires 32-bit alignment, this
+  * one only requires 16-bit alignment. */
+@@ -1635,6 +1639,7 @@ void packet_set_ipv6_addr(struct dp_packet *packet, uint8_t proto,
                            bool recalculate_csum);
  void packet_set_ipv6_flow_label(ovs_16aligned_be32 *flow_label,
                                  ovs_be32 flow_key);
