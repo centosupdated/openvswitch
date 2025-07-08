@@ -3978,7 +3978,7 @@ index 0b9dc4278c..9b7e06e0c7 100644
          if (!wc->masks.vlans[i].tci) {
              break;
 diff --git a/lib/mcast-snooping.c b/lib/mcast-snooping.c
-index dc5164b41c..bf25e6f20a 100644
+index dc5164b41c..d133e983cf 100644
 --- a/lib/mcast-snooping.c
 +++ b/lib/mcast-snooping.c
 @@ -432,7 +432,9 @@ mcast_snooping_add_group(struct mcast_snooping *ms,
@@ -3992,6 +3992,21 @@ index dc5164b41c..bf25e6f20a 100644
              mcast_snooping_flush_group(ms, grp);
          }
  
+@@ -541,6 +543,14 @@ mcast_snooping_add_mld(struct mcast_snooping *ms,
+     offset += MLD_HEADER_LEN;
+     addr = dp_packet_at(p, offset, sizeof(struct in6_addr));
+ 
++    if (!addr) {
++        /* We error out if the provided packet is not large enough to handle
++         * the mld->type values below.  Note that whenever a new type gets
++         * added, its data should be equal to or larger than the size of
++         * struct in6_addr. */
++        return 0;
++    }
++
+     switch (mld->type) {
+     case MLD_REPORT:
+         ret = mcast_snooping_add_group(ms, addr, vlan, port,
 diff --git a/lib/meta-flow.c b/lib/meta-flow.c
 index aa7cf1fcbb..b03fe7abf1 100644
 --- a/lib/meta-flow.c
@@ -6072,7 +6087,7 @@ index 5803d26f4a..edac30b77b 100644
  {
      ovs_be32 old_label = get_16aligned_be32(flow_label);
 diff --git a/lib/packets.h b/lib/packets.h
-index 8b6994809f..d687fa999d 100644
+index 8b6994809f..6eba07700a 100644
 --- a/lib/packets.h
 +++ b/lib/packets.h
 @@ -736,6 +736,8 @@ IP_ECN_is_ce(uint8_t dsfield)
@@ -6084,7 +6099,16 @@ index 8b6994809f..d687fa999d 100644
  
  #define IP_HEADER_LEN 20
  struct ip_header {
-@@ -1635,6 +1637,7 @@ void packet_set_ipv6_addr(struct dp_packet *packet, uint8_t proto,
+@@ -977,6 +979,8 @@ union ovs_16aligned_in6_addr {
+     ovs_be16 be16[8];
+     ovs_16aligned_be32 be32[4];
+ };
++BUILD_ASSERT_DECL(sizeof(union ovs_16aligned_in6_addr)
++                  == sizeof(struct in6_addr));
+ 
+ /* Like struct ip6_hdr, but whereas that struct requires 32-bit alignment, this
+  * one only requires 16-bit alignment. */
+@@ -1635,6 +1639,7 @@ void packet_set_ipv6_addr(struct dp_packet *packet, uint8_t proto,
                            bool recalculate_csum);
  void packet_set_ipv6_flow_label(ovs_16aligned_be32 *flow_label,
                                  ovs_be32 flow_key);
