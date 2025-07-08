@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.3.5
-Release: 128%{?dist}
+Release: 129%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -794,6 +794,12 @@ exit 0
 %endif
 
 %changelog
+* Tue Jul 08 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.5-129
+- Merging upstream branch-3.3 [RH git: c3437f4aec]
+    Commit list:
+    512a6ad40a mcast-snooping: Properly check MLD packet length.
+
+
 * Fri Jul 04 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.3.5-128
 - Merging upstream branch-3.3 [RH git: a6fef00f7e]
     Commit list:
