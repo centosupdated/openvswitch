@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.7
-Release: 159%{?dist}
+Release: 161%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -292,6 +292,8 @@ done
 
 export PATH="$PATH:%{_builddir}/pytmp/bin"
 %endif
+
+sed -i "s/^AC_INIT(openvswitch,.*,/AC_INIT(openvswitch, %{version},/" configure.ac
 
 ./boot.sh
 
@@ -792,6 +794,18 @@ exit 0
 %endif
 
 %changelog
+* Thu Jul 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.7-161
+- Merging redhat subtree [RH git: 7bbe8e9104]
+    Commit list:
+    fd2f7e50b6 Fix to return the released version
+
+
+* Thu Jun 12 2025 Mike Pattrick <mpattric@redhat.com> - 3.1.7-160
+- Merge branch 'fast-datapath-rhel-9' into 'fast-datapath-rhel-9' [RH git: 939646fdcb]
+    ipf: Backport of two upstream commits that were not included in OVS 3.1
+    
+    See merge request nst/openvswitch/openvswitch3.1!1
+
 * Wed May 21 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.7-159
 - Merging redhat subtree [RH git: 11bda6d20d]
     Commit list:
