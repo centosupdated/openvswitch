@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.1.7
-Release: 161%{?dist}
+Release: 162%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -794,6 +794,32 @@ exit 0
 %endif
 
 %changelog
+* Tue Jul 15 2025 Eelco Chaudron <echaudro@redhat.com> - 3.1.7-162
+- dpif: Fix infinite netlink loop in dpif_execute_helper_cb. [RH git: 9db4c03400]
+    JIRA :https://issues.redhat.com/browse/FDP-1538
+    
+    commit cca1c56fd6861ba33b1fe5597418d3f1b3a23d63
+    Author: Eelco Chaudron <echaudro@redhat.com>
+    Date:   Tue Jul 15 15:12:21 2025 +0200
+    
+        dpif: Fix infinite netlink loop in dpif_execute_helper_cb.
+    
+        When a meter action is encountered and stored in the auxiliary
+        structure, and subsequently, a non-meter action is processed
+        within a nested list during callback execution, an infinite
+        loop is triggered.
+    
+        This patch maintains the current behavior but stores all
+        required meter actions in an ofpbuf for deferred execution.
+    
+        Reported-at: https://patchwork.ozlabs.org/project/openvswitch/patch/20250506022337.3242-1-danieldin186@gmail.com/
+        Fixes: 076caa2fb077 ("ofproto: Meter translation.")
+        Acked-by: Ilya Maximets <i.maximets@ovn.org>
+        Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+    
+    Signed-off-by: Eelco Chaudron <echaudro@redhat.com>
+
+
 * Thu Jul 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.1.7-161
 - Merging redhat subtree [RH git: 7bbe8e9104]
     Commit list:
