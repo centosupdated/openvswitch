@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.5.1
-Release: 32%{?dist}
+Release: 34%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -296,6 +296,8 @@ done
 
 export PATH="$PATH:%{_builddir}/pytmp/bin"
 %endif
+
+sed -i "s/^AC_INIT(openvswitch,.*,/AC_INIT(openvswitch, %{version},/" configure.ac
 
 ./boot.sh
 
@@ -796,6 +798,18 @@ exit 0
 %endif
 
 %changelog
+* Tue Jul 15 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.1-34
+- Merging upstream branch-3.5 [RH git: 01b3dee077]
+    Commit list:
+    80456ba706 dpif: Fix infinite netlink loop in dpif_execute_helper_cb. ()
+
+
+* Thu Jul 10 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.1-33
+- Merging redhat subtree [RH git: 8360c2c993]
+    Commit list:
+    fd2f7e50b6 Fix to return the released version
+
+
 * Tue Jul 08 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.5.1-32
 - Merging upstream branch-3.5 [RH git: c69ddea59a]
     Commit list:
