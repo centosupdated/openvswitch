@@ -3378,6 +3378,126 @@ index 5788294ae0..f7035333e6 100644
              return true;
          }
  
+diff --git a/lib/dpif.c b/lib/dpif.c
+index d07241f1e7..a68f5d95e0 100644
+--- a/lib/dpif.c
++++ b/lib/dpif.c
+@@ -1162,7 +1162,7 @@ struct dpif_execute_helper_aux {
+     struct dpif *dpif;
+     const struct flow *flow;
+     int error;
+-    const struct nlattr *meter_action; /* Non-NULL, if have a meter action. */
++    struct ofpbuf meter_actions;
+ };
+ 
+ /* This is called for actions that need the context of the datapath to be
+@@ -1179,10 +1179,14 @@ dpif_execute_helper_cb(void *aux_, struct dp_packet_batch *packets_,
+ 
+     switch ((enum ovs_action_attr)type) {
+     case OVS_ACTION_ATTR_METER:
+-        /* Maintain a pointer to the first meter action seen. */
+-        if (!aux->meter_action) {
+-            aux->meter_action = action;
+-        }
++        /* XXX: This code collects meter actions since the last action
++         * execution via the datapath to be executed right before the
++         * current action that needs to be executed by the datapath.
++         * This is only an approximation, but better than nothing.
++         * Fundamentally, we should have a mechanism by which the
++         * datapath could return the result of the meter action so that
++         * we could execute them at the right order. */
++        ofpbuf_put(&aux->meter_actions, action, NLA_ALIGN(action->nla_len));
+         break;
+ 
+     case OVS_ACTION_ATTR_CT:
+@@ -1193,43 +1197,21 @@ dpif_execute_helper_cb(void *aux_, struct dp_packet_batch *packets_,
+     case OVS_ACTION_ATTR_USERSPACE:
+     case OVS_ACTION_ATTR_RECIRC: {
+         struct dpif_execute execute;
+-        struct ofpbuf execute_actions;
+-        uint64_t stub[256 / 8];
+         struct pkt_metadata *md = &packet->md;
+ 
+-        if (flow_tnl_dst_is_set(&md->tunnel) || aux->meter_action) {
+-            ofpbuf_use_stub(&execute_actions, stub, sizeof stub);
+-
+-            if (aux->meter_action) {
+-                const struct nlattr *a = aux->meter_action;
+-
+-                /* XXX: This code collects meter actions since the last action
+-                 * execution via the datapath to be executed right before the
+-                 * current action that needs to be executed by the datapath.
+-                 * This is only an approximation, but better than nothing.
+-                 * Fundamentally, we should have a mechanism by which the
+-                 * datapath could return the result of the meter action so that
+-                 * we could execute them at the right order. */
+-                do {
+-                    ofpbuf_put(&execute_actions, a, NLA_ALIGN(a->nla_len));
+-                    /* Find next meter action before 'action', if any. */
+-                    do {
+-                        a = nl_attr_next(a);
+-                    } while (a != action &&
+-                             nl_attr_type(a) != OVS_ACTION_ATTR_METER);
+-                } while (a != action);
+-            }
++        if (flow_tnl_dst_is_set(&md->tunnel) || aux->meter_actions.size) {
++            struct ofpbuf *execute_actions = &aux->meter_actions;
+ 
+             /* The Linux kernel datapath throws away the tunnel information
+              * that we supply as metadata.  We have to use a "set" action to
+              * supply it. */
+             if (flow_tnl_dst_is_set(&md->tunnel)) {
+-                odp_put_tunnel_action(&md->tunnel, &execute_actions, NULL);
++                odp_put_tunnel_action(&md->tunnel, execute_actions, NULL);
+             }
+-            ofpbuf_put(&execute_actions, action, NLA_ALIGN(action->nla_len));
++            ofpbuf_put(execute_actions, action, NLA_ALIGN(action->nla_len));
+ 
+-            execute.actions = execute_actions.data;
+-            execute.actions_len = execute_actions.size;
++            execute.actions = execute_actions->data;
++            execute.actions_len = execute_actions->size;
+         } else {
+             execute.actions = action;
+             execute.actions_len = NLA_ALIGN(action->nla_len);
+@@ -1261,12 +1243,9 @@ dpif_execute_helper_cb(void *aux_, struct dp_packet_batch *packets_,
+ 
+         dp_packet_delete(clone);
+ 
+-        if (flow_tnl_dst_is_set(&md->tunnel) || aux->meter_action) {
+-            ofpbuf_uninit(&execute_actions);
+-
+-            /* Do not re-use the same meters for later output actions. */
+-            aux->meter_action = NULL;
+-        }
++        /* Clear the 'aux->meter_actions' ofpbuf as it could have been
++         * used for sending the additional meter and/or tunnel actions. */
++        ofpbuf_clear(&aux->meter_actions);
+         break;
+     }
+ 
+@@ -1303,14 +1282,20 @@ dpif_execute_helper_cb(void *aux_, struct dp_packet_batch *packets_,
+ static int
+ dpif_execute_with_help(struct dpif *dpif, struct dpif_execute *execute)
+ {
+-    struct dpif_execute_helper_aux aux = {dpif, execute->flow, 0, NULL};
++    struct dpif_execute_helper_aux aux = {
++        .dpif = dpif,
++        .flow = execute->flow,
++        .error = 0,
++    };
+     struct dp_packet_batch pb;
+ 
+     COVERAGE_INC(dpif_execute_with_help);
+ 
++    ofpbuf_init(&aux.meter_actions, 0);
+     dp_packet_batch_init_packet(&pb, execute->packet);
+     odp_execute_actions(&aux, &pb, false, execute->actions,
+                         execute->actions_len, dpif_execute_helper_cb);
++    ofpbuf_uninit(&aux.meter_actions);
+     return aux.error;
+ }
+ 
 diff --git a/lib/dynamic-string.c b/lib/dynamic-string.c
 index 8e9555a630..494b826b26 100644
 --- a/lib/dynamic-string.c
@@ -10394,7 +10514,7 @@ index 55296e5593..0040a50b36 100644
  
  AT_CHECK([
 diff --git a/tests/ofproto-dpif.at b/tests/ofproto-dpif.at
-index e305e7b9cd..b28ab9f1c4 100644
+index e305e7b9cd..8ecb6c6be4 100644
 --- a/tests/ofproto-dpif.at
 +++ b/tests/ofproto-dpif.at
 @@ -351,6 +351,49 @@ recirc_id(0),in_port(4),packet_type(ns=0,id=0),eth(src=50:54:00:00:00:0b,dst=ff:
@@ -10996,7 +11116,50 @@ index e305e7b9cd..b28ab9f1c4 100644
  AT_SETUP([ofproto-dpif - mirroring, OFPP_NONE ingress port])
  AT_KEYWORDS([mirror mirrors mirroring])
  OVS_VSWITCHD_START
-@@ -6178,6 +6728,57 @@ AT_CHECK([test 1 = `$PYTHON3 "$top_srcdir/utilities/ovs-pcap.in" p2-tx.pcap | wc
+@@ -5905,6 +6455,42 @@ This flow is handled by the userspace slow path because it:
+ OVS_VSWITCHD_STOP
+ AT_CLEANUP
+ 
++AT_SETUP([ofproto-dpif - meter with slow-path action])
++
++OVS_VSWITCHD_START
++
++AT_CHECK([ovs-ofctl -O OpenFlow15 add-meter br0 \
++  'meter=1 pktps burst stats bands=type=drop rate=100 burst_size=100'])
++
++add_of_ports --pcap br0 1 2
++
++AT_CHECK([ovs-appctl vlog/set dpif:dbg])
++
++eth="eth_src=00:00:00:00:00:ec,eth_dst=ff:ff:ff:ff:ff:ff,arp"
++arp="arp_tpa=192.168.0.1,arp_spa=192.168.0.100,arp_op=1"
++packet=$(ovs-ofctl compose-packet --bare "$eth,$arp")
++
++AT_CHECK([ovs-ofctl -O OpenFlow15 add-flow br0 \
++  "table=1,eth_type=0x0806,actions=meter:1,clone(set_field:2->arp_op,output(port=p2,max_len=128)),output:p1"])
++
++AT_CHECK([ovs-ofctl -O OpenFlow15 packet-out br0 CONTROLLER \
++  "meter:1,resubmit(,1)" "$packet"])
++
++dnl Verify the orinigal packet is received on port 1.
++OVS_WAIT_UNTIL([test $(ovs-pcap p1-tx.pcap | grep -c "$packet") -eq 1])
++
++dnl Verify the modified packet is received on port 2.
++arp="arp_tpa=192.168.0.1,arp_spa=192.168.0.100,arp_op=2"
++packet=$(ovs-ofctl compose-packet --bare "$eth,$arp")
++OVS_WAIT_UNTIL([test $(ovs-pcap p2-tx.pcap | grep -c "$packet") -eq 1])
++
++dnl Make sure all meters, and outputs datapath actions get executed.
++OVS_WAIT_UNTIL([grep "sub-execute meter(0),meter(0),2 on packet arp" \
++                  ovs-vswitchd.log])
++OVS_WAIT_UNTIL([grep "sub-execute 1 on packet arp" ovs-vswitchd.log])
++
++OVS_VSWITCHD_STOP
++AT_CLEANUP
+ 
+ dnl CHECK_CONTINUATION(TITLE, N_PORTS0, N_PORTS1, ACTIONS0, ACTIONS1, [EXTRA_SETUP])
+ dnl
+@@ -6178,6 +6764,57 @@ AT_CHECK([test 1 = `$PYTHON3 "$top_srcdir/utilities/ovs-pcap.in" p2-tx.pcap | wc
  OVS_VSWITCHD_STOP
  AT_CLEANUP
  
@@ -11054,7 +11217,7 @@ index e305e7b9cd..b28ab9f1c4 100644
  AT_SETUP([ofproto-dpif - continuation with patch port])
  AT_KEYWORDS([continuations pause resume])
  OVS_VSWITCHD_START(
-@@ -7653,12 +8254,14 @@ dummy@ovs-dummy: hit:0 missed:0
+@@ -7653,12 +8290,14 @@ dummy@ovs-dummy: hit:0 missed:0
      vm1 5/3: (dummy: ifindex=2011)
  ])
  
@@ -11072,7 +11235,7 @@ index e305e7b9cd..b28ab9f1c4 100644
  
  dnl Prime ARP Cache for 1.1.2.92
  AT_CHECK([ovs-appctl netdev-dummy/receive p0 'recirc_id(0),in_port(1),eth(src=f8:bc:12:44:34:b6,dst=ff:ff:ff:ff:ff:ff),eth_type(0x0806),arp(sip=1.1.2.92,tip=1.1.2.88,op=2,sha=f8:bc:12:44:34:b6,tha=00:00:00:00:00:00)'])
-@@ -7669,10 +8272,13 @@ ovs-vsctl \
+@@ -7669,10 +8308,13 @@ ovs-vsctl \
     --id=@sf create sflow targets=\"127.0.0.1:$SFLOW_PORT\" agent=127.0.0.1 \
       header=128 sampling=1 polling=0
  
@@ -11088,7 +11251,7 @@ index e305e7b9cd..b28ab9f1c4 100644
  ])
  
  dnl add rule for int-br to force packet onto tunnel. There is no ifindex
-@@ -8935,6 +9541,7 @@ AT_CHECK([ovs-appctl upcall/disable-ufid], [0], [Datapath dumping tersely using
+@@ -8935,6 +9577,7 @@ AT_CHECK([ovs-appctl upcall/disable-ufid], [0], [Datapath dumping tersely using
  ], [])
  AT_CHECK([ovs-appctl time/stop])
  AT_CHECK([ovs-appctl vlog/set dpif:dbg dpif_netdev:dbg])
@@ -11096,7 +11259,7 @@ index e305e7b9cd..b28ab9f1c4 100644
  
  AT_CHECK([ovs-ofctl add-flow br0 actions=LOCAL,output:1,output:2])
  AT_CHECK([ovs-ofctl add-flow br1 actions=LOCAL,output:1,output:3])
-@@ -9650,6 +10257,7 @@ m4_define([OFPROTO_DPIF_MEGAFLOW_DISABLED],
+@@ -9650,6 +10293,7 @@ m4_define([OFPROTO_DPIF_MEGAFLOW_DISABLED],
    [AT_SETUP([ofproto-dpif megaflow - disabled$1])
     OVS_VSWITCHD_START([], [], [], [m4_if([$1], [], [], [--dummy-numa="0,0,0,0,1,1,1,1"])])
     AT_CHECK([ovs-appctl vlog/set dpif:dbg dpif_netdev:dbg])
@@ -11104,7 +11267,7 @@ index e305e7b9cd..b28ab9f1c4 100644
     func=`printf '%s_' "$1" | cut -c 4-`
     add_${func}of_ports br0 1 2
     AT_DATA([flows.txt], [dnl
-@@ -10686,6 +11294,38 @@ udp,orig=(src=10.1.1.2,dst=10.1.1.1,sport=4,dport=3),reply=(src=10.1.1.1,dst=10.
+@@ -10686,6 +11330,38 @@ udp,orig=(src=10.1.1.2,dst=10.1.1.1,sport=4,dport=3),reply=(src=10.1.1.1,dst=10.
  OVS_VSWITCHD_STOP
  AT_CLEANUP
  
@@ -11143,7 +11306,7 @@ index e305e7b9cd..b28ab9f1c4 100644
  AT_SETUP([ofproto-dpif - conntrack - ipv6])
  OVS_VSWITCHD_START
  
-@@ -12041,3 +12681,48 @@ AT_CHECK([test 1 = `ovs-ofctl parse-pcap p2-tx.pcap | wc -l`])
+@@ -12041,3 +12717,48 @@ AT_CHECK([test 1 = `ovs-ofctl parse-pcap p2-tx.pcap | wc -l`])
  
  OVS_VSWITCHD_STOP
  AT_CLEANUP
