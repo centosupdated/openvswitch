@@ -4961,6 +4961,39 @@ index d3c353b9d6..eaed8b38ad 100644
      group_get_stats,            /* group_get_stats */
      get_datapath_version,       /* get_datapath_version */
      get_datapath_cap,
+diff --git a/ofproto/ofproto.c b/ofproto/ofproto.c
+index 982421cddd..7a9848a7e9 100644
+--- a/ofproto/ofproto.c
++++ b/ofproto/ofproto.c
+@@ -7817,6 +7817,12 @@ modify_group_start(struct ofproto *ofproto, struct ofproto_group_mod *ogm)
+         ofproto->n_groups[old_group->type]--;
+         ofproto->n_groups[new_group->type]++;
+     }
++
++    if (ofproto->ofproto_class->group_modify) {
++        /* XXX: OK to lose old group's stats? */
++        ofproto->ofproto_class->group_modify(new_group);
++    }
++
+     return 0;
+ 
+ out:
+@@ -7982,15 +7988,6 @@ ofproto_group_mod_finish(struct ofproto *ofproto,
+     struct ofgroup *new_group = ogm->new_group;
+     struct ofgroup *old_group;
+ 
+-    if (new_group && group_collection_n(&ogm->old_groups) &&
+-        ofproto->ofproto_class->group_modify) {
+-        /* Modify a group. */
+-        ovs_assert(group_collection_n(&ogm->old_groups) == 1);
+-
+-        /* XXX: OK to lose old group's stats? */
+-        ofproto->ofproto_class->group_modify(new_group);
+-    }
+-
+     /* Delete old groups. */
+     GROUP_COLLECTION_FOR_EACH(old_group, &ogm->old_groups) {
+         delete_group_finish(ofproto, old_group);
 diff --git a/ovsdb/ovsdb-client.c b/ovsdb/ovsdb-client.c
 index 45501911c3..3fa1d9afcd 100644
 --- a/ovsdb/ovsdb-client.c
