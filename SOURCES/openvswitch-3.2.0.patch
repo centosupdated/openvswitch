@@ -8168,7 +8168,7 @@ index 143ded6904..9f7b8b6e83 100644
      OVS_REQUIRES(ofproto_mutex);
  void ofproto_flow_mod_learn_revert(struct ofproto_flow_mod *ofm)
 diff --git a/ofproto/ofproto.c b/ofproto/ofproto.c
-index dbf4958bc2..e78c80d115 100644
+index dbf4958bc2..a55e6b4d8f 100644
 --- a/ofproto/ofproto.c
 +++ b/ofproto/ofproto.c
 @@ -5472,7 +5472,8 @@ ofproto_flow_mod_init_for_learn(struct ofproto *ofproto,
@@ -8284,6 +8284,35 @@ index dbf4958bc2..e78c80d115 100644
                  error = ofproto_flow_mod_learn_finish(ofm, NULL);
              }
          } else {
+@@ -7730,6 +7772,12 @@ modify_group_start(struct ofproto *ofproto, struct ofproto_group_mod *ogm)
+         ofproto->n_groups[old_group->type]--;
+         ofproto->n_groups[new_group->type]++;
+     }
++
++    if (ofproto->ofproto_class->group_modify) {
++        /* XXX: OK to lose old group's stats? */
++        ofproto->ofproto_class->group_modify(new_group);
++    }
++
+     return 0;
+ 
+ out:
+@@ -7895,15 +7943,6 @@ ofproto_group_mod_finish(struct ofproto *ofproto,
+     struct ofgroup *new_group = ogm->new_group;
+     struct ofgroup *old_group;
+ 
+-    if (new_group && group_collection_n(&ogm->old_groups) &&
+-        ofproto->ofproto_class->group_modify) {
+-        /* Modify a group. */
+-        ovs_assert(group_collection_n(&ogm->old_groups) == 1);
+-
+-        /* XXX: OK to lose old group's stats? */
+-        ofproto->ofproto_class->group_modify(new_group);
+-    }
+-
+     /* Delete old groups. */
+     GROUP_COLLECTION_FOR_EACH(old_group, &ogm->old_groups) {
+         delete_group_finish(ofproto, old_group);
 diff --git a/ofproto/tunnel.c b/ofproto/tunnel.c
 index 3455ed233b..80ddee78ac 100644
 --- a/ofproto/tunnel.c
