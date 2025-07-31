@@ -59,7 +59,7 @@ Summary: Open vSwitch
 Group: System Environment/Daemons daemon/database/utilities
 URL: http://www.openvswitch.org/
 Version: 3.6.0
-Release: 0.2%{?dist}
+Release: 0.3%{?dist}
 
 # Nearly all of openvswitch is ASL 2.0.  The bugtool is LGPLv2+, and the
 # lib/sflow*.[ch] files are SISSL
@@ -96,7 +96,7 @@ Source101: https://pypi.io/packages/source/P/Pygments/Pygments-%{pygmentsver}.ta
 Source102: https://pypi.io/packages/source/S/Sphinx/Sphinx-%{sphinxver}.tar.gz
 Source103: https://pypi.io/packages/source/p/pyelftools/pyelftools-%{pyelftoolsver}.tar.gz
 
-
+Patch0:    openvswitch-%{ovsver}.patch
 
 # The DPDK is designed to optimize througput of network traffic using, among
 # other techniques, carefully crafted assembly instructions.  As such it
@@ -799,6 +799,13 @@ exit 0
 %endif
 
 %changelog
+* Thu Jul 31 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.6.0-0.3
+- Merging upstream branch-3.6 [RH git: 92e33899e8]
+    Commit list:
+    852f07e525 Documentation: Use @development-tools on dnf5.
+    b58fe98c18 ofproto: Move group-modify to mod_start instead of mod_finish.
+
+
 * Thu Jul 24 2025 Open vSwitch CI <ovs-ci@redhat.com> - 3.6.0-0.2
 - Merging redhat subtree [RH git: a30282e1ba]
     Commit list:
