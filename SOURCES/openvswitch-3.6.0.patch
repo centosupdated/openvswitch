@@ -23,6 +23,73 @@ index f8a6bb6b60..b1e4fbd0b3 100644
  DNF:
  ::
  
+diff --git a/NEWS b/NEWS
+index 50622a3d72..ddfea3e4f0 100644
+--- a/NEWS
++++ b/NEWS
+@@ -1,4 +1,7 @@
+-v3.6.0 - xx xxx xxxx
++v3.6.1 - xx xxx xxxx
++--------------------
++
++v3.6.0 - 18 Aug 2025
+ --------------------
+    - Bonding:
+      * Bond rebalancing log messages of INFO log level are highly reduced: they
+@@ -8,6 +11,11 @@ v3.6.0 - xx xxx xxxx
+      * New debug appctl command 'dpdk/get-memzone-stats'.
+      * Removed upper limit for the number of rx/tx descriptors (n_r/txq_desc).
+      * OVS validated with DPDK 24.11.2.
++   - OVSDB performance:
++     * Table indexes are now used for lookups while processing certain database
++       queries (e.g. 'select' operation).
++     * JSON data structures are re-worked to allow storing short strings and
++       arrays in-place, improving performance and the total memory usage.
+    - OVSDB-IDL:
+      * New functions <db>_<table>_<column>_server_type() that allow checking
+        the server-side type of a particular column.  Can be used for checking
+@@ -19,7 +27,7 @@ v3.6.0 - xx xxx xxxx
+      * Added a new option, --ulimit-core=<LIMIT>, to set the daemon's ulimit
+        core file size.
+    - ovs-appctl:
+-     * Added JSON output support to the 'ovs/route/show' command.
++     * Added JSON output support to 'ovs/route/show' and 'fdb/show' commands.
+    - ovs-vsctl:
+      * Now exits with error code 160 (ERROR_BAD_ARGUMENTS) on Windows and
+        65 (EX_DATAERR) on other platforms if it fails while waiting for
+diff --git a/configure.ac b/configure.ac
+index 1d4f703b04..244ace2d82 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -13,7 +13,7 @@
+ # limitations under the License.
+ 
+ AC_PREREQ(2.63)
+-AC_INIT(openvswitch, 3.6.0, bugs@openvswitch.org)
++AC_INIT(openvswitch, 3.6.1, bugs@openvswitch.org)
+ AC_CONFIG_SRCDIR([vswitchd/ovs-vswitchd.c])
+ AC_CONFIG_MACRO_DIR([m4])
+ AC_CONFIG_AUX_DIR([build-aux])
+diff --git a/debian/changelog b/debian/changelog
+index 6b533da893..fb7591ccf1 100644
+--- a/debian/changelog
++++ b/debian/changelog
+@@ -1,8 +1,14 @@
++openvswitch (3.6.1-1) unstable; urgency=low
++   [ Open vSwitch team ]
++   * New upstream version
++
++ -- Open vSwitch team <dev@openvswitch.org>  Mon, 18 Aug 2025 14:10:10 +0200
++
+ openvswitch (3.6.0-1) unstable; urgency=low
+ 
+    * New upstream version
+ 
+- -- Open vSwitch team <dev@openvswitch.org>  Wed, 16 Jul 2025 13:00:00 +0100
++ -- Open vSwitch team <dev@openvswitch.org>  Mon, 18 Aug 2025 14:10:10 +0200
+ 
+ openvswitch (3.5.0-1) unstable; urgency=low
+ 
 diff --git a/lib/ipf.c b/lib/ipf.c
 index 6670ef5a99..b16797312a 100644
 --- a/lib/ipf.c
